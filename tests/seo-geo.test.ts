@@ -59,6 +59,17 @@ describe("image alt (AITDK Image Alt Text Check)", () => {
       expect(html).toContain('class="brand-mark" src="/favicon.svg" width="28" height="28" alt="SingMatch" />');
     }
   });
+  it("four locale homes share ico, svg, and 192 png icon links", () => {
+    const links = [
+      '<link rel="icon" href="/favicon.ico" sizes="48x48 192x192" />',
+      '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
+      '<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />',
+    ];
+    for (const l of LOCS) {
+      const html = home(l);
+      for (const link of links) expect(html, `${l} ${link}`).toContain(link);
+    }
+  });
 });
 
 describe("social meta (AITDK Social Media Meta Tags Check)", () => {

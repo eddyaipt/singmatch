@@ -178,7 +178,9 @@ export function headTags(locale: string, page: PageId): string {
   if (page === "home") lines.push(`<meta name="description" content="${esc(t["meta.description"])}" />`);
   lines.push(`<link rel="canonical" href="${esc(canonical(locale, page))}" />`);
   for (const a of alternates(page)) lines.push(`<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`);
+  lines.push(`<link rel="icon" href="/favicon.ico" sizes="48x48 192x192" />`);
   lines.push(`<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`);
+  lines.push(`<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />`);
   lines.push(...socialTags(locale, page));
   const ld = [...siteJsonLd(), ...(page === "home" ? jsonLd(locale, t) : [])];
   for (const obj of ld) lines.push(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`);

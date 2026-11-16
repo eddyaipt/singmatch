@@ -103,6 +103,28 @@ const deHtml = fs.readFileSync(path.join(dist, "de/index.html"), "utf8");
 if (!deHtml.includes("Cis4") || !deHtml.includes("Cis, Dis, Fis, Gis und Ais")) fail("de page missing approved Cis display names");
 if (deHtml.includes("C#4")) fail("de page still has letter-mode C#4");
 
+const ico = fs.readFileSync(path.join(dist, "favicon.ico"));
+if (ico.length < 22 || ico[0] !== 0 || ico[1] !== 0 || ico[2] !== 1 || ico[3] !== 0) fail("dist/favicon.ico is not an ICO");
+if (ico.subarray(0, 15).includes(0x3c)) fail("dist/favicon.ico looks like HTML");
+const png = fs.readFileSync(path.join(dist, "favicon-192.png"));
+if (png.subarray(0, 8).toString("binary") !== "\x89PNG\r\n\x1a\n") fail("dist/favicon-192.png is not a PNG");
+const pngW = png.readUInt32BE(16);
+const pngH = png.readUInt32BE(20);
+if (pngW !== 192 || pngH !== 192) fail(`favicon-192.png is ${pngW}x${pngH}, expected 192x192`);
+const svg = fs.readFileSync(path.join(dist, "favicon.svg"), "utf8");
+if (!svg.includes('fill="#16324f"') || !svg.includes('stroke="#ffb86b"')) fail("favicon.svg waveform mark changed");
+if (!svg.includes('d="M5 16c4-9 7-9 11 0s7 9 11 0"')) fail("favicon.svg waveform is not centered on y=16");
+if (svg.includes("M5 20c")) fail("favicon.svg waveform baseline is still y=20");
+const iconLinks = [
+  '<link rel="icon" href="/favicon.ico" sizes="48x48 192x192" />',
+  '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
+  '<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />',
+];
+for (const p of ["index.html", "ja/index.html", "de/index.html", "es/index.html"]) {
+  const html = fs.readFileSync(path.join(dist, p), "utf8");
+  for (const link of iconLinks) if (!html.includes(link)) fail(`${p} missing ${link}`);
+}
+
 if (bad) process.exit(1);
 console.log(
   `check-dist OK: ${pages.length} pages indexable (no noindex meta), robots Allow: / + Sitemap: https://singmatch.app/sitemap.xml, no X-Robots-Tag noindex, gated copy absent from bundle, sitemap.xml/llms.txt/og-image.png present, all img alt, og:site_name, v7 operator contact + de Cis names`,
