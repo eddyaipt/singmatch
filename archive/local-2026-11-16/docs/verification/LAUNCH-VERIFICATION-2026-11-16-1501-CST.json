@@ -1,0 +1,83 @@
+{
+  "checked_at": "2026-11-16 15:01:15 Asia/Shanghai (CST, UTC+8)",
+  "work_dir": "/workspace/tianjige-projects/audio-matrix/2026-11-16_131838_CST_singmatch-preview-v6",
+  "account_id": "31d5401b54abb4d88dbea9027b5ef18d",
+  "zone": {
+    "id": "cc0b3aa9ba44c01f535f763a8ea3a80e",
+    "name": "singmatch.app",
+    "status": "active"
+  },
+  "project": {
+    "id": "65decd6a-46ec-4696-bc96-4d0de6fa699b",
+    "name": "singmatch",
+    "subdomain": "singmatch.pages.dev"
+  },
+  "deployment": {
+    "id": "ac2b91d7-6327-4377-8fa2-852a84898d55",
+    "status": "success",
+    "url": "https://ac2b91d7.singmatch.pages.dev"
+  },
+  "mutations": {
+    "pages_domains": [
+      {
+        "name": "singmatch.app",
+        "id": "8e3897a1-e5d2-4ee3-ba88-2aa0546d9aa1",
+        "created_on_cst": "2026-11-16 14:57:57 CST",
+        "final_status": "active"
+      },
+      {
+        "name": "www.singmatch.app",
+        "id": "a4366250-9232-4d46-92a4-b943061156b8",
+        "created_on_cst": "2026-11-16 14:57:58 CST",
+        "final_status": "pending",
+        "validation_data": "pending http"
+      }
+    ],
+    "dns_cnames": [
+      {
+        "id": "8fe116d07a388bff18e82dcc91466503",
+        "name": "singmatch.app",
+        "content": "singmatch.pages.dev",
+        "type": "CNAME",
+        "proxied": true,
+        "ttl": 1,
+        "created_on_cst": "2026-11-16 14:58:12 CST"
+      },
+      {
+        "id": "d04903a951ff9ab029b0c550d226e310",
+        "name": "www.singmatch.app",
+        "content": "singmatch.pages.dev",
+        "type": "CNAME",
+        "proxied": true,
+        "ttl": 1,
+        "created_on_cst": "2026-11-16 14:58:13 CST"
+      }
+    ],
+    "redirect_ruleset": {
+      "id": "87f49b6be22d415c9ef4bd5abfac8eec",
+      "phase": "http_request_dynamic_redirect",
+      "version": "1",
+      "created_on_cst": "2026-11-16 14:58:25 CST",
+      "rule_id": "d1c398148b6f4bb895f780f428afc271",
+      "ref": "redirect_www_to_apex",
+      "status_code": 301,
+      "preserve_query_string": true
+    }
+  },
+  "hash_compare": {
+    "origins": [
+      "https://singmatch.app",
+      "https://singmatch.pages.dev",
+      "https://ac2b91d7.singmatch.pages.dev"
+    ],
+    "files": 15,
+    "all_matched": true
+  },
+  "unresolved": [
+    "www.singmatch.app Pages domain HTTP certificate validation still pending",
+    "always_use_https is off; HTTP could not be tested from this environment (Pingora 500)",
+    "terms legal placeholder remains",
+    "Contact/operator details absent",
+    "real-device/voice tests pending"
+  ]
+}

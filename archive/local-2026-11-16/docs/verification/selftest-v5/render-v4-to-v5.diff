@@ -1,0 +1,152 @@
+--- ../2026-11-16_110214_CST_singmatch-preview-v4/src/lib/render.ts	2026-11-16 11:05:56.150141065 +0800
++++ src/lib/render.ts	2026-11-16 11:22:16.127387139 +0800
+@@ -30,11 +30,15 @@
+ }
+ 
+ /**
+- * "Last updated" footer label. No approved i18n key exists yet, so the English text is used on every
+- * locale (wrapped in lang="en" on non-English pages). Proposed key for 文胆: footerLastUpdated.
+- * Kept out of the copy JSON on purpose (check_i18n requires identical key sets; we do not write ja/de/es copy).
++ * v5 (copy v3): the footer "Last updated" line comes from the localized key footerLastUpdated;
++ * its {date} placeholder becomes <time datetime="YYYY-MM-DD">YYYY-MM-DD</time> (build/content date).
+  */
+-export const LAST_UPDATED_LABEL_EN = "Last updated";
++export function footerUpdatedHtml(t: Strings): string {
++  const d = contentDate();
++  const time = `<time datetime="${d}">${d}</time>`;
++  const label = esc(t.footerLastUpdated);
++  return label.includes("{date}") ? label.replace("{date}", time) : `${label} ${time}`;
++}
+ 
+ /** og:locale values. es_ES is a stand-in for the single neutral Spanish locale. */
+ export const OG_LOCALE: Record<string, string> = { en: "en_US", ja: "ja_JP", de: "de_DE", es: "es_ES" };
+@@ -203,7 +207,7 @@
+   return `<header class="site-header">
+     <a class="skip" href="#tool">${esc(t.skipToTool)}</a>
+     <div class="site-header-inner">
+-    <a class="brand" href="${localePath(locale)}"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="${esc(SITE.brand)} logo" />${esc(SITE.brand)}</a>
++    <a class="brand" href="${localePath(locale)}"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="${esc(SITE.brand)}" />${esc(SITE.brand)}</a>
+     <div class="site-header-tools">${langSwitcher(locale, page, t)}<nav class="site-nav"><a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a><a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a></nav></div>
+     </div>
+   </header>`;
+@@ -214,7 +218,7 @@
+   const legalNote = locale === "en" ? "" : ` <span class="legal-note">${esc(t.footerLegalEnglish)}</span>`;
+   return `<footer class="site-footer">
+     <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
+-    <p class="footer-updated"${locale === "en" ? "" : ' lang="en"'}>${LAST_UPDATED_LABEL_EN} <time datetime="${contentDate()}">${contentDate()}</time></p>
++    <p class="footer-updated">${footerUpdatedHtml(t)}</p>
+     <p class="footer-preview">${esc(t.footerPreview)}</p>
+   </footer>`;
+ }
+@@ -238,7 +242,7 @@
+ }
+ 
+ /**
+- * H2 sections and their body keys (copy-v2-notes §1). Gated H2s / body keys (GATES in copy.ts)
++ * H2 sections and their body keys (copy-v2-notes §1; copy v3 keeps the same keys). Gated H2s / body keys (GATES in copy.ts)
+  * are dropped when their flag is off: body.h2.privacy + bodyGated.privacy.p1 (GATE-NET),
+  * bodyGated.scoring.rule (GATE-K1). bodyPending is only a fallback for an H2 with no visible body.
+  */
+@@ -287,6 +291,65 @@
+ 
+ /** Per-key list/table render rules (pure presentation; text comes from the copy JSON unchanged). */
+ export const LIST_KEYS = { steps: "body.howTo.p1", tips: "body.tips.p1" } as const;
++/**
++ * v5 (copy v3): every key whose text carries its own "1. 2. 3." markers renders as intro <p> + <ol class="steps">
++ * via splitNumberedSteps (markers must follow start/whitespace/sentence punctuation, so 261.6 or 440 never split).
++ */
++export const NUMBERED_KEYS: readonly StringKey[] = ["body.howTo.p1", "body.scoring.p1", "body.notation.p1", "allowMicSteps"];
++
++/**
++ * v5 (copy v3): cited sources. Literal key pairs (label, url) — rendered in the Sources list and used for {citeN}.
++ * A test checks this list against the cite.N.* keys in en.json, so a new source from 文胆 fails loudly.
++ */
++export const CITE_SOURCES: readonly (readonly [StringKey, StringKey])[] = [
++  ["cite.1.label", "cite.1.url"],
++  ["cite.2.label", "cite.2.url"],
++  ["cite.3.label", "cite.3.url"],
++  ["cite.4.label", "cite.4.url"],
++];
++
++/** External citation link attributes: new tab, no opener, no referrer. Links are never fetched or prefetched. */
++export const CITE_LINK_ATTRS = 'rel="noopener noreferrer" target="_blank"';
++
++/** Only absolute https: URLs without credentials are allowed as citation hrefs. Throws at build time otherwise. */
++export function safeCiteHref(url: string): string {
++  let u: URL;
++  try {
++    u = new URL(url);
++  } catch {
++    throw new Error(`citation URL is not a valid absolute URL: ${url}`);
++  }
++  if (u.protocol !== "https:" || u.username || u.password || /\s/.test(url)) throw new Error(`citation URL must be plain https: ${url}`);
++  return u.href;
++}
++
++function citeLink(t: Strings, n: number): string {
++  const pair = CITE_SOURCES[n - 1];
++  if (!pair) throw new Error(`{cite${n}} has no cite.${n}.* entry`);
++  const [labelKey, urlKey] = pair;
++  return `<a class="cite" href="${esc(safeCiteHref(t[urlKey]))}" ${CITE_LINK_ATTRS}>${esc(t[labelKey])}</a>`;
++}
++
++/** Escape the whole text first, then turn {citeN} into a link (built only from cite.N.url / cite.N.label). */
++export function withCites(text: string, t: Strings): string {
++  return esc(text).replace(/\{cite(\d+)\}/g, (_m, n: string) => citeLink(t, Number(n)));
++}
++
++/** Sources section: <h2 id="sources"> + <ol class="sources"> listing every cited source. */
++export function sourcesBlock(t: Strings): string {
++  const items = CITE_SOURCES.map((_, i) => `<li id="source-${i + 1}">${citeLink(t, i + 1)}</li>`).join("");
++  return `<h2 id="sources">${esc(t["body.h2.sources"])}</h2>\n      <ol class="sources">${items}</ol>`;
++}
++
++/** Numbered-marker key → intro <p> + <ol class="steps">, or a plain <p> when no markers are found. */
++export function numberedBlock(text: string, t: Strings): string[] {
++  const sp = splitNumberedSteps(text);
++  if (!sp) return [`<p>${withCites(text, t)}</p>`];
++  const out: string[] = [];
++  if (sp.intro) out.push(`<p>${withCites(sp.intro, t)}</p>`);
++  out.push(`<ol class="steps">${sp.steps.map((x) => `<li>${withCites(x, t)}</li>`).join("")}</ol>`);
++  return out;
++}
+ export const VIEWS_TABLE: [StringKey, StringKey][] = [
+   ["view.keyboard", "body.views.p1"],
+   ["view.line", "body.views.p2"],
+@@ -304,13 +367,9 @@
+   for (const p of ps) {
+     if (views && VIEWS_TABLE.some(([, b]) => b === p)) continue;
+     const text = t[p];
+-    if (p === LIST_KEYS.steps) {
+-      const sp = splitNumberedSteps(text);
+-      if (sp) {
+-        if (sp.intro) parts.push(`<p>${esc(sp.intro)}</p>`);
+-        parts.push(`<ol class="steps">${sp.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`);
+-        continue;
+-      }
++    if (NUMBERED_KEYS.includes(p)) {
++      parts.push(...numberedBlock(text, t));
++      continue;
+     }
+     if (p === LIST_KEYS.tips) {
+       const ss = splitSentences(text);
+@@ -319,7 +378,7 @@
+         continue;
+       }
+     }
+-    parts.push(`<p>${esc(text)}</p>`);
++    parts.push(`<p>${withCites(text, t)}</p>`);
+   }
+   return `<h2>${esc(t[h])}</h2>\n      ${parts.join("\n      ")}`;
+ }
+@@ -345,8 +404,9 @@
+     </div>
+     <article class="content">
+       ${sections}
++      ${sourcesBlock(t)}
+       <h2 id="allow-mic">${esc(t["error.blockedHelpLink"])}</h2>
+-      <p>${esc(t.allowMicSteps)}</p>
++      ${numberedBlock(t.allowMicSteps, t).join("\n      ")}
+       <h2>${esc(t.faqTitle)}</h2>
+       <div class="faq">
+         ${faqVisible().map(([q, a]) => `<details><summary><h3 class="faq-q">${esc(t[q])}</h3></summary><p>${esc(t[a])}</p></details>`).join("\n        ")}

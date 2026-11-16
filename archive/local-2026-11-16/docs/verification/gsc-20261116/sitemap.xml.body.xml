@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://singmatch.app/</loc>
+    <lastmod>2026-11-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://singmatch.app/ja/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://singmatch.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://singmatch.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/ja/</loc>
+    <lastmod>2026-11-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://singmatch.app/ja/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://singmatch.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://singmatch.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/de/</loc>
+    <lastmod>2026-11-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://singmatch.app/ja/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://singmatch.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://singmatch.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/es/</loc>
+    <lastmod>2026-11-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://singmatch.app/ja/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://singmatch.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://singmatch.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/"/>
+  </url>
+</urlset>
