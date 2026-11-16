@@ -1,3 +1,9 @@
 node_modules/
-.DS_Store
+dist/
+selftest/
 *.log
+.env*
+keys/
+*.pem
+*.key
+.DS_Store
