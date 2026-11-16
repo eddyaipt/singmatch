@@ -4,25 +4,27 @@
 - 依据：`2026-11-14_201841_CST_voice-tuner-prd-v1/prd-v1.md`（652 行）、`阁主拍板-v1.md`、`总管结论.md`；交互参考 `2026-11-14_194958_CST_vrt-feature-ux/voice-tuner-interaction.md` 与 screenshots（只看行为）；文案 **copy v3** `2026-11-16_111103_CST_singmatch-copy-v3/`（en/ja/de/es.json 各 157 键，说明见 `i18n-copy/copy-v3-notes.md`、`changed-keys.csv`、`new-keys.csv`、`sources.md`；v2 说明见 v4 目录）。
 - **边界**：本地预览仍只绑 127.0.0.1（不绑 0.0.0.0，不开隧道）。没有密钥、统计、广告、支付写入本目录。站点 origin 为 `https://singmatch.app`。本目录保持可索引（无 noindex meta、robots `Allow: /` + Sitemap）。本次不部署、不写 DNS、不改强制 HTTPS、不开域名自动续费。
 
-## 仓库与拟议的 Pages 构建（尚未接通）
+## 仓库与 Pages 部署
 
 本 Git 仓库是此后的唯一源码位置。不要再在本机按时间戳另开版本目录。上文和 §0 里的 `2026-11-16_…_singmatch-preview-vN/` 只说明导入前的工作副本，这些目录不放进本仓库。
 
-GitHub App 与 Cloudflare Pages 的 Git 集成都还没接上。下面是接通之后的约定。在协调人完成接通之前，向本仓库推送不会触发 Cloudflare 构建，也不会改 DNS、强制 HTTPS 或域名自动续费。部署私钥留在协调人的电脑上；本仓库不存放、不使用它。
+Cloudflare Pages 项目 `singmatch-git` 已接上本 GitHub 仓库。`main` 是生产分支，生产站点是 `https://singmatch.app`。`main` 以外的每个分支都是预览分支，预览不替换生产域名。Direct Upload 项目 `singmatch` 保持不动。部署私钥留在协调人的电脑上；本仓库不存放、不使用它。本说明不改 DNS、强制 HTTPS 或域名自动续费。
 
 | 项 | 约定 |
 |---|---|
-| Pages 项目 | 新建 `singmatch-git`。现网项目 `singmatch` 是 Direct Upload，不能改成 Git 集成 |
-| 生产 | 分支 `main`。合并进 `main` 之后才是生产部署。站点 origin 仍是 `https://singmatch.app` |
-| 预览 | `main` 以外的分支是预览部署，不替换生产域名 |
-| 拉取请求 | 来自本仓库的 PR 会得到预览，并带构建状态。合并进 `main` 之前应等该构建状态成功。GitHub 分支保护与必需状态检查尚未启用，由协调人在接通 GitHub App 之后设置 |
+| Pages 项目 | `singmatch-git`（GitHub 源）。Direct Upload 项目 `singmatch` 保持不动 |
+| 生产 | 分支 `main` → `https://singmatch.app` |
+| 预览 | `main` 以外的全部分支 |
+| 拉取请求 | 来自本仓库的推送会让 Pages 为该分支构建预览，并在该提交上留下检查。合并进 `main` 之前应等该检查成功 |
 | 框架预设 | None |
 | 构建命令 | `npm run build` |
 | 构建输出目录 | `dist`（与 `wrangler.toml` 的 `pages_build_output_dir = "./dist"` 一致） |
 | 根目录 | 仓库根（仪表盘里留空） |
-| Node | 新建项目使用 Pages 当前 v3 构建镜像时，默认 Node.js 是 22.23.4（npm 10.9.9）。不必另设 `NODE_VERSION` |
-| 依赖安装 | 不要设置 `SKIP_DEPENDENCY_INSTALL`。`package-lock.json` 留在仓库里，交给 Pages 在构建命令之前安装 |
-| 配置名 | `wrangler.toml` 的 `name` 为 `singmatch-git`，与新项目同名，避免和 Direct Upload 项目 `singmatch` 不一致。文件里没有 account id，也没有自动部署脚本 |
+| Node | Pages v3 默认 Node.js 22.23.4（npm 10.9.9）。不设 `NODE_VERSION` |
+| 依赖安装 | 不设置 `SKIP_DEPENDENCY_INSTALL`。`package-lock.json` 留在仓库里 |
+| 配置名 | `wrangler.toml` 的 `name` 为 `singmatch-git`。文件里没有 account id，也没有自动部署脚本 |
+
+预览验证只靠一次真实的 GitHub 推送：从当前 `main` 拉出非 `main` 分支，只改这份说明，推送到 GitHub，由 Pages 自己开始预览构建。不要用 API 或仪表盘手动重试代替这次推送。要看的是该提交上的 Cloudflare Pages 检查、状态和预览 URL。本文不记载该检查是否已经成功；以拉取请求上实际出现的结果为准。这次验证分支的起点是生产提交 `6e7c7349f363059079a3303df2de38843238cd25`。验证用的拉取请求保持不合并。
 
 `package-lock.json`、`public/og-image.png`、`licenses/` 与 `third_party_licenses/` 留在仓库里。`.gitignore` 忽略 `node_modules/`、`dist/`、`selftest/`、`*.log`、`.env*` 以及密钥文件（`keys/`、`*.pem`、`*.key`）。
 
