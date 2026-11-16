@@ -4,6 +4,30 @@
 - 依据：`2026-11-14_201841_CST_voice-tuner-prd-v1/prd-v1.md`（652 行）、`阁主拍板-v1.md`、`总管结论.md`；交互参考 `2026-11-14_194958_CST_vrt-feature-ux/voice-tuner-interaction.md` 与 screenshots（只看行为）；文案 **copy v3** `2026-11-16_111103_CST_singmatch-copy-v3/`（en/ja/de/es.json 各 157 键，说明见 `i18n-copy/copy-v3-notes.md`、`changed-keys.csv`、`new-keys.csv`、`sources.md`；v2 说明见 v4 目录）。
 - **边界**：本地预览仍只绑 127.0.0.1（不绑 0.0.0.0，不开隧道）。没有密钥、统计、广告、支付写入本目录。站点 origin 为 `https://singmatch.app`。本目录保持可索引（无 noindex meta、robots `Allow: /` + Sitemap）。本次不部署、不写 DNS、不改强制 HTTPS、不开域名自动续费。
 
+## 仓库与拟议的 Pages 构建（尚未接通）
+
+本 Git 仓库是此后的唯一源码位置。不要再在本机按时间戳另开版本目录。上文和 §0 里的 `2026-11-16_…_singmatch-preview-vN/` 只说明导入前的工作副本，这些目录不放进本仓库。
+
+GitHub App 与 Cloudflare Pages 的 Git 集成都还没接上。下面是接通之后的约定。在协调人完成接通之前，向本仓库推送不会触发 Cloudflare 构建，也不会改 DNS、强制 HTTPS 或域名自动续费。部署私钥留在协调人的电脑上；本仓库不存放、不使用它。
+
+| 项 | 约定 |
+|---|---|
+| Pages 项目 | 新建 `singmatch-git`。现网项目 `singmatch` 是 Direct Upload，不能改成 Git 集成 |
+| 生产 | 分支 `main`。合并进 `main` 之后才是生产部署。站点 origin 仍是 `https://singmatch.app` |
+| 预览 | `main` 以外的分支是预览部署，不替换生产域名 |
+| 拉取请求 | 来自本仓库的 PR 会得到预览，并带构建状态。合并进 `main` 之前应等该构建状态成功。GitHub 分支保护与必需状态检查尚未启用，由协调人在接通 GitHub App 之后设置 |
+| 框架预设 | None |
+| 构建命令 | `npm run build` |
+| 构建输出目录 | `dist`（与 `wrangler.toml` 的 `pages_build_output_dir = "./dist"` 一致） |
+| 根目录 | 仓库根（仪表盘里留空） |
+| Node | 新建项目使用 Pages 当前 v3 构建镜像时，默认 Node.js 是 22.23.4（npm 10.9.9）。不必另设 `NODE_VERSION` |
+| 依赖安装 | 不要设置 `SKIP_DEPENDENCY_INSTALL`。`package-lock.json` 留在仓库里，交给 Pages 在构建命令之前安装 |
+| 配置名 | `wrangler.toml` 的 `name` 为 `singmatch-git`，与新项目同名，避免和 Direct Upload 项目 `singmatch` 不一致。文件里没有 account id，也没有自动部署脚本 |
+
+`package-lock.json`、`public/og-image.png`、`licenses/` 与 `third_party_licenses/` 留在仓库里。`.gitignore` 忽略 `node_modules/`、`dist/`、`selftest/`、`*.log`、`.env*` 以及密钥文件（`keys/`、`*.pem`、`*.key`）。
+
+站点保持可索引：页面没有 noindex meta，`public/robots.txt` 是 `Allow: /` 加 `Sitemap: https://singmatch.app/sitemap.xml`。Pages 对预览主机名默认加 `X-Robots-Tag: noindex`，那是预览响应头，不是本站文件。
+
 ## 0. 变更记录
 
 ### v7 — 2026-11-16 CST：两项已拍板的内容/显示更新（另开目录，不改 v6）
@@ -323,10 +347,12 @@
 
 ## 1. 运行
 
+在本仓库根目录执行。不要把源码再复制进带时间戳的本地版本目录。
+
 ```bash
-cd /workspace/tianjige-projects/audio-matrix/2026-11-16_112059_CST_singmatch-preview-v5
-npm install          # 锁定版本见 package-lock.json；交付目录不含 node_modules
-npm test             # vitest，v5：99 项
+npm ci               # 按 package-lock.json 安装；不提交 node_modules
+npm test             # vitest
+npm run build        # 产出 dist/（不提交）
 npm run dev          # http://127.0.0.1:5173/   （先生成页面，再起 vite；只绑 127.0.0.1）
 npm run preview      # 构建 dist 后用 scripts/preview.mjs 起 http://127.0.0.1:4173/
 npm run smoke        # 需先 build：起本地服务 → HTTP 冒烟 → 关服务
@@ -350,9 +376,9 @@ python3 scripts/density-v5.py <v4 dist> <v5 dist> <out.json>   # v5：静态 HTM
 | `scripts/` | `gen-pages.ts`（生成各语言 HTML 入口）、`preview.mjs`（127.0.0.1 静态服务）、`check-dist.mjs`、`smoke.mjs`、`netcheck.mjs`；v4 新增 `seo-audit.mjs`（静态 + DOM 审计与截图）、`visual-diff.py`（截图像素比对）、`gen-og-image.py`（生成 og 图） |
 | `index.html`、`ja/`、`de/`、`es/`、`about/`、`privacy/`、`terms/`、`licenses/`、`pages.json` | `npm run gen` 生成的入口，不要手改 |
 | `public/` | `favicon.svg`、`robots.txt`、v4：`og-image.png`（1200×630）、`sitemap.xml` 和 `llms.txt`（后两者由 `npm run gen` 生成） |
-| `dist/` | 已构建的静态站（8 页 + sitemap.xml、llms.txt、og-image.png） |
+| `dist/` | `npm run build` 的输出（8 页 + sitemap.xml、llms.txt、og-image.png）。已在 `.gitignore`，不提交 |
 | `tests/` | 9 个测试文件（v4 新增 `seo-geo.test.ts`） |
-| `selftest/` | 自测日志、截图、`netcheck-log.json`。v4：`selftest/v4/`（日志、meta 片段、FAQ 展开检查）、`seo-audit-before/`（v3 产物）与 `seo-audit-after/`（审计 JSON + 截图）、`visual-diff/`。根目录的截图、`fold-*.json`、`netcheck-log.json` 已被 v4 的 netcheck 重跑覆盖（折页数字与 v3 相同）；`01–05-*.log` 仍是 v3 记录 |
+| `selftest/` | 导入前工作副本里的自测日志、截图、`netcheck-log.json`（见上文）。本仓库 `.gitignore` 忽略 `selftest/` 与 `*.log`，不提交这些日志 |
 | `NOTICE`、`third_party_licenses/` | 第三方声明和 K4 结论 |
 
 ## 3. 已实现（按 PRD 编号）

@@ -8,7 +8,12 @@
 # account_id is not set: do not put account IDs or secrets in this file.
 # When a deploy needs it, set it locally (or via `npx wrangler pages deploy`)
 # — not by committing a token or account id here.
+#
+# name must match the Git-integrated Pages project. The live project "singmatch"
+# is Direct Upload and cannot be switched to Git, so the new project is
+# "singmatch-git". This file does not create that project and does not deploy.
+# The GitHub App and Pages integration are not connected yet.
 
-name = "singmatch"
+name = "singmatch-git"
 compatibility_date = "2026-11-16"
 pages_build_output_dir = "./dist"
