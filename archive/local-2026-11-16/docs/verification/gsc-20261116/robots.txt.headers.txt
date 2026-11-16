@@ -1,0 +1,17 @@
+HTTP/2 200 
+date: Mon, 16 Nov 2026 08:56:48 GMT
+content-type: text/plain; charset=utf-8
+content-length: 67
+x-content-type-options: nosniff
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=D%2BMtwOHVKfXgFDbRs8H3kMZYMZLDhp2dKjt0V2ij5nnvsY4By7kgR2T7RwsO00EagDfeVKZjsERi9%2Bdxzq5L6RwJFfju%2BzKxNUaKxkfumA0AEzURy9DazktajZf6uYTf0G0sAVEW3eU77%2FM5"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+access-control-allow-origin: *
+cache-control: public, max-age=14400, must-revalidate
+etag: "b3aeb4b9de476271c8da46514043c208"
+referrer-policy: strict-origin-when-cross-origin
+server: cloudflare
+accept-ranges: bytes
+cf-cache-status: REVALIDATED
+cf-ray: a5b548d95bcf7fff-IAD
+alt-svc: h3=":443"; ma=86400
+

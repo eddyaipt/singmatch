@@ -1,0 +1,18 @@
+url_effective=https://singmatch.app/
+http_code=200
+http_connect=000
+redirect_url=
+num_redirects=0
+content_type=text/html; charset=utf-8
+size_download=16582
+ssl_verify_result=0
+time_namelookup=0.001228
+time_connect=0.001343
+time_appconnect=0.032101
+time_starttransfer=0.131809
+time_total=0.131986
+remote_ip=198.18.0.1
+remote_port=443
+scheme=https
+homepage_exit=0
+fetched_at=2026-11-16 16:56:51 Asia/Shanghai

@@ -1,0 +1,49 @@
+只读核实记录（未改站、未提交 GSC、未使用账号资产、未启用监控）
+抓取时区：Asia/Shanghai（北京时间）
+抓取工具：curl（跟随重定向与不跟随各一次）
+本机观察到的连接 IP 为 198.18.0.1:443（RFC 2544 测试网段，更像环境出口/代理，不能当作站点公网源站 IP）
+
+1) https://singmatch.app/sitemap.xml
+- 抓取时间：2026-11-16 16:56:47 Asia/Shanghai
+- 响应 Date：Mon, 16 Nov 2026 08:56:47 GMT（= 16:56:47 Asia/Shanghai）
+- HTTP 状态：200（跟随与不跟随均为 200，无 Location，num_redirects=0）
+- 最终 URL：https://singmatch.app/sitemap.xml
+- Content-Type：application/xml
+- 长度：2142 字节
+- XML：良构；根为 urlset（xmlns=http://www.sitemaps.org/schemas/sitemap/0.9，并声明 xhtml 命名空间）
+- 含 4 条唯一 <loc>：
+  https://singmatch.app/
+  https://singmatch.app/ja/
+  https://singmatch.app/de/
+  https://singmatch.app/es/
+- 各条 lastmod=2026-11-16，并带 en/ja/de/es/x-default 的 xhtml:link alternate
+- 原始证据：sitemap.xml.body.xml / sitemap.xml.headers.txt / sitemap.xml.curl-writeout.txt
+
+2) https://singmatch.app/robots.txt
+- 抓取时间：2026-11-16 16:56:48 Asia/Shanghai
+- 响应 Date：Mon, 16 Nov 2026 08:56:48 GMT（= 16:56:48 Asia/Shanghai）
+- HTTP 状态：200（跟随与不跟随均为 200，无 Location，num_redirects=0）
+- 最终 URL：https://singmatch.app/robots.txt
+- Content-Type：text/plain; charset=utf-8
+- 长度：67 字节
+- 全文：
+  User-agent: *
+  Allow: /
+
+  Sitemap: https://singmatch.app/sitemap.xml
+- 无 Googlebot 特例组，无 Disallow。对 Google 不构成拦截。
+- 原始证据：robots.txt.body.txt / robots.txt.headers.txt / robots.txt.curl-writeout.txt
+
+3) https://singmatch.app（首页）
+- 抓取时间：2026-11-16 16:56:51 Asia/Shanghai
+- 响应 Date：Mon, 16 Nov 2026 08:56:51 GMT（= 16:56:51 Asia/Shanghai）
+- HTTP 状态：200（请求 https://singmatch.app 与 https://singmatch.app/，跟随与不跟随均为 200，无 Location，num_redirects=0）
+- curl url_effective：https://singmatch.app/（尾斜杠为 curl 对站点根的规范化，不是 HTTP 重定向）
+- Content-Type：text/html; charset=utf-8
+- 长度：16582 字节
+- canonical：<link rel="canonical" href="https://singmatch.app/" />
+- meta robots：无（全文无 robots / noindex / nofollow / noarchive 标记）
+- X-Robots-Tag：响应头中不存在（sitemap、robots、首页均无）
+- 原始证据：homepage.body.html / homepage.headers.txt / homepage.curl-writeout.txt；另有 homepage-nofollow.headers.txt、homepage-slash-nofollow.headers.txt
+
+阻塞项：无（本次可见的 robots、meta robots、X-Robots-Tag 均未阻止 Google 抓取或索引首页）。

@@ -1,0 +1,88 @@
+=== /
+<title>What Note Am I Singing? Voice Tuner for Singing | SingMatch</title>
+<meta name="description" content="See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser." />
+<meta property="og:site_name" content="SingMatch" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="What Note Am I Singing? Voice Tuner for Singing | SingMatch" />
+<meta property="og:description" content="See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser." />
+<meta property="og:url" content="https://singmatch-preview.invalid/" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="de_DE" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta property="og:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="What Note Am I Singing? Voice Tuner for Singing | SingMatch" />
+<meta name="twitter:description" content="See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser." />
+<meta name="twitter:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta name="twitter:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+=== /ja/
+<title>音程チェッカー｜ボイスチューナーで歌声をチェック | SingMatch</title>
+<meta name="description" content="マイクに向かって歌うと、音名・周波数・セント単位のズレを5オクターブの鍵盤や音程ラインでリアルタイム表示。お手本を聴いて歌い返す3問のテストつき。ブラウザで無料。" />
+<meta property="og:site_name" content="SingMatch" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="音程チェッカー｜ボイスチューナーで歌声をチェック | SingMatch" />
+<meta property="og:description" content="マイクに向かって歌うと、音名・周波数・セント単位のズレを5オクターブの鍵盤や音程ラインでリアルタイム表示。お手本を聴いて歌い返す3問のテストつき。ブラウザで無料。" />
+<meta property="og:url" content="https://singmatch-preview.invalid/ja/" />
+<meta property="og:locale" content="ja_JP" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:locale:alternate" content="de_DE" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta property="og:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="音程チェッカー｜ボイスチューナーで歌声をチェック | SingMatch" />
+<meta name="twitter:description" content="マイクに向かって歌うと、音名・周波数・セント単位のズレを5オクターブの鍵盤や音程ラインでリアルタイム表示。お手本を聴いて歌い返す3問のテストつき。ブラウザで無料。" />
+<meta name="twitter:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta name="twitter:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+=== /de/
+<title>Welchen Ton singe ich? Stimmgerät für Gesang | SingMatch</title>
+<meta name="description" content="Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser." />
+<meta property="og:site_name" content="SingMatch" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Welchen Ton singe ich? Stimmgerät für Gesang | SingMatch" />
+<meta property="og:description" content="Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser." />
+<meta property="og:url" content="https://singmatch-preview.invalid/de/" />
+<meta property="og:locale" content="de_DE" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="es_ES" />
+<meta property="og:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Welchen Ton singe ich? Stimmgerät für Gesang | SingMatch" />
+<meta name="twitter:description" content="Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser." />
+<meta name="twitter:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta name="twitter:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+=== /es/
+<title>¿Qué nota estoy cantando? Afinador de voz online | SingMatch</title>
+<meta name="description" content="Canta al micrófono y ve en vivo la nota, la frecuencia y los cents de desvío en un teclado o una línea de tono. Con un test de 3 rondas. Gratis." />
+<meta property="og:site_name" content="SingMatch" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="¿Qué nota estoy cantando? Afinador de voz online | SingMatch" />
+<meta property="og:description" content="Canta al micrófono y ve en vivo la nota, la frecuencia y los cents de desvío en un teclado o una línea de tono. Con un test de 3 rondas. Gratis." />
+<meta property="og:url" content="https://singmatch-preview.invalid/es/" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:locale:alternate" content="ja_JP" />
+<meta property="og:locale:alternate" content="de_DE" />
+<meta property="og:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="¿Qué nota estoy cantando? Afinador de voz online | SingMatch" />
+<meta name="twitter:description" content="Canta al micrófono y ve en vivo la nota, la frecuencia y los cents de desvío en un teclado o una línea de tono. Con un test de 3 rondas. Gratis." />
+<meta name="twitter:image" content="https://singmatch-preview.invalid/og-image.png" />
+<meta name="twitter:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
