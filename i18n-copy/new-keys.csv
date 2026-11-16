@@ -1,0 +1,11 @@
+key,所属位置,渲染方式,是否 gated,四语是否同值,en
+body.h2.sources,首页说明区之后新 H2「Sources」,h2#sources（建议放在说明区之后、allow-mic 之前）,否,否,Sources
+cite.1.label,首页 Sources 区第 1 条；也用于正文 {cite1},ol>li>a 文本；也替换正文 {citeN},否,是,Encyclopaedia Britannica: Equal temperament
+cite.1.url,首页 Sources 区第 1 条；也用于正文 {cite1},a[href]（数据，不单独显示）,否,是,https://www.britannica.com/art/equal-temperament
+cite.2.label,首页 Sources 区第 2 条；也用于正文 {cite2},ol>li>a 文本；也替换正文 {citeN},否,是,Wikipedia: Scientific pitch notation
+cite.2.url,首页 Sources 区第 2 条；也用于正文 {cite2},a[href]（数据，不单独显示）,否,是,https://en.wikipedia.org/wiki/Scientific_pitch_notation
+cite.3.label,首页 Sources 区第 3 条；也用于正文 {cite3},ol>li>a 文本；也替换正文 {citeN},否,是,ISO 16:1975 Acoustics — Standard tuning frequency
+cite.3.url,首页 Sources 区第 3 条；也用于正文 {cite3},a[href]（数据，不单独显示）,否,是,https://www.iso.org/standard/3601.html
+cite.4.label,首页 Sources 区第 4 条；也用于正文 {cite4},ol>li>a 文本；也替换正文 {citeN},否,是,"UNSW Music Acoustics: Note names, MIDI numbers and frequencies"
+cite.4.url,首页 Sources 区第 4 条；也用于正文 {cite4},a[href]（数据，不单独显示）,否,是,https://newt.phys.unsw.edu.au/jw/notes.html
+footerLastUpdated,每页页脚,footer p.footer-updated；{date} 替换为 <time datetime>,否,否,Last updated {date}

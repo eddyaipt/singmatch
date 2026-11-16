@@ -1,0 +1,28 @@
+# SingMatch
+
+> See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser.
+
+What note am I singing? A live voice tuner with a pitch match test
+
+## Pages
+
+- [What Note Am I Singing? Voice Tuner for Singing | SingMatch](https://singmatch.app/): See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser.
+- [音程チェッカー｜ボイスチューナーで歌声をチェック | SingMatch](https://singmatch.app/ja/): マイクに向かって歌うと、音名・周波数・セント単位のズレを5オクターブの鍵盤や音程ラインでリアルタイム表示。お手本を聴いて歌い返す3問のテストつき。ブラウザで無料。
+- [Welchen Ton singe ich? Stimmgerät für Gesang | SingMatch](https://singmatch.app/de/): Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser.
+- [¿Qué nota estoy cantando? Afinador de voz online | SingMatch](https://singmatch.app/es/): Canta al micrófono y ve en vivo la nota, la frecuencia y los cents de desvío en un teclado o una línea de tono. Con un test de 3 rondas. Gratis.
+- [About SingMatch | SingMatch](https://singmatch.app/about/)
+- [Privacy | SingMatch](https://singmatch.app/privacy/)
+- [Terms of use | SingMatch](https://singmatch.app/terms/)
+- [Third-party notices | SingMatch](https://singmatch.app/licenses/)
+
+## On the home page
+
+- How to use the voice tuner in three steps
+- Voice tuner views: keyboard or pitch line?
+- How the pitch match test scores you
+- Note names in the voice tuner: fixed do or letters
+- Tips for cleaner voice tuner readings
+- Not in this version
+- Sources
+- How to allow the mic
+- Frequently asked questions

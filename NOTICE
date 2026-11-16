@@ -1,0 +1,13 @@
+SingMatch
+=========================
+
+Third-party software included in the browser bundle (details: third_party_licenses/LICENSE-DECISION.md,
+also shown on the /licenses/ page):
+
+- pitchy 4.1.0 — MIT — Copyright 2018-2021 Ian Johnson
+  https://github.com/ianprime0509/pitchy   (text: third_party_licenses/pitchy-4.1.0-LICENSE.txt)
+- fft.js 4.0.4 — MIT — Copyright Fedor Indutny, 2017
+  https://github.com/indutny/fft.js        (text: third_party_licenses/fft.js-4.0.4-LICENSE-from-README.txt)
+
+No audio samples are included; all tones are synthesized in the browser (K3 open).
+Copy in i18n-copy/ is supplied by 文胆 (2026-11-14_204433_CST_singmatch-i18n-copy), read-only copies.

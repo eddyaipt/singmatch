@@ -1,0 +1,158 @@
+key,en,group,status,flags
+meta.title,What Note Am I Singing? Voice Tuner for Singing | SingMatch,copy99,UNCHANGED,CHANGED: 相对 prd-v1 改动（混合主问句/品牌/记分卡 P1），见说明 §2
+meta.description,"See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser.",copy99,UNCHANGED,GATE-FREE: 含“免费”；PRD §9.2 写“Free 待 D4”，本任务口径允许，见冲突 C2
+page.h1,What note am I singing? A live voice tuner with a pitch match test,copy99,UNCHANGED,CHANGED: 相对 prd-v1 改动（混合主问句/品牌/记分卡 P1），见说明 §2
+page.sub,"This voice tuner shows your note, Hz and cents in real time, then lets you hear a note and sing it back to check yourself.",copy99,CHANGED-V3,NEW: prd-v1 无现成字符串，本次新增
+chip.browser,Runs in your browser,copy99,UNCHANGED,OK
+chip.noAccount,No account needed,copy99,UNCHANGED,OK
+chip.noUpload,Your voice isn't uploaded,copy99,UNCHANGED,GATE-NET: 剑主网络面板实测无音频上传后才渲染/进 JSON-LD（PRD §3.1、§9.4 F1）
+tabs.practice,Live practice,copy99,UNCHANGED,OK
+tabs.test,Match test,copy99,UNCHANGED,OK
+gauge.notePlaceholder,–,copy99,UNCHANGED,OK
+gauge.ready,Ready when you are,copy99,UNCHANGED,OK
+gauge.centsZero,0.0 cents,copy99,UNCHANGED,FORMAT: 数字按 Intl.NumberFormat(locale) 格式化（de/es 小数逗号）
+gauge.centsUnit,cents,copy99,UNCHANGED,OK
+gauge.listening,Listening… sing a steady note,copy99,UNCHANGED,OK
+gauge.held,Last note held,copy99,UNCHANGED,OK
+gauge.summary,{note} · {hz} Hz · {cents}¢,copy99,UNCHANGED,FORMAT: 数字按 Intl.NumberFormat(locale) 格式化（de/es 小数逗号）
+mic.start,Start listening,copy99,UNCHANGED,OK
+mic.stop,Stop listening,copy99,UNCHANGED,OK
+mic.requesting,Waiting for mic permission…,copy99,UNCHANGED,NEW: prd-v1 无现成字符串，本次新增
+notation.label,Note labels,copy99,UNCHANGED,OK
+notation.letter,Letter + octave (A4),copy99,UNCHANGED,NOTATION: 记法待拍板 N1–N4 ; OCTAVE: 含八度编号，ja/es 八度记法习惯待核 K-OCT
+notation.fixedDo,Fixed do (do re mi),copy99,UNCHANGED,NOTATION: 记法待拍板 N1–N4
+notes.letterNames,"C,D,E,F,G,A,B",copy99,UNCHANGED,NOTATION: 记法待拍板 N1–N4 ; NEW: prd-v1 无现成字符串，本次新增
+notes.fixedDoNames,"do,re,mi,fa,sol,la,ti",copy99,UNCHANGED,NOTATION: 记法待拍板 N1–N4 ; NEW: prd-v1 无现成字符串，本次新增
+notes.sharpSign,#,copy99,UNCHANGED,NEW: prd-v1 无现成字符串，本次新增
+view.keyboard,Keyboard,copy99,UNCHANGED,OK
+view.line,Pitch line,copy99,UNCHANGED,OK
+keyboard.hint,Tap any key from C2 to C7 to hear it. Turn on listening and sing — your note glows on the keyboard.,copy99,UNCHANGED,OCTAVE: 含八度编号，ja/es 八度记法习惯待核 K-OCT
+keyboard.micHint,Glowing keys show what you sang. They stay silent so the piano never covers your voice.,copy99,UNCHANGED,OK
+keyboard.keyAria,"{scientific}, {label}",copy99,UNCHANGED,NEW: prd-v1 无现成字符串，本次新增
+line.empty,Start listening to draw your pitch line.,copy99,UNCHANGED,OK
+line.axisSeconds,seconds,copy99,UNCHANGED,OK
+silence.quiet,Can't hear you yet. Move closer to the mic or sing a little louder.,copy99,UNCHANGED,OK
+silence.unclear,"Hearing sound, but no clear pitch. Try a steady ""ah"" on one note.",copy99,UNCHANGED,OK
+error.blocked,"Microphone access is blocked. Allow it in your browser's site settings, then press Start listening again.",copy99,UNCHANGED,OK
+error.blockedHelpLink,How to allow the mic,copy99,UNCHANGED,OK
+error.noGetUserMedia,This browser can't use a microphone on this page. Try an up-to-date browser.,copy99,UNCHANGED,OK
+error.noAudioContext,"This browser can't process live audio, so pitch detection isn't available here.",copy99,UNCHANGED,OK
+error.noDevice,No microphone found. Connect one or check your device settings.,copy99,UNCHANGED,OK
+error.startFailed,The microphone didn't start. Close other apps that may be using it and try again.,copy99,UNCHANGED,OK
+mobile.headphones,Using headphones helps — the phone speaker can leak into the mic.,copy99,UNCHANGED,OK
+test.title,Pitch Match Test,copy99,UNCHANGED,OK
+test.sub,"Hear a note, sing it back, and see how close you landed.",copy99,UNCHANGED,OK
+test.hint,"Each round plays a target note first. Listen, then sing that same pitch.",copy99,UNCHANGED,OK
+test.roundsLabel,Rounds,copy99,UNCHANGED,OK
+test.start,Start test,copy99,UNCHANGED,OK
+test.end,End test,copy99,UNCHANGED,OK
+test.reset,Start over,copy99,UNCHANGED,OK
+test.replay,Replay note,copy99,UNCHANGED,OK
+test.progress,Round {current} of {total},copy99,UNCHANGED,OK
+test.playing,Playing the target note…,copy99,UNCHANGED,OK
+test.yourTurn,Your turn — sing it,copy99,UNCHANGED,OK
+test.record,Record,copy99,UNCHANGED,OK
+test.stopTake,Stop,copy99,UNCHANGED,OK
+test.inTune,In tune,copy99,UNCHANGED,OK
+test.sharp,Sharp by {n} cents,copy99,UNCHANGED,OK
+test.flat,Flat by {n} cents,copy99,UNCHANGED,OK
+test.noPitch,No steady note picked up on that take.,copy99,UNCHANGED,OK
+test.micRequired,Allow microphone access to record your answer.,copy99,UNCHANGED,OK
+result.title,Test complete,copy99,UNCHANGED,OK
+result.summary,{k} of {n} rounds in tune,copy99,UNCHANGED,OK
+result.again,Same settings again,copy99,UNCHANGED,OK
+result.change,Change settings,copy99,UNCHANGED,OK
+glance.title,SingMatch at a glance (updated {date}),copy99,UNCHANGED,CHANGED: 相对 prd-v1 改动（混合主问句/品牌/记分卡 P1），见说明 §2
+glance.inputLabel,Input,copy99,UNCHANGED,OK
+glance.inputValue,"Your microphone, processed on your device",copy99,UNCHANGED,GATE-NET: 剑主网络面板实测无音频上传后才渲染/进 JSON-LD（PRD §3.1、§9.4 F1）
+glance.showsLabel,Shows,copy99,UNCHANGED,OK
+glance.showsValue,"Note name, frequency (Hz) and cents, on a C2–C7 keyboard or a 10-second pitch line",copy99,UNCHANGED,OCTAVE: 含八度编号，ja/es 八度记法习惯待核 K-OCT
+glance.testLabel,Pitch test,copy99,UNCHANGED,OK
+glance.testValue,"3 rounds by default, target notes from C4 to B4, in tune = within 30 cents",copy99,UNCHANGED,OCTAVE: 含八度编号，ja/es 八度记法习惯待核 K-OCT
+glance.notInLabel,Not in this version,copy99,UNCHANGED,OK
+glance.notInValue,"Recording download, auto-tune, accounts, saved history, scorecard sharing",copy99,UNCHANGED,CHANGED: 相对 prd-v1 改动（混合主问句/品牌/记分卡 P1），见说明 §2
+glance.priceLabel,Price,copy99,UNCHANGED,OK
+glance.priceValue,Free,copy99,UNCHANGED,GATE-FREE: 含“免费”；PRD §9.2 写“Free 待 D4”，本任务口径允许，见冲突 C2
+body.h2.howTo,How to use the voice tuner in three steps,copy99,CHANGED-V3,OK
+body.h2.views,Voice tuner views: keyboard or pitch line?,copy99,CHANGED-V3,OK
+body.h2.scoring,How the pitch match test scores you,copy99,UNCHANGED,OK
+body.h2.notation,Note names in the voice tuner: fixed do or letters,copy99,CHANGED-V3,NOTATION: 记法待拍板 N1–N4
+body.h2.privacy,Your voice stays on your device,copy99,UNCHANGED,GATE-NET: 剑主网络面板实测无音频上传后才渲染/进 JSON-LD（PRD §3.1、§9.4 F1）
+body.h2.tips,Tips for cleaner voice tuner readings,copy99,CHANGED-V3,OK
+body.h2.notInVersion,Not in this version,copy99,UNCHANGED,OK
+faq.f2.q,Why does a key light up but not play when I sing into the voice tuner?,copy99,CHANGED-V3,OK
+faq.f2.a,"The key stays silent on purpose: the glow only shows the note the voice tuner heard from you. A silent key stops the piano from masking your own voice, so you can hear and fix drift yourself.",copy99,CHANGED-V3,OK
+faq.f3.q,When should I use the keyboard view and when the pitch line?,copy99,UNCHANGED,OK
+faq.f3.a,"The keyboard is for hitting single target notes; the pitch line is for seeing how your voice moves through a phrase. Switch to the pitch line to spot slides into notes, wobble, or drifting at the end of a held vowel.",copy99,CHANGED-V3,OK
+faq.f5.q,Do I need perfect pitch?,copy99,UNCHANGED,OK
+faq.f5.a,"No, you don't need perfect pitch. The match test always plays the target first, and the keyboard in the voice tuner gives you a reference note anytime. The tool is for matching and correcting, not for naming notes from memory.",copy99,CHANGED-V3,OK
+faq.f7.q,Why are headphones recommended?,copy99,UNCHANGED,OK
+faq.f7.a,"Headphones keep the speaker out of the mic, so the voice tuner hears only you. On phones and laptops the speaker can leak into the microphone and mix the target note into the reading.",copy99,CHANGED-V3,OK
+faq.f8.q,"What does ""fixed do"" mean here?",copy99,UNCHANGED,OK
+faq.f8.a,"Fixed do is a naming system in which do is always C, re is D, and so on, in every key. Sharps are shown as do#, re# and so on.",copy99,CHANGED-V3,NOTATION: 记法待拍板 N1–N4
+faq.f9.q,Do I need an account?,copy99,UNCHANGED,OK
+faq.f9.a,"No, you don't need an account; the voice tuner works as soon as you allow the microphone.",copy99,CHANGED-V3,OK
+faqGated.f1.q,Is my voice recorded or uploaded?,copy99,UNCHANGED,GATE-NET: 剑主网络面板实测无音频上传后才渲染/进 JSON-LD（PRD §3.1、§9.4 F1）
+faqGated.f1.a,"No. The pitch is worked out in your browser from the live mic signal. Nothing is saved, and no audio is sent to a server.",copy99,UNCHANGED,GATE-NET: 剑主网络面板实测无音频上传后才渲染/进 JSON-LD（PRD §3.1、§9.4 F1）
+faqGated.f4.q,How does the pitch match test decide I'm in tune?,copy99,UNCHANGED,GATE-K1: 真人复测判定后才渲染/进 JSON-LD（PRD §9.4 F4、K1）
+faqGated.f4.a,It takes the middle value of the pitch you sang during your take and compares it with the target. Within 30 cents counts as in tune. Singing the same note an octave or two higher or lower still counts.,copy99,UNCHANGED,GATE-K1: 真人复测判定后才渲染/进 JSON-LD（PRD §9.4 F4、K1）
+schema.appName,SingMatch,copy99,UNCHANGED,NEW: prd-v1 无现成字符串，本次新增
+schema.browserRequirements,Needs a modern browser with JavaScript and a microphone.,copy99,UNCHANGED,OK
+skipToTool,Skip to the tool,extra35,UNCHANGED,
+navAbout,About,extra35,UNCHANGED,链向 en-only 页；ja/de/es 标签本身已译
+navPrivacy,Privacy,extra35,UNCHANGED,链向 en-only 页；标签已译
+footerTerms,Terms,extra35,UNCHANGED,链向 en-only 页；标签已译
+footerLicenses,Third-party notices,extra35,UNCHANGED,链向 en-only 页；标签已译
+footerLanguage,Language,extra35,UNCHANGED,
+footerPreview,Private preview — not published and not indexed.,extra35,UNCHANGED,PREVIEW-ONLY: 上线前须删除或改写
+footerLegalEnglish,Legal pages are in English for now.,extra35,UNCHANGED,仅非 en 页渲染；en 值不会显示
+viewLabel,View,extra35,UNCHANGED,
+promptHung,Still waiting for your microphone choice. Look for the permission prompt near the address bar.,extra35,UNCHANGED,K8 计时 8000ms 占位
+promptCancel,Cancel,extra35,UNCHANGED,
+statusStopped,Stopped. Your last note and pitch line stay on screen.,extra35,UNCHANGED,PRD P6
+errInsecure,Microphone access needs a secure (https) connection. Reload this page over https and try again.,extra35,UNCHANGED,去掉开发者用语 localhost；https 要求为【推测】TC-11
+errDeviceLost,"The microphone stopped sending sound. Check the connection, then press Start listening again.",extra35,UNCHANGED,
+audioSuspended,Sound is paused for this page. Tap or click here to turn it back on.,extra35,UNCHANGED,Tap→Tap or click（桌面端）
+allowMicSteps,"To use the voice tuner, allow the microphone for this page in your browser's site settings; on a phone, also check in your system settings that the browser itself may use the microphone. 1. Open the site settings for this page, usually from the icon at the left of the address bar. 2. Set Microphone to Allow. 3. Press Start listening again.",extra35,CHANGED-V3,去掉未核实的“锁/滑块图标”具体描述；各浏览器路径【待核】
+pitchLineLabel,Pitch line for the last 10 seconds,extra35,UNCHANGED,aria
+keyboardLabel,"Piano keyboard, C2 to C7",extra35,UNCHANGED,aria
+recordingNow,Listening to your take… press Stop when you're done.,extra35,UNCHANGED,“Recording”暗示录音，与不保存录音（N-1）冲突
+retryNoPitch,Let's try that one again. Press Record and sing the note.,extra35,UNCHANGED,D8-DEPENDENT: 只在 noPitchPolicy=retry 时出现；D8 待拍板
+doneTarget,Target,extra35,UNCHANGED,
+doneResult,Result,extra35,UNCHANGED,
+bodyPending,Section text coming soon.,extra35,UNCHANGED,原文含内部用语“文胆”；正文键接入后应不再渲染（兜底）
+faqTitle,Frequently asked questions,extra35,UNCHANGED,与四语一致为 FAQ 通用标题
+aboutTitle,About SingMatch,extra35,UNCHANGED,EN-ONLY
+aboutBody,"SingMatch is a singing pitch trainer that runs in your browser. Live practice shows the note you sing, its frequency and how many cents you are off, on a C2–C7 keyboard or a 10-second pitch line. The match test plays a target note and shows how close your sung note lands. Pitch detection uses the open-source pitchy library. In this version, reference and target notes are synthesized in your browser.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT: 加 In this version，若改用采样须改
+privacyTitle,Privacy,extra35,UNCHANGED,EN-ONLY
+privacyBody,"Your microphone turns on only after you press Start listening or Record, and your browser asks for your permission first. You can turn it off at any time with Stop listening. This preview sets no cookies and loads no analytics or tracking scripts. [Pending] More details will be added here before launch. This text has not been reviewed by a lawyer.",extra35,UNCHANGED,EN-ONLY; LEGAL-UNREVIEWED; 删除 advertising（no-ads 等价风险）; 删除 analysed in your browser（与“音频不上传”口径邻近，等阁主定）; D10/D11 待拍板
+privacyOperator,Operator contact: {operator},extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
+operatorPending,support@singmatch.app,extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
+termsTitle,Terms of use,extra35,UNCHANGED,EN-ONLY
+termsBody,[Pending] The terms of use have not been written yet. This page is a placeholder in a private preview and has not been reviewed by a lawyer.,extra35,UNCHANGED,EN-ONLY; LEGAL-UNREVIEWED; 占位
+licensesTitle,Third-party notices,extra35,UNCHANGED,EN-ONLY
+licensesIntro,SingMatch uses the following open-source software. Their copyright and permission notices are reproduced below as their licenses require.,extra35,UNCHANGED,EN-ONLY
+licensesTones,"In this version, reference and target notes are synthesized in the browser with the Web Audio API. No recorded instrument samples are used.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT
+body.howTo.p1,"SingMatch is a voice tuner for singing that runs in your browser: you sing, and it shows which note you are on and how far off you are. Using it takes three steps: 1. Press Start listening and allow microphone access. 2. Sing one steady note: you see its name, its frequency in Hz and how many cents you are above or below it, and the matching key glows. 3. Open the Match test tab to hear target notes and sing them back.",body,CHANGED-V3,NEW body; H2 body.h2.howTo; PRD §5 P2–P4、G-1/G-2；README 第49行
+body.howTo.p2,"The voice tuner works right on this page, and no account is needed.",body,CHANGED-V3,NEW body; TC-3 免登录（PRD 第406行）
+body.views.p1,"The keyboard is the voice tuner view for aiming at one note. It runs from C2 to C7, and tapping a key plays it. While the microphone is on, the key for the note you sing glows but stays silent, so the piano never covers your voice.",body,CHANGED-V3,NEW body; G-2/B10（PRD 第103、212、272行）
+body.views.p2,"The pitch line is the view for seeing how your voice moves over the last 10 seconds: sliding into a note, wavering, or drifting at the end of a held vowel. You can switch between the two views without turning the microphone off.",body,CHANGED-V3,NEW body; G-4/B12（PRD 第105、214行）；README 第52行 AC-P3-3
+body.scoring.p1,"The match test is a listen-and-sing-back quiz that sits next to the voice tuner: each round plays a target note, you sing it back once, and SingMatch shows how close you landed. It has 3 rounds by default (you can change the number before you start), and the targets are the natural notes from C4 to B4. Each round goes like this: 1. Listen to the target note. 2. Press Record and sing the same note. 3. Press Stop to see your result.",body,CHANGED-V3,NEW body; PRD 第317行；README 第60行；不写上限（D7 待拍板）
+body.scoring.p2,"The result is either In tune or how many cents sharp or flat you were. In tune means within 30 cents of the target, a threshold SingMatch chose for this test. A cent is one hundredth of an equal-tempered semitone ({cite1}), so 30 cents is a little under a third of a semitone. If no steady note is picked up, the round says so. At the end you see how many rounds were in tune and a list of each target and your result.",body,CHANGED-V3,NEW body; PRD B20 文案（第222行）、T6（README 第66行）；无音高处理措辞中性（D8 待拍板）
+bodyGated.scoring.rule,"How a take is judged: the test takes the middle value (median) of the pitch you sang and compares it with the target. Within 30 cents — about a third of a semitone — counts as in tune, and singing the same note one or two octaves higher or lower still counts.",body,UNCHANGED,NEW body; GATE-K1: 判定规则未经真人复测（PRD 第452、467行），K1 通过后接入
+body.notation.p1,"The voice tuner can name notes in two ways; pick the one you read more easily: 1. Letter + octave, with names such as A4 or C#4. 2. Fixed do: do, re, mi, fa, sol, la, ti, where do is always C.",body,CHANGED-V3,NEW body; README 第53行；N5 默认（保留八度号）；C4≈261.6Hz 见 README 第119行 AC-P3-1；v7: de example C#4 → Cis4 (en/ja/es unchanged)
+body.notation.p2,"Both modes use the octave numbers of scientific pitch notation, in which middle C is C4 ({cite2}). SingMatch tunes A4 to 440 Hz, the standard tuning frequency for A set by ISO 16 ({cite3}). In equal temperament each semitone multiplies the frequency by the twelfth root of 2 ({cite4}), which puts C4 at about 261.6 Hz. Sharps are shown with #, for example C#4 or do#4, and the key labels, the reading and the pitch line axis switch together. Note names are not the same everywhere: in German-speaking countries H is used for B, and B for B♭ ({cite4}).",body,CHANGED-V3,NEW body; de 版含 H/B 规则；README 第53行 AC-P3-4；v7: de letter-mode examples use Cis/Dis/Fis/Gis/Ais (en/ja/es unchanged)
+bodyGated.privacy.p1,"SingMatch works out the pitch inside your browser from the live microphone signal. No audio is saved, offered for download or sent to a server.",body,UNCHANGED,NEW body; GATE-NET: 音频不上传口径待阁主定；H2 body.h2.privacy 本已门控
+body.tips.p1,"Use headphones with the voice tuner, especially on a phone or laptop, so the speaker does not leak into the microphone. Sing an open vowel such as ""ah"" on one steady note. Keep the same distance from the mic and choose a quiet room. If no clear pitch shows up, move closer or sing a little louder.",body,CHANGED-V3,NEW body; PRD 第392、455、470行；silence 文案
+body.notInVersion.p1,"This version is a voice tuner plus a match test, nothing more. It does not save or download recordings, does not apply auto-tune or pitch correction, has no accounts or saved practice history, and has no shareable scorecard. The match test uses a fixed set of target notes from C4 to B4.",body,CHANGED-V3,NEW body; N-1/N-2/N-3/N-5（PRD 第116–120行）；D3=P1 记分卡
+notes.letterSharpNames,"C#,D#,F#,G#,A#",notes,UNCHANGED,NEW-KEY: 需剑主改 noteLabel 读取；en/ja/es 仍为 C#,D#,F#,G#,A#；v7 已按阁主拍板将 de 改为 Cis,Dis,Fis,Gis,Ais（仅显示名，未改判定）
+body.h2.sources,Sources,v3,NEW,NEW-V3
+cite.1.label,Encyclopaedia Britannica: Equal temperament,v3,NEW,SOURCE-SHARED: 四语同值
+cite.1.url,https://www.britannica.com/art/equal-temperament,v3,NEW,SOURCE-SHARED: 四语同值
+cite.2.label,Wikipedia: Scientific pitch notation,v3,NEW,SOURCE-SHARED: 四语同值
+cite.2.url,https://en.wikipedia.org/wiki/Scientific_pitch_notation,v3,NEW,SOURCE-SHARED: 四语同值
+cite.3.label,ISO 16:1975 Acoustics — Standard tuning frequency,v3,NEW,SOURCE-SHARED: 四语同值
+cite.3.url,https://www.iso.org/standard/3601.html,v3,NEW,SOURCE-SHARED: 四语同值
+cite.4.label,"UNSW Music Acoustics: Note names, MIDI numbers and frequencies",v3,NEW,SOURCE-SHARED: 四语同值
+cite.4.url,https://newt.phys.unsw.edu.au/jw/notes.html,v3,NEW,SOURCE-SHARED: 四语同值
+footerLastUpdated,Last updated {date},v3,NEW,NEW-V3

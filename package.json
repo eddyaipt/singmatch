@@ -1,0 +1,26 @@
+{
+  "name": "singmatch-preview",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "SingMatch (Voice Tuner v1) static site. Origin https://singmatch.app.",
+  "scripts": {
+    "gen": "vite-node scripts/gen-pages.ts",
+    "dev": "npm run gen && vite",
+    "build": "npm run gen && tsc --noEmit && vite build && node scripts/check-dist.mjs",
+    "preview": "npm run build && node scripts/preview.mjs",
+    "preview:serve": "node scripts/preview.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pitchy": "4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vite-node": "2.1.6",
+    "vitest": "2.1.6"
+  }
+}

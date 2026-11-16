@@ -1,0 +1,14 @@
+# Cloudflare Pages config. 阁主 confirmed launch on 2026-11-16 in 剑主's chat;
+# these v6 files were then updated in place (no v7 folder, per 阁主).
+# Launch is authorized, but this file must not contain account_id, API tokens,
+# or a deploy script that runs automatically. Do not add `npm run deploy`.
+# Deploy and DNS writes happen separately after review — not from this file.
+#
+# Build stays `npm run build` (Vite). Wrangler only publishes dist/.
+# account_id is not set: do not put account IDs or secrets in this file.
+# When a deploy needs it, set it locally (or via `npx wrangler pages deploy`)
+# — not by committing a token or account id here.
+
+name = "singmatch"
+compatibility_date = "2026-11-16"
+pages_build_output_dir = "./dist"

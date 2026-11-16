@@ -1,0 +1,456 @@
+/**
+ * Build-time HTML rendering for every (locale, page). Pure functions so they can be unit-tested.
+ * Every page: self canonical, reciprocal hreflang alternates + x-default. No language auto-redirect.
+ * 阁主 confirmed launch on 2026-11-16 in 剑主's chat; these v6 files were then updated in place
+ * (no v7 folder, per 阁主). Pages omit a robots meta (default is index,follow) and must not ship noindex.
+ */
+import { SITE } from "./config.ts";
+import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
+import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
+import { THIRD_PARTY } from "./notices.ts";
+import { gateOpen } from "../strings/copy.ts";
+
+export function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/**
+ * Build date (YYYY-MM-DD, Asia/Shanghai), derived when the pages are generated.
+ * Override with BUILD_DATE=YYYY-MM-DD for reproducible builds. Used for the glance date,
+ * the footer "Last updated" line and JSON-LD dateModified (one date everywhere).
+ */
+export function buildDate(now: Date = new Date()): string {
+  const env = typeof process !== "undefined" ? process.env?.BUILD_DATE : undefined;
+  if (env && /^\d{4}-\d{2}-\d{2}$/.test(env)) return env;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** Date shown on pages: SITE.contentUpdated if pinned, else the build date. */
+export function contentDate(): string {
+  return SITE.contentUpdated ?? buildDate();
+}
+
+/**
+ * v5 (copy v3): the footer "Last updated" line comes from the localized key footerLastUpdated;
+ * its {date} placeholder becomes <time datetime="YYYY-MM-DD">YYYY-MM-DD</time> (build/content date).
+ */
+export function footerUpdatedHtml(t: Strings): string {
+  const d = contentDate();
+  const time = `<time datetime="${d}">${d}</time>`;
+  const label = esc(t.footerLastUpdated);
+  return label.includes("{date}") ? label.replace("{date}", time) : `${label} ${time}`;
+}
+
+/** og:locale values. es_ES is a stand-in for the single neutral Spanish locale. */
+export const OG_LOCALE: Record<string, string> = { en: "en_US", ja: "ja_JP", de: "de_DE", es: "es_ES" };
+
+/** Self-hosted 1200×630 social image (public/og-image.png, made by scripts/gen-og-image.py). */
+export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630 } as const;
+
+export function ogImageAlt(): string {
+  // Describes what is drawn in the image: brand mark, wordmark and the existing English H1.
+  return `${SITE.brand} logo and wordmark — ${getStrings("en")["page.h1"]}`;
+}
+
+export const ORG_ID = () => absoluteUrl("/#organization");
+export const WEBSITE_ID = () => absoluteUrl("/#website");
+
+export function pageTitle(t: Strings, page: PageId): string {
+  const brand = SITE.brand;
+  switch (page) {
+    case "home":
+      return t["meta.title"];
+    case "about":
+      return `${t.aboutTitle} | ${brand}`;
+    case "privacy":
+      return `${t.privacyTitle} | ${brand}`;
+    case "terms":
+      return `${t.termsTitle} | ${brand}`;
+    case "licenses":
+      return `${t.licensesTitle} | ${brand}`;
+  }
+}
+
+/** Visible FAQ = faq.* (F2, F3, F5, F7, F8, F9). faqGated.f1 (GATE-NET) / f4 (GATE-K1) only if flags on. */
+export function faqVisible(): [StringKey, StringKey][] {
+  const out: [StringKey, StringKey][] = [];
+  if (SITE.renderGateNet) out.push(["faqGated.f1.q", "faqGated.f1.a"]);
+  out.push(["faq.f2.q", "faq.f2.a"], ["faq.f3.q", "faq.f3.a"]);
+  if (SITE.renderGateK1) out.push(["faqGated.f4.q", "faqGated.f4.a"]);
+  out.push(["faq.f5.q", "faq.f5.a"], ["faq.f7.q", "faq.f7.a"], ["faq.f8.q", "faq.f8.a"], ["faq.f9.q", "faq.f9.a"]);
+  return out;
+}
+
+/** JSON-LD FAQPage = exactly the visible FAQ (verbatim, PRD §9.4). */
+export function jsonLd(locale: string, t: Strings): object[] {
+  const app: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": canonical(locale, "home") + "#app",
+    name: t["schema.appName"],
+    url: canonical(locale, "home"),
+    description: t["meta.description"],
+    applicationCategory: "MultimediaApplication", // candidate value, K19 pending
+    operatingSystem: "Any",
+    browserRequirements: t["schema.browserRequirements"],
+    inLanguage: getLocale(locale)?.hreflang ?? locale,
+    isPartOf: { "@id": WEBSITE_ID() },
+    publisher: { "@id": ORG_ID() },
+    author: { "@id": ORG_ID() },
+    dateModified: contentDate(),
+  };
+  // Offer price 0 intentionally omitted until D4.
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqVisible().map(([q, a]) => ({
+      "@type": "Question",
+      name: t[q],
+      acceptedAnswer: { "@type": "Answer", text: t[a] },
+    })),
+  };
+  return [app, faq];
+}
+
+/**
+ * Site-level JSON-LD on every page: Organization + WebSite (placeholder origin, D2).
+ * No sameAs (no real external accounts exist). Logo is the local favicon on the same origin.
+ */
+export function siteJsonLd(): object[] {
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID(),
+    name: SITE.brand,
+    url: absoluteUrl("/"),
+    logo: absoluteUrl("/favicon.svg"),
+  };
+  const site = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": WEBSITE_ID(),
+    name: SITE.brand,
+    url: absoluteUrl("/"),
+    inLanguage: shippedLocales().map((l) => l.hreflang),
+    publisher: { "@id": ORG_ID() },
+    author: { "@id": ORG_ID() },
+    dateModified: contentDate(),
+  };
+  return [org, site];
+}
+
+/** Open Graph + Twitter card tags. Title/description reuse the page's existing <title> / meta description verbatim. */
+export function socialTags(locale: string, page: PageId): string[] {
+  const t = getStrings(locale);
+  const title = pageTitle(t, page);
+  const desc = page === "home" ? t["meta.description"] : null;
+  const img = absoluteUrl(OG_IMAGE.path);
+  const alt = ogImageAlt();
+  const out: [string, string, string][] = [
+    ["property", "og:site_name", SITE.brand],
+    ["property", "og:type", "website"],
+    ["property", "og:title", title],
+  ];
+  if (desc) out.push(["property", "og:description", desc]);
+  out.push(["property", "og:url", canonical(locale, page)], ["property", "og:locale", OG_LOCALE[locale] ?? locale]);
+  for (const l of pageLocales(page)) if (l.code !== locale) out.push(["property", "og:locale:alternate", OG_LOCALE[l.code] ?? l.code]);
+  out.push(
+    ["property", "og:image", img],
+    ["property", "og:image:type", "image/png"],
+    ["property", "og:image:width", String(OG_IMAGE.width)],
+    ["property", "og:image:height", String(OG_IMAGE.height)],
+    ["property", "og:image:alt", alt],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", title],
+  );
+  if (desc) out.push(["name", "twitter:description", desc]);
+  out.push(["name", "twitter:image", img], ["name", "twitter:image:alt", alt]);
+  return out.map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}" />`);
+}
+
+export function headTags(locale: string, page: PageId): string {
+  const t = getStrings(locale);
+  const lines = [
+    `<meta charset="utf-8" />`,
+    `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+    `<title>${esc(pageTitle(t, page))}</title>`,
+  ];
+  if (page === "home") lines.push(`<meta name="description" content="${esc(t["meta.description"])}" />`);
+  lines.push(`<link rel="canonical" href="${esc(canonical(locale, page))}" />`);
+  for (const a of alternates(page)) lines.push(`<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`);
+  lines.push(`<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`);
+  lines.push(...socialTags(locale, page));
+  const ld = [...siteJsonLd(), ...(page === "home" ? jsonLd(locale, t) : [])];
+  for (const obj of ld) lines.push(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`);
+  return lines.join("\n    ");
+}
+
+/** Same-path locale URL when the page exists in that locale; otherwise that locale's home. */
+function localeSwitchHref(toLocale: string, page: PageId): string {
+  return pageLocales(page).some((l) => l.code === toLocale) ? localePath(toLocale, page) : localePath(toLocale, "home");
+}
+
+function langSwitcher(locale: string, page: PageId, t: Strings): string {
+  const current = getLocale(locale)?.label ?? locale;
+  const globe =
+    '<svg class="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+  const items = shippedLocales()
+    .map((l) => {
+      const cur = l.code === locale ? ' aria-current="true"' : "";
+      return `<li><a href="${localeSwitchHref(l.code, page)}" hreflang="${l.hreflang}" lang="${l.hreflang}"${cur}>${esc(l.label)}</a></li>`;
+    })
+    .join("");
+  return `<nav class="lang-switch" aria-label="${esc(t.footerLanguage)}"><details><summary>${globe}<span>${esc(current)}</span></summary><ul>${items}</ul></details></nav>`;
+}
+
+function header(locale: string, page: PageId, t: Strings): string {
+  return `<header class="site-header">
+    <a class="skip" href="#tool">${esc(t.skipToTool)}</a>
+    <div class="site-header-inner">
+    <a class="brand" href="${localePath(locale)}"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="${esc(SITE.brand)}" />${esc(SITE.brand)}</a>
+    <div class="site-header-tools">${langSwitcher(locale, page, t)}<nav class="site-nav"><a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a><a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a></nav></div>
+    </div>
+  </header>`;
+}
+
+function footer(locale: string, _page: PageId, t: Strings): string {
+  // Language switcher lives in the sticky header. Footer keeps legal links only.
+  const legalNote = locale === "en" ? "" : ` <span class="legal-note">${esc(t.footerLegalEnglish)}</span>`;
+  return `<footer class="site-footer">
+    <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
+    <p class="footer-updated">${footerUpdatedHtml(t)}</p>
+  </footer>`;
+}
+
+export function glanceRows(t: Strings): [string, string][] {
+  const rows: [string, string][] = [];
+  if (SITE.renderGateNet) rows.push([t["glance.inputLabel"], t["glance.inputValue"]]);
+  rows.push(
+    [t["glance.showsLabel"], t["glance.showsValue"]],
+    [t["glance.testLabel"], t["glance.testValue"]],
+    [t["glance.notInLabel"], t["glance.notInValue"]],
+  );
+  if (SITE.renderGateFree) rows.push([t["glance.priceLabel"], t["glance.priceValue"]]);
+  return rows;
+}
+
+export function chips(t: Strings): string[] {
+  const c = [t["chip.browser"], t["chip.noAccount"]];
+  if (SITE.renderGateNet) c.push(t["chip.noUpload"]);
+  return c;
+}
+
+/**
+ * H2 sections and their body keys (copy-v2-notes §1; copy v3 keeps the same keys). Gated H2s / body keys (GATES in copy.ts)
+ * are dropped when their flag is off: body.h2.privacy + bodyGated.privacy.p1 (GATE-NET),
+ * bodyGated.scoring.rule (GATE-K1). bodyPending is only a fallback for an H2 with no visible body.
+ */
+export const BODY_SECTIONS: [StringKey, StringKey[]][] = [
+  ["body.h2.howTo", ["body.howTo.p1", "body.howTo.p2"]],
+  ["body.h2.views", ["body.views.p1", "body.views.p2"]],
+  ["body.h2.scoring", ["body.scoring.p1", "body.scoring.p2", "bodyGated.scoring.rule"]],
+  ["body.h2.notation", ["body.notation.p1", "body.notation.p2"]],
+  ["body.h2.privacy", ["bodyGated.privacy.p1"]],
+  ["body.h2.tips", ["body.tips.p1"]],
+  ["body.h2.notInVersion", ["body.notInVersion.p1"]],
+];
+
+export function visibleSections(): [StringKey, StringKey[]][] {
+  return BODY_SECTIONS.filter(([h]) => gateOpen(h)).map(([h, ps]) => [h, ps.filter((p) => gateOpen(p))]);
+}
+
+/**
+ * Split a string on its own "1. … 2. … 3. …" markers (in order, each preceded by start, whitespace or
+ * sentence punctuation). Returns null unless at least 2 consecutive markers are found. The markers
+ * themselves become <ol> numbering; every other character is kept (trimmed at the joins only).
+ */
+export function splitNumberedSteps(s: string): { intro: string; steps: string[] } | null {
+  const pos: { at: number; len: number }[] = [];
+  let from = 0;
+  for (let n = 1; n <= 20; n++) {
+    const re = new RegExp(`(^|[\\s。：:．])(${n}\\.\\s*)`, "g");
+    re.lastIndex = from;
+    const m = re.exec(s);
+    if (!m) break;
+    const at = m.index + m[1].length;
+    pos.push({ at, len: m[2].length });
+    from = at + m[2].length;
+  }
+  if (pos.length < 2) return null;
+  const intro = s.slice(0, pos[0].at).trim();
+  const steps = pos.map((p, i) => s.slice(p.at + p.len, i + 1 < pos.length ? pos[i + 1].at : s.length).trim());
+  return steps.every(Boolean) ? { intro, steps } : null;
+}
+
+/** Split a paragraph into sentences without changing any character (concatenation === input). */
+export function splitSentences(s: string): string[] {
+  const parts = s.match(/[^.!?。！？]+(?:[.!?。！？]+["”»“」]?|$)\s*/g) ?? [s];
+  return parts.join("") === s ? parts : [s];
+}
+
+/** Per-key list/table render rules (pure presentation; text comes from the copy JSON unchanged). */
+export const LIST_KEYS = { steps: "body.howTo.p1", tips: "body.tips.p1" } as const;
+/**
+ * v5 (copy v3): every key whose text carries its own "1. 2. 3." markers renders as intro <p> + <ol class="steps">
+ * via splitNumberedSteps (markers must follow start/whitespace/sentence punctuation, so 261.6 or 440 never split).
+ */
+export const NUMBERED_KEYS: readonly StringKey[] = ["body.howTo.p1", "body.scoring.p1", "body.notation.p1", "allowMicSteps"];
+
+/**
+ * v5 (copy v3): cited sources. Literal key pairs (label, url) — rendered in the Sources list and used for {citeN}.
+ * A test checks this list against the cite.N.* keys in en.json, so a new source from 文胆 fails loudly.
+ */
+export const CITE_SOURCES: readonly (readonly [StringKey, StringKey])[] = [
+  ["cite.1.label", "cite.1.url"],
+  ["cite.2.label", "cite.2.url"],
+  ["cite.3.label", "cite.3.url"],
+  ["cite.4.label", "cite.4.url"],
+];
+
+/** External citation link attributes: new tab, no opener, no referrer. Links are never fetched or prefetched. */
+export const CITE_LINK_ATTRS = 'rel="noopener noreferrer" target="_blank"';
+
+/** Only absolute https: URLs without credentials are allowed as citation hrefs. Throws at build time otherwise. */
+export function safeCiteHref(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error(`citation URL is not a valid absolute URL: ${url}`);
+  }
+  if (u.protocol !== "https:" || u.username || u.password || /\s/.test(url)) throw new Error(`citation URL must be plain https: ${url}`);
+  return u.href;
+}
+
+function citeLink(t: Strings, n: number): string {
+  const pair = CITE_SOURCES[n - 1];
+  if (!pair) throw new Error(`{cite${n}} has no cite.${n}.* entry`);
+  const [labelKey, urlKey] = pair;
+  return `<a class="cite" href="${esc(safeCiteHref(t[urlKey]))}" ${CITE_LINK_ATTRS}>${esc(t[labelKey])}</a>`;
+}
+
+/** Escape the whole text first, then turn {citeN} into a link (built only from cite.N.url / cite.N.label). */
+export function withCites(text: string, t: Strings): string {
+  return esc(text).replace(/\{cite(\d+)\}/g, (_m, n: string) => citeLink(t, Number(n)));
+}
+
+/** Sources section: <h2 id="sources"> + <ol class="sources"> listing every cited source. */
+export function sourcesBlock(t: Strings): string {
+  const items = CITE_SOURCES.map((_, i) => `<li id="source-${i + 1}">${citeLink(t, i + 1)}</li>`).join("");
+  return `<h2 id="sources">${esc(t["body.h2.sources"])}</h2>\n      <ol class="sources">${items}</ol>`;
+}
+
+/** Numbered-marker key → intro <p> + <ol class="steps">, or a plain <p> when no markers are found. */
+export function numberedBlock(text: string, t: Strings): string[] {
+  const sp = splitNumberedSteps(text);
+  if (!sp) return [`<p>${withCites(text, t)}</p>`];
+  const out: string[] = [];
+  if (sp.intro) out.push(`<p>${withCites(sp.intro, t)}</p>`);
+  out.push(`<ol class="steps">${sp.steps.map((x) => `<li>${withCites(x, t)}</li>`).join("")}</ol>`);
+  return out;
+}
+export const VIEWS_TABLE: [StringKey, StringKey][] = [
+  ["view.keyboard", "body.views.p1"],
+  ["view.line", "body.views.p2"],
+];
+
+function renderSection(h: StringKey, ps: StringKey[], t: Strings): string {
+  if (!ps.length) return `<h2>${esc(t[h])}</h2>\n      <p class="todo">${esc(t.bodyPending)}</p>`;
+  const parts: string[] = [];
+  const views = h === "body.h2.views" && VIEWS_TABLE.every(([, b]) => ps.includes(b));
+  if (views) {
+    parts.push(
+      `<table class="views-table"><tbody>${VIEWS_TABLE.map(([k, b]) => `<tr><th scope="row">${esc(t[k])}</th><td>${esc(t[b])}</td></tr>`).join("")}</tbody></table>`,
+    );
+  }
+  for (const p of ps) {
+    if (views && VIEWS_TABLE.some(([, b]) => b === p)) continue;
+    const text = t[p];
+    if (NUMBERED_KEYS.includes(p)) {
+      parts.push(...numberedBlock(text, t));
+      continue;
+    }
+    if (p === LIST_KEYS.tips) {
+      const ss = splitSentences(text);
+      if (ss.length > 1) {
+        parts.push(`<ul class="tips">${ss.map((x) => `<li>${esc(x.trim())}</li>`).join("")}</ul>`);
+        continue;
+      }
+    }
+    parts.push(`<p>${withCites(text, t)}</p>`);
+  }
+  return `<h2>${esc(t[h])}</h2>\n      ${parts.join("\n      ")}`;
+}
+
+function homeMain(locale: string, t: Strings): string {
+  const sections = visibleSections()
+    .map(([h, ps]) => renderSection(h, ps, t))
+    .join("\n      ");
+  return `<main>
+    <section class="hero">
+      <h1>${esc(t["page.h1"])}</h1>
+      <p class="hero-sub">${esc(t["page.sub"])}</p>
+    </section>
+    <section id="tool" class="tool-wrap" data-locale="${locale}" aria-label="${esc(t["tabs.practice"])} / ${esc(t["tabs.test"])}">
+      <noscript><p class="banner">${esc(t["error.noGetUserMedia"])}</p></noscript>
+    </section>
+    <div class="spec-strip">
+    <ul class="chips">${chips(t).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+    <section class="glance" aria-labelledby="glance-h">
+      <h2 id="glance-h">${esc(fmt(t["glance.title"], { date: contentDate() }))}</h2>
+      <dl>${glanceRows(t).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    </section>
+    </div>
+    <article class="content">
+      ${sections}
+      ${sourcesBlock(t)}
+      <h2 id="allow-mic">${esc(t["error.blockedHelpLink"])}</h2>
+      ${numberedBlock(t.allowMicSteps, t).join("\n      ")}
+      <h2>${esc(t.faqTitle)}</h2>
+      <div class="faq">
+        ${faqVisible().map(([q, a]) => `<details><summary><h3 class="faq-q">${esc(t[q])}</h3></summary><p>${esc(t[a])}</p></details>`).join("\n        ")}
+      </div>
+    </article>
+  </main>`;
+}
+
+function simpleMain(locale: string, page: PageId, t: Strings): string {
+  if (page === "about") {
+    return `<main class="page"><h1>${esc(t.aboutTitle)}</h1><p>${esc(t.aboutBody)}</p><p><a href="${localePath(locale)}">${esc(t["tabs.practice"])} →</a></p></main>`;
+  }
+  if (page === "privacy") {
+    const operator = SITE.operatorName ?? t.operatorPending;
+    return `<main class="page"><h1>${esc(t.privacyTitle)}</h1><p>${esc(t.privacyBody)}</p><p>${esc(fmt(t.privacyOperator, { operator }))}</p></main>`;
+  }
+  if (page === "terms") {
+    return `<main class="page"><h1>${esc(t.termsTitle)}</h1><p>${esc(t.termsBody)}</p></main>`;
+  }
+  const blocks = THIRD_PARTY.map(
+    (p) =>
+      `<section class="notice"><h2>${esc(p.name)} ${esc(p.version)} — ${esc(p.license)}</h2><p><a href="${esc(p.url)}" rel="noopener">${esc(p.url)}</a></p>${
+        p.note ? `<p>${esc(p.note)}</p>` : ""
+      }<pre>${esc(p.text)}</pre></section>`,
+  ).join("\n");
+  return `<main class="page"><h1>${esc(t.licensesTitle)}</h1><p>${esc(t.licensesIntro)}</p>${blocks}<p>${esc(t.licensesTones)}</p></main>`;
+}
+
+export function renderPage(locale: string, page: PageId): string {
+  const t = getStrings(locale);
+  const lang = getLocale(locale)?.hreflang ?? locale;
+  const main = page === "home" ? homeMain(locale, t) : simpleMain(locale, page, t);
+  const script = page === "home" ? `\n    <script type="module" src="/src/main.ts"></script>` : "";
+  return `<!doctype html>
+<!-- GENERATED by scripts/gen-pages.ts — do not edit by hand. -->
+<html lang="${lang}">
+  <head>
+    ${headTags(locale, page)}
+    <link rel="stylesheet" href="/src/styles/main.css" />${script}
+  </head>
+  <body data-page="${page}" data-locale="${locale}">
+  ${header(locale, page, t)}
+  ${main}
+  ${footer(locale, page, t)}
+  </body>
+</html>
+`;
+}
