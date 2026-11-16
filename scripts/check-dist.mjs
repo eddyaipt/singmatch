@@ -113,6 +113,8 @@ const pngH = png.readUInt32BE(20);
 if (pngW !== 192 || pngH !== 192) fail(`favicon-192.png is ${pngW}x${pngH}, expected 192x192`);
 const svg = fs.readFileSync(path.join(dist, "favicon.svg"), "utf8");
 if (!svg.includes('fill="#16324f"') || !svg.includes('stroke="#ffb86b"')) fail("favicon.svg waveform mark changed");
+if (!svg.includes('d="M5 16c4-9 7-9 11 0s7 9 11 0"')) fail("favicon.svg waveform is not centered on y=16");
+if (svg.includes("M5 20c")) fail("favicon.svg waveform baseline is still y=20");
 const iconLinks = [
   '<link rel="icon" href="/favicon.ico" sizes="48x48 192x192" />',
   '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
