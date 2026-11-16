@@ -300,7 +300,7 @@ try {
 
   // ---- verdict ----
   // Browser-initiated favicon fetches (GET, no body, same origin) are not app traffic.
-  const afterLoad = log.requests.slice(reqsAtLoad).filter((r) => !r.url.endsWith("/favicon.svg"));
+  const afterLoad = log.requests.slice(reqsAtLoad).filter((r) => !/\/favicon(?:-192)?\.(?:svg|ico|png)(?:$|\?)/.test(r.url));
   const external = log.requests.filter((r) => !r.url.startsWith(base) && !r.url.startsWith("data:") && !r.url.startsWith("about:"));
   const nonGet = log.requests.filter((r) => r.method !== "GET" || r.hasPostData);
   log.verdict = {
