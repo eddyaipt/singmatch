@@ -104,7 +104,7 @@ navPrivacy,Privacy,extra35,UNCHANGED,链向 en-only 页；标签已译
 footerTerms,Terms,extra35,UNCHANGED,链向 en-only 页；标签已译
 footerLicenses,Third-party notices,extra35,UNCHANGED,链向 en-only 页；标签已译
 footerLanguage,Language,extra35,UNCHANGED,
-footerPreview,Private preview — not published and not indexed.,extra35,UNCHANGED,PREVIEW-ONLY: 上线前须删除或改写
+footerPreview,,extra35,CLEARED,public preview sentence removed; key kept empty so locale key sets stay aligned
 footerLegalEnglish,Legal pages are in English for now.,extra35,UNCHANGED,仅非 en 页渲染；en 值不会显示
 viewLabel,View,extra35,UNCHANGED,
 promptHung,Still waiting for your microphone choice. Look for the permission prompt near the address bar.,extra35,UNCHANGED,K8 计时 8000ms 占位
@@ -125,11 +125,11 @@ faqTitle,Frequently asked questions,extra35,UNCHANGED,与四语一致为 FAQ 通
 aboutTitle,About SingMatch,extra35,UNCHANGED,EN-ONLY
 aboutBody,"SingMatch is a singing pitch trainer that runs in your browser. Live practice shows the note you sing, its frequency and how many cents you are off, on a C2–C7 keyboard or a 10-second pitch line. The match test plays a target note and shows how close your sung note lands. Pitch detection uses the open-source pitchy library. In this version, reference and target notes are synthesized in your browser.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT: 加 In this version，若改用采样须改
 privacyTitle,Privacy,extra35,UNCHANGED,EN-ONLY
-privacyBody,"Your microphone turns on only after you press Start listening or Record, and your browser asks for your permission first. You can turn it off at any time with Stop listening. This preview sets no cookies and loads no analytics or tracking scripts. [Pending] More details will be added here before launch. This text has not been reviewed by a lawyer.",extra35,UNCHANGED,EN-ONLY; LEGAL-UNREVIEWED; 删除 advertising（no-ads 等价风险）; 删除 analysed in your browser（与“音频不上传”口径邻近，等阁主定）; D10/D11 待拍板
+privacyBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; statutory operator name and publication date unset; contact remains operatorPending
 privacyOperator,Operator contact: {operator},extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
 operatorPending,support@singmatch.app,extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
 termsTitle,Terms of use,extra35,UNCHANGED,EN-ONLY
-termsBody,[Pending] The terms of use have not been written yet. This page is a placeholder in a private preview and has not been reviewed by a lawyer.,extra35,UNCHANGED,EN-ONLY; LEGAL-UNREVIEWED; 占位
+termsBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; statutory operator name and publication date unset; contact remains operatorPending
 licensesTitle,Third-party notices,extra35,UNCHANGED,EN-ONLY
 licensesIntro,SingMatch uses the following open-source software. Their copyright and permission notices are reproduced below as their licenses require.,extra35,UNCHANGED,EN-ONLY
 licensesTones,"In this version, reference and target notes are synthesized in the browser with the Web Audio API. No recorded instrument samples are used.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT

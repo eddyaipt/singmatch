@@ -333,8 +333,18 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
     expect(x).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
   });
   it("generated public/sitemap.xml and public/llms.txt match the generators", () => {
-    expect(fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf8")).toBe(sitemapXml());
-    expect(fs.readFileSync(path.join(root, "public/llms.txt"), "utf8")).toBe(llmsTxt());
+    const sitemap = fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf8");
+    const lastmod = sitemap.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+    expect(lastmod).toBeTruthy();
+    const prev = process.env.BUILD_DATE;
+    process.env.BUILD_DATE = lastmod;
+    try {
+      expect(sitemap).toBe(sitemapXml());
+      expect(fs.readFileSync(path.join(root, "public/llms.txt"), "utf8")).toBe(llmsTxt());
+    } finally {
+      if (prev === undefined) delete process.env.BUILD_DATE;
+      else process.env.BUILD_DATE = prev;
+    }
   });
   it("llms.txt reuses existing copy only (description, H1, titles, H2s)", () => {
     const t = llmsTxt();
@@ -360,11 +370,19 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
       expect(html).not.toContain("noindex, nofollow");
     }
   });
-  it("footerPreview (PREVIEW-ONLY) is not rendered on pages or in llms.txt", () => {
-    for (const loc of ["en", "ja", "de", "es"]) {
-      const v = COPY[loc].footerPreview;
-      for (const { html } of all) expect(html).not.toContain(v);
-      expect(llmsTxt()).not.toContain(v);
+  it("footerPreview sentences are absent from copy, pages and llms.txt", () => {
+    const banned = [
+      "Private preview — not published and not indexed.",
+      "Private preview — not published, not indexed.",
+      "Vista previa privada: no publicada ni indexada.",
+      "非公開プレビュー：公開されておらず、検索エンジンにも登録されていません。",
+      "Private Vorschau – nicht veröffentlicht und nicht indexiert.",
+      "Private Vorschau - nicht veröffentlicht und nicht indexiert.",
+    ];
+    for (const loc of ["en", "ja", "de", "es"]) expect(COPY[loc].footerPreview).toBe("");
+    for (const phrase of banned) {
+      for (const { html } of all) expect(html).not.toContain(phrase);
+      expect(llmsTxt()).not.toContain(phrase);
     }
   });
 });

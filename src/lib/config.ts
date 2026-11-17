@@ -94,9 +94,12 @@ export const SITE = {
   renderGateNet: false,
   /** GATE-K1 keys (faqGated.f4.*): OFF until real-voice checks (K1). */
   renderGateK1: false,
-  /** PENDING D10: operator entity wording for legal pages. */
+  /** PENDING D10: statutory operator name for legal pages. null = not stated. */
   operatorName: null as string | null,
-  /** PENDING D11: analytics. "none" = events are kept in memory only, never sent. */
+  /**
+   * PENDING D11. "none" means this client has no send path for events.
+   * It does not remove the in-memory buffer in src/lib/track.ts.
+   */
   analytics: "none" as const,
   /**
    * Date shown in the at-a-glance strip, the footer "Last updated" line and JSON-LD dateModified.
@@ -105,3 +108,11 @@ export const SITE = {
    */
   contentUpdated: null as string | null,
 } as const;
+
+/**
+ * Publication date for /terms/ and /privacy/ only.
+ * TODO(owner): set this to the approval/publish date, "YYYY-MM-DD", before
+ * those pages are treated as published. null renders "Last updated: not yet set."
+ * Do not reuse SITE.contentUpdated or the footer build date for this line.
+ */
+export const LEGAL_LAST_UPDATED: string | null = null;
