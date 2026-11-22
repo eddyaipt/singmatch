@@ -6,6 +6,7 @@
  */
 import { LEGAL_LAST_UPDATED, SITE } from "./config.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
+import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
 import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
 import { THIRD_PARTY } from "./notices.ts";
 import { gateOpen } from "../strings/copy.ts";
@@ -25,17 +26,27 @@ export function buildDate(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** Date shown on pages: SITE.contentUpdated if pinned, else the build date. */
-export function contentDate(): string {
-  return SITE.contentUpdated ?? buildDate();
+/**
+ * Existing pages keep the content date already published in the tree (2026-11-16).
+ * The listening pages use the day they were added (2026-11-22, Asia/Shanghai).
+ * Unscoped contentDate() remains the build date for callers that are not a page.
+ */
+export const PRIOR_CONTENT_DATE = "2026-11-16";
+export const LISTENING_CONTENT_DATE = "2026-11-22";
+
+export function contentDate(page?: PageId): string {
+  if (page === "perfect-pitch" || page === "intervals") return LISTENING_CONTENT_DATE;
+  if (SITE.contentUpdated) return SITE.contentUpdated;
+  if (page) return PRIOR_CONTENT_DATE;
+  return buildDate();
 }
 
 /**
  * v5 (copy v3): the footer "Last updated" line comes from the localized key footerLastUpdated;
  * its {date} placeholder becomes <time datetime="YYYY-MM-DD">YYYY-MM-DD</time> (build/content date).
  */
-export function footerUpdatedHtml(t: Strings): string {
-  const d = contentDate();
+export function footerUpdatedHtml(t: Strings, page: PageId = "home"): string {
+  const d = contentDate(page);
   const time = `<time datetime="${d}">${d}</time>`;
   const label = esc(t.footerLastUpdated);
   return label.includes("{date}") ? label.replace("{date}", time) : `${label} ${time}`;
@@ -68,6 +79,10 @@ export function pageTitle(t: Strings, page: PageId): string {
       return `${t.termsTitle} | ${brand}`;
     case "licenses":
       return `${t.licensesTitle} | ${brand}`;
+    case "perfect-pitch":
+      return NOTE_PAGE.title;
+    case "intervals":
+      return INTERVAL_PAGE.title;
   }
 }
 
@@ -97,7 +112,7 @@ export function jsonLd(locale: string, t: Strings): object[] {
     isPartOf: { "@id": WEBSITE_ID() },
     publisher: { "@id": ORG_ID() },
     author: { "@id": ORG_ID() },
-    dateModified: contentDate(),
+    dateModified: contentDate("home"),
   };
   // Offer price 0 intentionally omitted until D4.
   const faq = {
@@ -134,16 +149,53 @@ export function siteJsonLd(): object[] {
     inLanguage: shippedLocales().map((l) => l.hreflang),
     publisher: { "@id": ORG_ID() },
     author: { "@id": ORG_ID() },
-    dateModified: contentDate(),
+    dateModified: contentDate("home"),
   };
   return [org, site];
+}
+
+export function listeningCopy(page: PageId): ListeningPageCopy | null {
+  if (page === "perfect-pitch") return NOTE_PAGE;
+  if (page === "intervals") return INTERVAL_PAGE;
+  return null;
+}
+
+/** WebApplication for a listening page. No price, rating, or ability claim. */
+export function listeningJsonLd(page: "perfect-pitch" | "intervals"): object[] {
+  const copy = listeningCopy(page)!;
+  const app = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": canonical("en", page) + "#app",
+    name: copy.h1,
+    url: canonical("en", page),
+    description: copy.description,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Needs a modern browser with JavaScript and audio playback. This page does not use a microphone.",
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID() },
+    publisher: { "@id": ORG_ID() },
+    dateModified: contentDate(page),
+  };
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: copy.faq.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+  return [app, faq];
 }
 
 /** Open Graph + Twitter card tags. Title/description reuse the page's existing <title> / meta description verbatim. */
 export function socialTags(locale: string, page: PageId): string[] {
   const t = getStrings(locale);
   const title = pageTitle(t, page);
-  const desc = page === "home" ? t["meta.description"] : null;
+  const listening = listeningCopy(page);
+  const desc = page === "home" ? t["meta.description"] : listening?.description ?? null;
   const img = absoluteUrl(OG_IMAGE.path);
   const alt = ogImageAlt();
   const out: [string, string, string][] = [
@@ -175,14 +227,16 @@ export function headTags(locale: string, page: PageId): string {
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
     `<title>${esc(pageTitle(t, page))}</title>`,
   ];
-  if (page === "home") lines.push(`<meta name="description" content="${esc(t["meta.description"])}" />`);
+  const description = page === "home" ? t["meta.description"] : listeningCopy(page)?.description;
+  if (description) lines.push(`<meta name="description" content="${esc(description)}" />`);
   lines.push(`<link rel="canonical" href="${esc(canonical(locale, page))}" />`);
   for (const a of alternates(page)) lines.push(`<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`);
   lines.push(`<link rel="icon" href="/favicon.ico" sizes="48x48 192x192" />`);
   lines.push(`<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`);
   lines.push(`<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />`);
   lines.push(...socialTags(locale, page));
-  const ld = [...siteJsonLd(), ...(page === "home" ? jsonLd(locale, t) : [])];
+  const extraLd = page === "home" ? jsonLd(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningJsonLd(page) : [];
+  const ld = [...siteJsonLd(), ...extraLd];
   for (const obj of ld) lines.push(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`);
   return lines.join("\n    ");
 }
@@ -215,12 +269,17 @@ function header(locale: string, page: PageId, t: Strings): string {
   </header>`;
 }
 
-function footer(locale: string, _page: PageId, t: Strings): string {
-  // Language switcher lives in the sticky header. Footer keeps legal links only.
+export function toolLinksHtml(): string {
+  return `<a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span>`;
+}
+
+function footer(locale: string, page: PageId, t: Strings): string {
+  // Language switcher lives in the sticky header. Footer keeps legal links and the English listening tools.
   const legalNote = locale === "en" ? "" : ` <span class="legal-note">${esc(t.footerLegalEnglish)}</span>`;
   return `<footer class="site-footer">
     <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
-    <p class="footer-updated">${footerUpdatedHtml(t)}</p>
+    <p class="footer-tools">Listening tools: ${toolLinksHtml()}</p>
+    <p class="footer-updated">${footerUpdatedHtml(t, page)}</p>
   </footer>`;
 }
 
@@ -396,10 +455,17 @@ function homeMain(locale: string, t: Strings): string {
     <section id="tool" class="tool-wrap" data-locale="${locale}" aria-label="${esc(t["tabs.practice"])} / ${esc(t["tabs.test"])}">
       <noscript><p class="banner">${esc(t["error.noGetUserMedia"])}</p></noscript>
     </section>
+    <nav class="tool-links" aria-label="Listening tools in English">
+      <h2>Listening tools in English</h2>
+      <ul>
+        <li><a href="/perfect-pitch-test/">Name notes by ear</a></li>
+        <li><a href="/interval-ear-training/">Identify intervals</a></li>
+      </ul>
+    </nav>
     <div class="spec-strip">
     <ul class="chips">${chips(t).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
     <section class="glance" aria-labelledby="glance-h">
-      <h2 id="glance-h">${esc(fmt(t["glance.title"], { date: contentDate() }))}</h2>
+      <h2 id="glance-h">${esc(fmt(t["glance.title"], { date: contentDate("home") }))}</h2>
       <dl>${glanceRows(t).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     </section>
     </div>
@@ -447,6 +513,36 @@ export function legalUpdatedHtml(): string {
   return `<p>Last updated: <time datetime="${LEGAL_LAST_UPDATED}">${esc(LEGAL_LAST_UPDATED)}</time>.</p>`;
 }
 
+function listeningMain(page: "perfect-pitch" | "intervals"): string {
+  const copy = listeningCopy(page)!;
+  const tool = page === "perfect-pitch" ? "notes" : "intervals";
+  const other = page === "perfect-pitch" ? `<a href="/interval-ear-training/">Identify intervals by ear</a>` : `<a href="/perfect-pitch-test/">Name a note without a reference</a>`;
+  const sections = copy.sections
+    .map((section) => {
+      const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";
+      const paragraphs = section.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n      ");
+      return `<h2>${esc(section.h2)}</h2>\n      ${paragraphs}\n      ${steps}`;
+    })
+    .join("\n      ");
+  return `<main>
+    <section class="hero">
+      <h1>${esc(copy.h1)}</h1>
+      <p class="hero-sub">${esc(copy.lead)}</p>
+    </section>
+    <section id="tool" class="tool-wrap" data-tool="${tool}" data-locale="en" aria-label="${esc(copy.h1)}">
+      <noscript><p class="banner">This page needs JavaScript to play sounds.</p></noscript>
+    </section>
+    <article class="content">
+      ${sections}
+      <p>Related: <a href="/">Practice singing a target note</a> · ${other}</p>
+      <h2>${esc(page === "perfect-pitch" ? "Note-name questions" : "Interval questions")}</h2>
+      <div class="faq">
+        ${copy.faq.map((item) => `<details><summary><h3 class="faq-q">${esc(item.q)}</h3></summary><p>${esc(item.a)}</p></details>`).join("\n        ")}
+      </div>
+    </article>
+  </main>`;
+}
+
 function simpleMain(locale: string, page: PageId, t: Strings): string {
   if (page === "about") {
     return `<main class="page"><h1>${esc(t.aboutTitle)}</h1><p>${esc(t.aboutBody)}</p><p><a href="${localePath(locale)}">${esc(t["tabs.practice"])} →</a></p></main>`;
@@ -470,8 +566,13 @@ function simpleMain(locale: string, page: PageId, t: Strings): string {
 export function renderPage(locale: string, page: PageId): string {
   const t = getStrings(locale);
   const lang = getLocale(locale)?.hreflang ?? locale;
-  const main = page === "home" ? homeMain(locale, t) : simpleMain(locale, page, t);
-  const script = page === "home" ? `\n    <script type="module" src="/src/main.ts"></script>` : "";
+  const main = page === "home" ? homeMain(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningMain(page) : simpleMain(locale, page, t);
+  const script =
+    page === "home"
+      ? `\n    <script type="module" src="/src/main.ts"></script>`
+      : page === "perfect-pitch" || page === "intervals"
+        ? `\n    <script type="module" src="/src/listeningMain.ts"></script>`
+        : "";
   return `<!doctype html>
 <!-- GENERATED by scripts/gen-pages.ts — do not edit by hand. -->
 <html lang="${lang}">

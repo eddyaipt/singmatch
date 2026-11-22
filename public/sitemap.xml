@@ -36,4 +36,16 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://singmatch.app/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/"/>
   </url>
+  <url>
+    <loc>https://singmatch.app/perfect-pitch-test/</loc>
+    <lastmod>2026-11-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/perfect-pitch-test/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/perfect-pitch-test/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/interval-ear-training/</loc>
+    <lastmod>2026-11-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/interval-ear-training/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/interval-ear-training/"/>
+  </url>
 </urlset>

@@ -11,6 +11,7 @@ import {
   buildDate,
   contentDate,
   jsonLd,
+  listeningJsonLd,
   renderPage,
   siteJsonLd,
   splitNumberedSteps,
@@ -157,9 +158,9 @@ describe("JSON-LD", () => {
 
 describe("footer", () => {
   it("every page shows the localized footerLastUpdated with <time datetime> and links About (no Contact link while D10 is open)", () => {
-    const d = contentDate();
-    expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     for (const { l, p, html } of all) {
+      const d = contentDate(p);
+      expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const footer = html.slice(html.indexOf('<footer class="site-footer">'));
       const label = COPY[l].footerLastUpdated;
       expect(label, l).toContain("{date}");
@@ -321,16 +322,26 @@ describe("v5 citations (copy v3 {citeN} + Sources)", () => {
 });
 
 describe("sitemap.xml / llms.txt / robots.txt", () => {
-  it("sitemap: 4 locale homes, each with en/ja/de/es/x-default alternates on the placeholder origin", () => {
+  it("sitemap: 4 locale homes, plus two English listening pages and no locale copies", () => {
     const x = sitemapXml();
     const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toEqual([`${O}/`, `${O}/ja/`, `${O}/de/`, `${O}/es/`]);
+    expect(locs).toEqual([`${O}/`, `${O}/ja/`, `${O}/de/`, `${O}/es/`, `${O}/perfect-pitch-test/`, `${O}/interval-ear-training/`]);
     const urls = x.split("<url>").slice(1);
-    for (const u of urls) {
+    for (const u of urls.slice(0, 4)) {
       const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
       expect(alts).toEqual([`en=${O}/`, `ja=${O}/ja/`, `de=${O}/de/`, `es=${O}/es/`, `x-default=${O}/`]);
     }
+    for (const u of urls.slice(4)) {
+      const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
+      expect(alts.map((a) => a.split("=")[0])).toEqual(["en", "x-default"]);
+      expect(u).not.toContain("/ja/");
+    }
     expect(x).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(x).not.toContain("/absolute-pitch-test/");
+    expect(x).not.toContain("/ear-training/");
+    const notes = listeningJsonLd("perfect-pitch");
+    expect(JSON.stringify(notes)).not.toContain("aggregateRating");
+    expect(JSON.stringify(notes)).not.toContain("offers");
   });
   it("generated public/sitemap.xml and public/llms.txt match the generators", () => {
     const sitemap = fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf8");

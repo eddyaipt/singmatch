@@ -14,6 +14,8 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Privacy | SingMatch](https://singmatch.app/privacy/)
 - [Terms of use | SingMatch](https://singmatch.app/terms/)
 - [Third-party notices | SingMatch](https://singmatch.app/licenses/)
+- [Perfect Pitch Test: Listen and Name the Note | SingMatch](https://singmatch.app/perfect-pitch-test/)
+- [Interval Ear Training: Hear the Distance Between Notes | SingMatch](https://singmatch.app/interval-ear-training/)
 
 ## On the home page
 
@@ -26,3 +28,8 @@ What note am I singing? A live voice tuner with a pitch match test
 - Sources
 - How to allow the mic
 - Frequently asked questions
+
+## Listening tools (English)
+
+- [Perfect Pitch Test: Listen and Name the Note | SingMatch](https://singmatch.app/perfect-pitch-test/): Listen to single synthesized notes and choose their names. Review first-answer results, the test settings, and the limits of a short listening check.
+- [Interval Ear Training: Hear the Distance Between Notes | SingMatch](https://singmatch.app/interval-ear-training/): Listen to two synthesized notes and name the interval. Practice with feedback, or take a ten-question check that waits until the end to show answers.
