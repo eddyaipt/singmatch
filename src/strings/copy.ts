@@ -48,5 +48,5 @@ export const GATED_KEYS: CopyKey[] = (Object.keys(GATES) as CopyKey[]).filter((k
  * Keys present in the JSON but intentionally not referenced by the home/legal renderers or app.
  * v5: cite.N.label / cite.N.url are NOT here — they are rendered (Sources list + inline {citeN} links).
  */
-/** footerPreview is kept in the JSON but not rendered: key-status PREVIEW-ONLY, 上线前须删除. 阁主 confirmed launch 2026-11-16; no replacement copy was invented. */
+/** footerPreview stays so locale key sets match. The public sentence is removed; the value is empty and not rendered. */
 export const INTENTIONALLY_UNUSED: CopyKey[] = ["footerPreview"];

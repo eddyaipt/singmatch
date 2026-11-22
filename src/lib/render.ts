@@ -4,7 +4,7 @@
  * 阁主 confirmed launch on 2026-11-16 in 剑主's chat; these v6 files were then updated in place
  * (no v7 folder, per 阁主). Pages omit a robots meta (default is index,follow) and must not ship noindex.
  */
-import { SITE } from "./config.ts";
+import { LEGAL_LAST_UPDATED, SITE } from "./config.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
 import { THIRD_PARTY } from "./notices.ts";
@@ -416,16 +416,47 @@ function homeMain(locale: string, t: Strings): string {
   </main>`;
 }
 
+const LEGAL_PATHS = ["/privacy/", "/terms/", "/licenses/", "/about/"];
+
+/** Turn a blank-line legal body into escaped headings and paragraphs. "## " blocks become h2. */
+export function renderLegalBody(body: string): string {
+  const blocks = body
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  return blocks
+    .map((block) => {
+      const heading = /^##\s+([\s\S]+)$/.exec(block);
+      if (heading) return `<h2>${esc(heading[1].replace(/\s+/g, " ").trim())}</h2>`;
+      return `<p>${linkLegalPaths(esc(block.replace(/\s+/g, " ").trim()))}</p>`;
+    })
+    .join("\n");
+}
+
+function linkLegalPaths(escaped: string): string {
+  let out = escaped;
+  for (const p of LEGAL_PATHS) out = out.split(p).join(`<a href="${p}">${p}</a>`);
+  return out;
+}
+
+/** Legal-page publication line. Separate from the site footer content date. */
+export function legalUpdatedHtml(): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(LEGAL_LAST_UPDATED)) {
+    throw new Error("LEGAL_LAST_UPDATED must be YYYY-MM-DD");
+  }
+  return `<p>Last updated: <time datetime="${LEGAL_LAST_UPDATED}">${esc(LEGAL_LAST_UPDATED)}</time>.</p>`;
+}
+
 function simpleMain(locale: string, page: PageId, t: Strings): string {
   if (page === "about") {
     return `<main class="page"><h1>${esc(t.aboutTitle)}</h1><p>${esc(t.aboutBody)}</p><p><a href="${localePath(locale)}">${esc(t["tabs.practice"])} →</a></p></main>`;
   }
-  if (page === "privacy") {
+  if (page === "privacy" || page === "terms") {
     const operator = SITE.operatorName ?? t.operatorPending;
-    return `<main class="page"><h1>${esc(t.privacyTitle)}</h1><p>${esc(t.privacyBody)}</p><p>${esc(fmt(t.privacyOperator, { operator }))}</p></main>`;
-  }
-  if (page === "terms") {
-    return `<main class="page"><h1>${esc(t.termsTitle)}</h1><p>${esc(t.termsBody)}</p></main>`;
+    const title = page === "privacy" ? t.privacyTitle : t.termsTitle;
+    const raw = page === "privacy" ? t.privacyBody : t.termsBody;
+    const contact = page === "privacy" ? `\n<p>${esc(fmt(t.privacyOperator, { operator }))}</p>` : "";
+    return `<main class="page legal"><h1>${esc(title)}</h1>\n${legalUpdatedHtml()}\n${renderLegalBody(fmt(raw, { operator }))}${contact}</main>`;
   }
   const blocks = THIRD_PARTY.map(
     (p) =>

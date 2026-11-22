@@ -95,8 +95,59 @@ for (const loc of ["en", "ja", "de", "es"]) {
   }
 }
 
-// v7 content checks (do not relax the indexable-page / robots rules above)
+// Retired legal placeholders must not return in HTML, llms.txt, or the JS bundle.
+const bannedPublic = [
+  "Private preview — not published and not indexed.",
+  "Private preview — not published, not indexed.",
+  "Vista previa privada: no publicada ni indexada.",
+  "非公開プレビュー：公開されておらず、検索エンジンにも登録されていません。",
+  "Private Vorschau – nicht veröffentlicht und nicht indexiert.",
+  "Private Vorschau - nicht veröffentlicht und nicht indexiert.",
+  "[Pending] The terms of use have not been written yet.",
+  "[Pending] More details will be added here before launch.",
+  "has not been reviewed by a lawyer",
+  "This text has not been reviewed by a lawyer.",
+  "[Pending: operator name and contact details]",
+  "待填占位",
+  "placeholder in a private preview",
+  "This preview sets no cookies",
+  "loads no analytics",
+  "not yet set",
+  "A statutory name",
+  "not stated on this page",
+  "the operator of this website",
+];
+function scanBanned(label, text) {
+  for (const phrase of bannedPublic) if (text.includes(phrase)) fail(`banned public string in ${label}: ${phrase}`);
+}
+for (const pth of pages) scanBanned(pth, fs.readFileSync(path.join(dist, pth), "utf8"));
+scanBanned("llms.txt", llms);
+scanBanned("js bundle", bundle);
+if (fs.existsSync(path.join(dist, "assets"))) {
+  for (const name of fs.readdirSync(path.join(dist, "assets")).filter((n) => n.endsWith(".css"))) {
+    scanBanned(name, fs.readFileSync(path.join(dist, "assets", name), "utf8"));
+  }
+}
+
+const termsHtml = fs.readFileSync(path.join(dist, "terms/index.html"), "utf8");
 const privacyHtml = fs.readFileSync(path.join(dist, "privacy/index.html"), "utf8");
+for (const h of ["1. About these terms", "2. Using the tools", "8. Changes and contact"]) {
+  if (!termsHtml.includes(`<h2>${h}</h2>`)) fail(`terms missing heading ${h}`);
+}
+for (const h of ["1. Who is responsible", "2. Microphone access and audio", "5. Cookies, local storage and analytics"]) {
+  if (!privacyHtml.includes(`<h2>${h}</h2>`)) fail(`privacy missing heading ${h}`);
+}
+if (!privacyHtml.includes("In the current client source, that Stop does not stop the microphone stream.")) {
+  fail("privacy missing Stop versus End test distinction");
+}
+if (!privacyHtml.includes("End test does stop it")) fail("privacy missing End test stop path");
+const legalDate = '<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>';
+const operatingName = "This website is individually operated under the name singmatch";
+if (!termsHtml.includes(legalDate) || !privacyHtml.includes(legalDate)) fail("legal last-updated date is not 2026-11-22");
+if (!termsHtml.includes(operatingName) || !privacyHtml.includes(operatingName)) fail("legal pages missing individual operator name singmatch");
+if (termsHtml.includes("## ") || privacyHtml.includes("## ")) fail("raw markdown heading leaked into legal HTML");
+
+// v7 content checks (do not relax the indexable-page / robots rules above)
 if (!privacyHtml.includes("Operator contact: support@singmatch.app")) fail("privacy page missing Operator contact: support@singmatch.app");
 if (privacyHtml.includes("[Pending: operator name and contact details]")) fail("privacy page still has pending-operator placeholder");
 const deHtml = fs.readFileSync(path.join(dist, "de/index.html"), "utf8");

@@ -94,9 +94,15 @@ export const SITE = {
   renderGateNet: false,
   /** GATE-K1 keys (faqGated.f4.*): OFF until real-voice checks (K1). */
   renderGateK1: false,
-  /** PENDING D10: operator entity wording for legal pages. */
+  /**
+   * Contact-line override. null keeps operatorPending (the support address).
+   * The public operating name is written in the legal pages; it is not stored here.
+   */
   operatorName: null as string | null,
-  /** PENDING D11: analytics. "none" = events are kept in memory only, never sent. */
+  /**
+   * PENDING D11. "none" means this client has no send path for events.
+   * It does not remove the in-memory buffer in src/lib/track.ts.
+   */
   analytics: "none" as const,
   /**
    * Date shown in the at-a-glance strip, the footer "Last updated" line and JSON-LD dateModified.
@@ -105,3 +111,10 @@ export const SITE = {
    */
   contentUpdated: null as string | null,
 } as const;
+
+/**
+ * Publication date for /terms/ and /privacy/ only (Asia/Shanghai).
+ * 2026-11-22 is the release date for these pages. It is separate from
+ * SITE.contentUpdated and the site-wide footer content date.
+ */
+export const LEGAL_LAST_UPDATED = "2026-11-22";

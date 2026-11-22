@@ -431,6 +431,9 @@ select, input[type="number"] { font: inherit; padding: 6px 8px; border: 1px soli
 .views-table tr:first-child th, .views-table tr:first-child td { border-top: 1px solid var(--line); }
 .views-table th { width: 9.5em; color: var(--ink); font-weight: 600; background: var(--teal-soft); }
 .page { max-width: 760px; }
+.legal h1 { font-size: 1.55rem; line-height: 1.25; margin: 12px 0 8px; }
+.legal h2 { font-size: 1.08rem; line-height: 1.35; margin: 1.35em 0 0.35em; }
+.legal p { margin: 0.55em 0; }
 .page pre { white-space: pre-wrap; background: #fff; border: 1px solid var(--line); padding: 10px; border-radius: 8px; font-size: 0.8rem; }
 .site-footer { max-width: 1180px; margin: 0 auto; padding: 16px 20px 30px; color: var(--ink-soft); font-size: 0.88rem; border-top: 1px solid var(--line); }
 .footer-preview { font-weight: 600; }

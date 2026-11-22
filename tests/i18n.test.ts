@@ -210,15 +210,15 @@ describe("copy coverage", () => {
     const enOnly = ["aboutTitle", "aboutBody", "privacyTitle", "privacyBody", "privacyOperator", "operatorPending", "termsTitle", "termsBody", "licensesTitle", "licensesIntro", "licensesTones"] as const;
     for (const l of ["ja", "de", "es"]) for (const k of enOnly) expect(COPY[l][k]).toBe(COPY.en[k]);
   });
-  it("v7: privacy operator line is the approved contact email; no invented legal entity; no pending-operator placeholder", () => {
+  it("privacy operator line keeps the existing contact string; no invented legal entity", () => {
     expect(COPY.en.privacyOperator).toBe("Operator contact: {operator}");
     expect(COPY.en.operatorPending).toBe("support@singmatch.app");
+    expect(SITE.operatorName).toBeNull();
     const html = renderPage("en", "privacy");
     expect(html).toContain("Operator contact: support@singmatch.app");
     expect(html).not.toContain("[Pending: operator name and contact details]");
-    // privacyBody / terms placeholders are unchanged
-    expect(COPY.en.privacyBody).toContain("[Pending] More details will be added here before launch.");
-    expect(COPY.en.termsBody).toContain("[Pending] The terms of use have not been written yet.");
+    expect(html).not.toContain("[Pending]");
+    expect(html).not.toContain("has not been reviewed by a lawyer");
   });
   it("v7: German letter-mode body examples use Cis names; en/ja/es letterSharpNames stay C#", () => {
     expect(COPY.de["notes.letterSharpNames"]).toBe("Cis,Dis,Fis,Gis,Ais");
