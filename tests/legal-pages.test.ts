@@ -28,6 +28,10 @@ export const BANNED_PUBLIC = [
   "placeholder in a private preview",
   "This preview sets no cookies",
   "loads no analytics",
+  "not yet set",
+  "A statutory name",
+  "not stated on this page",
+  "the operator of this website",
 ] as const;
 
 const TERMS_H2 = [
@@ -60,14 +64,14 @@ describe("legal page renderer", () => {
     );
     expect(html).not.toContain("<script>");
   });
-  it("publication date stays unset until LEGAL_LAST_UPDATED is a real YYYY-MM-DD", () => {
-    expect(LEGAL_LAST_UPDATED).toBeNull();
-    expect(legalUpdatedHtml()).toBe("<p>Last updated: not yet set.</p>");
+  it("publication date is the 2026-11-22 release date", () => {
+    expect(LEGAL_LAST_UPDATED).toBe("2026-11-22");
+    expect(legalUpdatedHtml()).toBe('<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>');
   });
 });
 
 describe("terms and privacy copy", () => {
-  it("keeps gates, glance wording, and an unnamed operator", () => {
+  it("keeps gates, glance wording, and the support address on the contact line", () => {
     expect(SITE.renderGateNet).toBe(false);
     expect(SITE.renderGateK1).toBe(false);
     expect(SITE.renderGateFree).toBe(true);
@@ -91,8 +95,10 @@ describe("terms and privacy copy", () => {
     const privacy = renderPage("en", "privacy");
     expect(terms).toContain('<main class="page legal">');
     expect(privacy).toContain('<main class="page legal">');
-    expect(terms).toContain("<p>Last updated: not yet set.</p>");
-    expect(privacy).toContain("<p>Last updated: not yet set.</p>");
+    expect(terms).toContain('<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>');
+    expect(privacy).toContain('<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>');
+    expect(terms).toContain("This website is individually operated under the name singmatch (the operator).");
+    expect(privacy).toContain("This website is individually operated under the name singmatch (the operator).");
     for (const h of TERMS_H2) expect(terms).toContain(`<h2>${h}</h2>`);
     for (const h of PRIVACY_H2) expect(privacy).toContain(`<h2>${h}</h2>`);
     expect(terms).not.toContain("## ");
@@ -105,8 +111,8 @@ describe("terms and privacy copy", () => {
     expect(terms).toContain("support@singmatch.app");
     expect(terms).toContain('<a href="/privacy/">/privacy/</a>');
     expect(terms).toContain('<a href="/licenses/">/licenses/</a>');
-    expect(privacy).toContain("the operator of this website");
-    expect(terms).toContain("the operator of this website");
+    expect(privacy).not.toContain("the operator of this website");
+    expect(terms).not.toContain("the operator of this website");
     expect(privacy).not.toContain("<script type=\"module\"");
     expect(terms).not.toContain("<script type=\"module\"");
   });
@@ -122,7 +128,8 @@ describe("terms and privacy copy", () => {
     for (const phrase of BANNED_PUBLIC) for (const blob of blobs) expect(blob).not.toContain(phrase);
     const generated = ["terms/index.html", "privacy/index.html"].map((p) => fs.readFileSync(path.join(root, p), "utf8"));
     for (const html of generated) {
-      expect(html).toContain("<p>Last updated: not yet set.</p>");
+      expect(html).toContain('<time datetime="2026-11-22">2026-11-22</time>');
+      expect(html).toContain("individually operated under the name singmatch");
       for (const phrase of BANNED_PUBLIC) expect(html).not.toContain(phrase);
     }
     expect(generated[0]).toContain("<h2>1. About these terms</h2>");

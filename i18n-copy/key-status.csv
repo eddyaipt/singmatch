@@ -125,11 +125,11 @@ faqTitle,Frequently asked questions,extra35,UNCHANGED,与四语一致为 FAQ 通
 aboutTitle,About SingMatch,extra35,UNCHANGED,EN-ONLY
 aboutBody,"SingMatch is a singing pitch trainer that runs in your browser. Live practice shows the note you sing, its frequency and how many cents you are off, on a C2–C7 keyboard or a 10-second pitch line. The match test plays a target note and shows how close your sung note lands. Pitch detection uses the open-source pitchy library. In this version, reference and target notes are synthesized in your browser.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT: 加 In this version，若改用采样须改
 privacyTitle,Privacy,extra35,UNCHANGED,EN-ONLY
-privacyBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; statutory operator name and publication date unset; contact remains operatorPending
+privacyBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; individual operator under the public name singmatch; contact remains operatorPending; legal date 2026-11-22
 privacyOperator,Operator contact: {operator},extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
 operatorPending,support@singmatch.app,extra35,CHANGED-V7,EN-ONLY; contact email approved in v7; legal entity (D10 name) still unset
 termsTitle,Terms of use,extra35,UNCHANGED,EN-ONLY
-termsBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; statutory operator name and publication date unset; contact remains operatorPending
+termsBody,see en.json,extra35,CHANGED-LEGAL,EN-ONLY; individual operator under the public name singmatch; contact remains operatorPending; legal date 2026-11-22
 licensesTitle,Third-party notices,extra35,UNCHANGED,EN-ONLY
 licensesIntro,SingMatch uses the following open-source software. Their copyright and permission notices are reproduced below as their licenses require.,extra35,UNCHANGED,EN-ONLY
 licensesTones,"In this version, reference and target notes are synthesized in the browser with the Web Audio API. No recorded instrument samples are used.",extra35,UNCHANGED,EN-ONLY; K3-DEPENDENT

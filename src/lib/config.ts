@@ -94,7 +94,10 @@ export const SITE = {
   renderGateNet: false,
   /** GATE-K1 keys (faqGated.f4.*): OFF until real-voice checks (K1). */
   renderGateK1: false,
-  /** PENDING D10: statutory operator name for legal pages. null = not stated. */
+  /**
+   * Contact-line override. null keeps operatorPending (the support address).
+   * The public operating name is written in the legal pages; it is not stored here.
+   */
   operatorName: null as string | null,
   /**
    * PENDING D11. "none" means this client has no send path for events.
@@ -110,9 +113,8 @@ export const SITE = {
 } as const;
 
 /**
- * Publication date for /terms/ and /privacy/ only.
- * TODO(owner): set this to the approval/publish date, "YYYY-MM-DD", before
- * those pages are treated as published. null renders "Last updated: not yet set."
- * Do not reuse SITE.contentUpdated or the footer build date for this line.
+ * Publication date for /terms/ and /privacy/ only (Asia/Shanghai).
+ * 2026-11-22 is the release date for these pages. It is separate from
+ * SITE.contentUpdated and the site-wide footer content date.
  */
-export const LEGAL_LAST_UPDATED: string | null = null;
+export const LEGAL_LAST_UPDATED = "2026-11-22";

@@ -112,6 +112,10 @@ const bannedPublic = [
   "placeholder in a private preview",
   "This preview sets no cookies",
   "loads no analytics",
+  "not yet set",
+  "A statutory name",
+  "not stated on this page",
+  "the operator of this website",
 ];
 function scanBanned(label, text) {
   for (const phrase of bannedPublic) if (text.includes(phrase)) fail(`banned public string in ${label}: ${phrase}`);
@@ -137,9 +141,10 @@ if (!privacyHtml.includes("In the current client source, that Stop does not stop
   fail("privacy missing Stop versus End test distinction");
 }
 if (!privacyHtml.includes("End test does stop it")) fail("privacy missing End test stop path");
-if (!termsHtml.includes("<p>Last updated: not yet set.</p>") || !privacyHtml.includes("<p>Last updated: not yet set.</p>")) {
-  fail("legal last-updated line missing; set LEGAL_LAST_UPDATED only when the owner approves publication");
-}
+const legalDate = '<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>';
+const operatingName = "This website is individually operated under the name singmatch";
+if (!termsHtml.includes(legalDate) || !privacyHtml.includes(legalDate)) fail("legal last-updated date is not 2026-11-22");
+if (!termsHtml.includes(operatingName) || !privacyHtml.includes(operatingName)) fail("legal pages missing individual operator name singmatch");
 if (termsHtml.includes("## ") || privacyHtml.includes("## ")) fail("raw markdown heading leaked into legal HTML");
 
 // v7 content checks (do not relax the indexable-page / robots rules above)

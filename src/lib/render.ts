@@ -441,10 +441,10 @@ function linkLegalPaths(escaped: string): string {
 
 /** Legal-page publication line. Separate from the site footer content date. */
 export function legalUpdatedHtml(): string {
-  if (typeof LEGAL_LAST_UPDATED === "string" && /^\d{4}-\d{2}-\d{2}$/.test(LEGAL_LAST_UPDATED)) {
-    return `<p>Last updated: <time datetime="${LEGAL_LAST_UPDATED}">${esc(LEGAL_LAST_UPDATED)}</time>.</p>`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(LEGAL_LAST_UPDATED)) {
+    throw new Error("LEGAL_LAST_UPDATED must be YYYY-MM-DD");
   }
-  return `<p>Last updated: not yet set.</p>`;
+  return `<p>Last updated: <time datetime="${LEGAL_LAST_UPDATED}">${esc(LEGAL_LAST_UPDATED)}</time>.</p>`;
 }
 
 function simpleMain(locale: string, page: PageId, t: Strings): string {
