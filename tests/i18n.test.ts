@@ -84,13 +84,36 @@ describe("hreflang / canonical", () => {
     expect(redirectFor("/en/")).toBe("/");
     expect(redirectFor("/ja/")).toBeNull();
     expect(redirectFor("/")).toBeNull();
+    expect(parsePath("/perfect-pitch-test/")).toEqual({ locale: "en", page: "perfect-pitch" });
+    expect(parsePath("/interval-ear-training/")).toEqual({ locale: "en", page: "intervals" });
+    expect(parsePath("/ja/perfect-pitch-test/")).toBeNull();
+    expect(parsePath("/absolute-pitch-test/")).toBeNull();
+    expect(parsePath("/ear-training/")).toBeNull();
+  });
+  it("listening pages are English only, with en + x-default and no locale copies", () => {
+    for (const p of ["perfect-pitch", "intervals"] as const) {
+      expect(pageLocales(p).map((l) => l.code)).toEqual(["en"]);
+      expect(alternates(p).map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+      expect(canonical("en", p)).toBe(`${O}${localePath("en", p)}`);
+      const html = renderPage("en", p);
+      expect(html).toContain(`<link rel="canonical" href="${O}${localePath("en", p)}" />`);
+      expect(html).not.toContain(`hreflang="ja" href="${O}/ja/`);
+      expect(html).toContain('href="/ja/" hreflang="ja"');
+      expect(html).not.toContain("getUserMedia");
+      expect(html).not.toContain("aggregateRating");
+      expect(html).not.toContain('"offers"');
+    }
+    const ja = renderPage("ja", "home");
+    expect(ja).toContain('href="/perfect-pitch-test/"');
+    expect(ja).toContain("English only.");
+    expect(ja).toContain('hreflang="ja"');
   });
 });
 
 describe("rendered pages", () => {
   const all = PAGES.flatMap((p) => pageLocales(p).map((l) => ({ l: l.code, p, html: renderPage(l.code, p) })));
-  it("8 pages, no robots noindex meta, correct <html lang>", () => {
-    expect(all.length).toBe(8);
+  it("10 pages, no robots noindex meta, correct <html lang>", () => {
+    expect(all.length).toBe(10);
     for (const { l, html } of all) {
       expect(html).not.toMatch(/<meta\b[^>]*\bname=["']robots["'][^>]*noindex/i);
       expect(html).not.toContain("noindex, nofollow");

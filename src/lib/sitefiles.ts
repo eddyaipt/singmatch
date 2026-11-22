@@ -8,16 +8,22 @@
 import { SITE } from "./config.ts";
 import { absoluteUrl, alternates, localePath, PAGES, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { getStrings } from "../strings/index.ts";
-import { contentDate, esc, pageTitle, visibleSections } from "./render.ts";
+import { contentDate, esc, listeningCopy, pageTitle, visibleSections } from "./render.ts";
 
-/** Sitemap: the 4 locale home pages with reciprocal xhtml:link hreflang alternates (+ x-default = /). */
-export function sitemapXml(): string {
-  const alts = alternates("home")
+function urlEntry(page: PageId, code: string): string {
+  const alts = alternates(page)
     .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}"/>`)
     .join("\n");
-  const urls = shippedLocales()
-    .map((l) => `  <url>\n    <loc>${esc(absoluteUrl(localePath(l.code, "home")))}</loc>\n    <lastmod>${contentDate()}</lastmod>\n${alts}\n  </url>`)
-    .join("\n");
+  return `  <url>\n    <loc>${esc(absoluteUrl(localePath(code, page)))}</loc>\n    <lastmod>${contentDate(page)}</lastmod>\n${alts}\n  </url>`;
+}
+
+/** Sitemap: 4 locale homes, plus the two English listening pages. Homes keep reciprocal hreflang. Tool pages are en + x-default only. */
+export function sitemapXml(): string {
+  const urls = [
+    ...shippedLocales().map((l) => urlEntry("home", l.code)),
+    urlEntry("perfect-pitch", "en"),
+    urlEntry("intervals", "en"),
+  ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
@@ -40,5 +46,12 @@ export function llmsTxt(): string {
   lines.push("", "## On the home page", "");
   for (const [h] of visibleSections()) lines.push(`- ${en[h]}`);
   lines.push(`- ${en["body.h2.sources"]}`, `- ${en["error.blockedHelpLink"]}`, `- ${en.faqTitle}`, "");
+  lines.push("## Listening tools (English)", "");
+  for (const page of ["perfect-pitch", "intervals"] as const) {
+    const copy = listeningCopy(page);
+    if (!copy) continue;
+    lines.push(`- [${copy.title}](${absoluteUrl(localePath("en", page))}): ${copy.description}`);
+  }
+  lines.push("");
   return lines.join("\n");
 }

@@ -35,8 +35,8 @@
     <meta name="twitter:image" content="https://singmatch.app/og-image.png" />
     <meta name="twitter:image:alt" content="SingMatch logo and wordmark — What note am I singing? A live voice tuner with a pitch match test" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://singmatch.app/#organization","name":"SingMatch","url":"https://singmatch.app/","logo":"https://singmatch.app/favicon.svg"}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://singmatch.app/#website","name":"SingMatch","url":"https://singmatch.app/","inLanguage":["en","ja","de","es"],"publisher":{"@id":"https://singmatch.app/#organization"},"author":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-16"}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://singmatch.app/de/#app","name":"SingMatch","url":"https://singmatch.app/de/","description":"Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Benötigt einen aktuellen Browser mit JavaScript und Mikrofon.","inLanguage":"de","isPartOf":{"@id":"https://singmatch.app/#website"},"publisher":{"@id":"https://singmatch.app/#organization"},"author":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-16"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://singmatch.app/#website","name":"SingMatch","url":"https://singmatch.app/","inLanguage":["en","ja","de","es"],"publisher":{"@id":"https://singmatch.app/#organization"},"author":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-22"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://singmatch.app/de/#app","name":"SingMatch","url":"https://singmatch.app/de/","description":"Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Benötigt einen aktuellen Browser mit JavaScript und Mikrofon.","inLanguage":"de","isPartOf":{"@id":"https://singmatch.app/#website"},"publisher":{"@id":"https://singmatch.app/#organization"},"author":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-22"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Warum leuchtet eine Taste, spielt aber keinen Ton, wenn ich singe?","acceptedAnswer":{"@type":"Answer","text":"Das ist Absicht: Das Leuchten zeigt nur den Ton, den das Mikrofon von dir gehört hat. Weil die Taste stumm bleibt, überdeckt das Klavier deine Stimme nicht – so hörst du Abweichungen selbst und kannst nachkorrigieren."}},{"@type":"Question","name":"Wann nehme ich die Klaviatur, wann die Tonhöhenlinie?","acceptedAnswer":{"@type":"Answer","text":"Die Klaviatur ist für einzelne Zieltöne da, die Tonhöhenlinie für den Verlauf deiner Stimme durch eine Phrase. Wechsle zur Linie, um Schleifer in den Ton, Wackler oder ein Absacken am Ende eines gehaltenen Vokals zu sehen."}},{"@type":"Question","name":"Brauche ich ein absolutes Gehör?","acceptedAnswer":{"@type":"Answer","text":"Nein, ein absolutes Gehör brauchst du nicht. Im Test hörst du den Zielton immer zuerst, und beim Üben gibt dir die Klaviatur jederzeit eine Referenz. Es geht ums Treffen und Korrigieren, nicht ums Benennen von Tönen aus dem Gedächtnis."}},{"@type":"Question","name":"Warum werden Kopfhörer empfohlen?","acceptedAnswer":{"@type":"Answer","text":"Mit Kopfhörern gelangt kein Lautsprecherton ins Mikrofon, und das Stimmgerät für Gesang hört nur dich. Bei Handys und Laptops kann sonst der Zielton ins Mikrofon durchklingen und sich in die Messung mischen."}},{"@type":"Question","name":"Was bedeutet hier „feste Do“?","acceptedAnswer":{"@type":"Answer","text":"Feste Do ist eine Benennung, bei der do immer C ist, re immer D und so weiter – in jeder Tonart. Erhöhte Töne erscheinen als do#, re# usw."}},{"@type":"Question","name":"Brauche ich ein Konto?","acceptedAnswer":{"@type":"Answer","text":"Nein, ein Konto brauchst du nicht – das Stimmgerät für Gesang funktioniert, sobald du das Mikrofon freigibst."}}]}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="module" src="/src/main.ts"></script>
@@ -57,10 +57,17 @@
     <section id="tool" class="tool-wrap" data-locale="de" aria-label="Live üben / Nachsing-Test">
       <noscript><p class="banner">Dieser Browser kann auf dieser Seite kein Mikrofon nutzen. Versuch es mit einem aktuellen Browser.</p></noscript>
     </section>
+    <nav class="tool-links" aria-label="Listening tools in English">
+      <h2>Listening tools in English</h2>
+      <ul>
+        <li><a href="/perfect-pitch-test/">Name notes by ear</a></li>
+        <li><a href="/interval-ear-training/">Identify intervals</a></li>
+      </ul>
+    </nav>
     <div class="spec-strip">
     <ul class="chips"><li>Läuft im Browser</li><li>Keine Anmeldung nötig</li></ul>
     <section class="glance" aria-labelledby="glance-h">
-      <h2 id="glance-h">SingMatch auf einen Blick (Stand: 2026-11-16)</h2>
+      <h2 id="glance-h">SingMatch auf einen Blick (Stand: 2026-11-22)</h2>
       <dl><div><dt>Anzeige</dt><dd>Tonname, Frequenz (Hz) und Cent – auf einer Klaviatur von C2 bis C7 oder als 10-Sekunden-Tonhöhenlinie</dd></div><div><dt>Nachsing-Test</dt><dd>Standardmäßig 3 Runden, Zieltöne von C4 bis H4, getroffen = innerhalb von 30 Cent</dd></div><div><dt>Nicht in dieser Version</dt><dd>Aufnahme-Download, Autotune, Konten, gespeicherter Verlauf, Teilen der Auswertung</dd></div><div><dt>Preis</dt><dd>Kostenlos</dd></div></dl>
     </section>
     </div>
@@ -101,7 +108,8 @@
   </main>
   <footer class="site-footer">
     <p class="footer-links"><span>SingMatch</span> · <a href="/about/">Über SingMatch</a> · <a href="/privacy/">Datenschutz</a> · <a href="/terms/">Nutzungsbedingungen</a> · <a href="/licenses/">Hinweise zu Drittanbieter-Software</a> <span class="legal-note">Die rechtlichen Seiten gibt es vorerst nur auf Englisch.</span></p>
-    <p class="footer-updated">Zuletzt aktualisiert: <time datetime="2026-11-16">2026-11-16</time></p>
+    <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-updated">Zuletzt aktualisiert: <time datetime="2026-11-22">2026-11-22</time></p>
   </footer>
   </body>
 </html>

@@ -10,7 +10,9 @@ import { SITE } from "../src/lib/config.ts";
 import {
   buildDate,
   contentDate,
+  PUBLISHED_CONTENT_DATE,
   jsonLd,
+  listeningJsonLd,
   renderPage,
   siteJsonLd,
   splitNumberedSteps,
@@ -153,13 +155,49 @@ describe("JSON-LD", () => {
     expect(buildDate()).toBe("2030-01-02");
     delete process.env.BUILD_DATE;
   });
+  it("published content dates stay 2026-11-22 and ignore the build clock", () => {
+    expect(PUBLISHED_CONTENT_DATE).toBe("2026-11-22");
+    expect(SITE.contentUpdated).toBeNull();
+    const prev = process.env.BUILD_DATE;
+    process.env.BUILD_DATE = "2030-01-02";
+    try {
+      expect(buildDate()).toBe("2030-01-02");
+      for (const page of PAGES) expect(contentDate(page)).toBe("2026-11-22");
+      const stamped = [
+        ...["en", "ja", "de", "es"].map((l) => renderPage(l, "home")),
+        renderPage("en", "privacy"),
+        renderPage("en", "terms"),
+        renderPage("en", "about"),
+        renderPage("en", "licenses"),
+        renderPage("en", "perfect-pitch"),
+        renderPage("en", "intervals"),
+      ];
+      for (const html of stamped) {
+        expect(html).toContain('datetime="2026-11-22"');
+        expect(html).not.toContain("2026-11-16");
+        expect(html).not.toContain("2030-01-02");
+      }
+      const privacy = renderPage("en", "privacy");
+      const terms = renderPage("en", "terms");
+      expect(privacy).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(terms).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(privacy).toContain("that Stop does not stop the microphone stream");
+      expect(terms).toContain("listen-and-sing-back match test");
+      const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
+      expect(mods.length).toBe(6);
+      expect(new Set(mods)).toEqual(new Set(["2026-11-22"]));
+    } finally {
+      if (prev === undefined) delete process.env.BUILD_DATE;
+      else process.env.BUILD_DATE = prev;
+    }
+  });
 });
 
 describe("footer", () => {
   it("every page shows the localized footerLastUpdated with <time datetime> and links About (no Contact link while D10 is open)", () => {
-    const d = contentDate();
-    expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     for (const { l, p, html } of all) {
+      const d = contentDate(p);
+      expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const footer = html.slice(html.indexOf('<footer class="site-footer">'));
       const label = COPY[l].footerLastUpdated;
       expect(label, l).toContain("{date}");
@@ -321,16 +359,26 @@ describe("v5 citations (copy v3 {citeN} + Sources)", () => {
 });
 
 describe("sitemap.xml / llms.txt / robots.txt", () => {
-  it("sitemap: 4 locale homes, each with en/ja/de/es/x-default alternates on the placeholder origin", () => {
+  it("sitemap: 4 locale homes, plus two English listening pages and no locale copies", () => {
     const x = sitemapXml();
     const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toEqual([`${O}/`, `${O}/ja/`, `${O}/de/`, `${O}/es/`]);
+    expect(locs).toEqual([`${O}/`, `${O}/ja/`, `${O}/de/`, `${O}/es/`, `${O}/perfect-pitch-test/`, `${O}/interval-ear-training/`]);
     const urls = x.split("<url>").slice(1);
-    for (const u of urls) {
+    for (const u of urls.slice(0, 4)) {
       const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
       expect(alts).toEqual([`en=${O}/`, `ja=${O}/ja/`, `de=${O}/de/`, `es=${O}/es/`, `x-default=${O}/`]);
     }
+    for (const u of urls.slice(4)) {
+      const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
+      expect(alts.map((a) => a.split("=")[0])).toEqual(["en", "x-default"]);
+      expect(u).not.toContain("/ja/");
+    }
     expect(x).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(x).not.toContain("/absolute-pitch-test/");
+    expect(x).not.toContain("/ear-training/");
+    const notes = listeningJsonLd("perfect-pitch");
+    expect(JSON.stringify(notes)).not.toContain("aggregateRating");
+    expect(JSON.stringify(notes)).not.toContain("offers");
   });
   it("generated public/sitemap.xml and public/llms.txt match the generators", () => {
     const sitemap = fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf8");
