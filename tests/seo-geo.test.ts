@@ -10,6 +10,7 @@ import { SITE } from "../src/lib/config.ts";
 import {
   buildDate,
   contentDate,
+  PUBLISHED_CONTENT_DATE,
   jsonLd,
   listeningJsonLd,
   renderPage,
@@ -153,6 +154,42 @@ describe("JSON-LD", () => {
     process.env.BUILD_DATE = "2030-01-02";
     expect(buildDate()).toBe("2030-01-02");
     delete process.env.BUILD_DATE;
+  });
+  it("published content dates stay 2026-11-22 and ignore the build clock", () => {
+    expect(PUBLISHED_CONTENT_DATE).toBe("2026-11-22");
+    expect(SITE.contentUpdated).toBeNull();
+    const prev = process.env.BUILD_DATE;
+    process.env.BUILD_DATE = "2030-01-02";
+    try {
+      expect(buildDate()).toBe("2030-01-02");
+      for (const page of PAGES) expect(contentDate(page)).toBe("2026-11-22");
+      const stamped = [
+        ...["en", "ja", "de", "es"].map((l) => renderPage(l, "home")),
+        renderPage("en", "privacy"),
+        renderPage("en", "terms"),
+        renderPage("en", "about"),
+        renderPage("en", "licenses"),
+        renderPage("en", "perfect-pitch"),
+        renderPage("en", "intervals"),
+      ];
+      for (const html of stamped) {
+        expect(html).toContain('datetime="2026-11-22"');
+        expect(html).not.toContain("2026-11-16");
+        expect(html).not.toContain("2030-01-02");
+      }
+      const privacy = renderPage("en", "privacy");
+      const terms = renderPage("en", "terms");
+      expect(privacy).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(terms).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(privacy).toContain("that Stop does not stop the microphone stream");
+      expect(terms).toContain("listen-and-sing-back match test");
+      const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
+      expect(mods.length).toBe(6);
+      expect(new Set(mods)).toEqual(new Set(["2026-11-22"]));
+    } finally {
+      if (prev === undefined) delete process.env.BUILD_DATE;
+      else process.env.BUILD_DATE = prev;
+    }
   });
 });
 

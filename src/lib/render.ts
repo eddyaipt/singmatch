@@ -16,9 +16,8 @@ export function esc(s: string): string {
 }
 
 /**
- * Build date (YYYY-MM-DD, Asia/Shanghai), derived when the pages are generated.
- * Override with BUILD_DATE=YYYY-MM-DD for reproducible builds. Used for the glance date,
- * the footer "Last updated" line and JSON-LD dateModified (one date everywhere).
+ * Build clock (YYYY-MM-DD, Asia/Shanghai). BUILD_DATE overrides it for tests of this helper.
+ * Published pages do not use it: a later build must not move footer, glance, JSON-LD, or sitemap dates.
  */
 export function buildDate(now: Date = new Date()): string {
   const env = typeof process !== "undefined" ? process.env?.BUILD_DATE : undefined;
@@ -27,18 +26,15 @@ export function buildDate(now: Date = new Date()): string {
 }
 
 /**
- * Existing pages keep the content date already published in the tree (2026-11-16).
- * The listening pages use the day they were added (2026-11-22, Asia/Shanghai).
- * Unscoped contentDate() remains the build date for callers that are not a page.
+ * Footer, glance, JSON-LD dateModified, and sitemap lastmod.
+ * Live singmatch.app was rebuilt on 2026-11-22 (Asia/Shanghai) and shows that date.
+ * Pin it. Do not fall back to the build clock, and do not restore the older 2026-11-16 snapshot.
+ * SITE.contentUpdated overrides this pin when a real content date is chosen later.
  */
-export const PRIOR_CONTENT_DATE = "2026-11-16";
-export const LISTENING_CONTENT_DATE = "2026-11-22";
+export const PUBLISHED_CONTENT_DATE = "2026-11-22";
 
-export function contentDate(page?: PageId): string {
-  if (page === "perfect-pitch" || page === "intervals") return LISTENING_CONTENT_DATE;
-  if (SITE.contentUpdated) return SITE.contentUpdated;
-  if (page) return PRIOR_CONTENT_DATE;
-  return buildDate();
+export function contentDate(_page?: PageId): string {
+  return SITE.contentUpdated ?? PUBLISHED_CONTENT_DATE;
 }
 
 /**

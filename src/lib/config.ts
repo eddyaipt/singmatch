@@ -105,9 +105,8 @@ export const SITE = {
    */
   analytics: "none" as const,
   /**
-   * Date shown in the at-a-glance strip, the footer "Last updated" line and JSON-LD dateModified.
-   * null = the build date (YYYY-MM-DD, Asia/Shanghai) derived when pages are generated (v4).
-   * Set a "YYYY-MM-DD" string to pin it. Not a launch date.
+   * Optional override for the published content date (glance, footer, JSON-LD, sitemap).
+   * null keeps the pin in render.ts (PUBLISHED_CONTENT_DATE). Not the build clock.
    */
   contentUpdated: null as string | null,
 } as const;
