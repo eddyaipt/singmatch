@@ -37,7 +37,18 @@ export const LOCALES: readonly LocaleDef[] = [
 
 export const DEFAULT_LOCALE = "en";
 
-export type PageId = "home" | "about" | "privacy" | "terms" | "licenses" | "perfect-pitch" | "intervals";
+export type PageId =
+  | "home"
+  | "about"
+  | "privacy"
+  | "terms"
+  | "licenses"
+  | "perfect-pitch"
+  | "intervals"
+  | "reverse-audio"
+  | "guess-word"
+  | "reverse-challenges"
+  | "guess-song";
 
 /** Locale-independent page slugs (trailing slash style). */
 export const PAGE_SLUGS: Record<PageId, string> = {
@@ -48,9 +59,25 @@ export const PAGE_SLUGS: Record<PageId, string> = {
   licenses: "licenses/",
   "perfect-pitch": "perfect-pitch-test/",
   intervals: "interval-ear-training/",
+  "reverse-audio": "reverse-audio/",
+  "guess-word": "guess-the-word/",
+  "reverse-challenges": "reverse-challenges/",
+  "guess-song": "guess-the-song/",
 };
 
-export const PAGES: PageId[] = ["home", "about", "privacy", "terms", "licenses", "perfect-pitch", "intervals"];
+export const PAGES: PageId[] = [
+  "home",
+  "about",
+  "privacy",
+  "terms",
+  "licenses",
+  "perfect-pitch",
+  "intervals",
+  "reverse-audio",
+  "guess-word",
+  "reverse-challenges",
+  "guess-song",
+];
 
 export function shippedLocales(): LocaleDef[] {
   return LOCALES.filter((l) => l.shipped);
@@ -60,7 +87,18 @@ export function shippedLocales(): LocaleDef[] {
  * Pages that exist only in English for now (总管 default L3: legal pages English only;
  * About has no approved localized copy either). Localized pages link to the English versions.
  */
-export const ENGLISH_ONLY_PAGES: PageId[] = ["about", "privacy", "terms", "licenses", "perfect-pitch", "intervals"];
+export const ENGLISH_ONLY_PAGES: PageId[] = [
+  "about",
+  "privacy",
+  "terms",
+  "licenses",
+  "perfect-pitch",
+  "intervals",
+  "reverse-audio",
+  "guess-word",
+  "reverse-challenges",
+  "guess-song",
+];
 
 /** Locales that actually have a given page. */
 export function pageLocales(page: PageId): LocaleDef[] {
