@@ -63,9 +63,9 @@ export function mountGuessWord(root: HTMLElement): void {
     errorEl.textContent = session.error || micNote;
     if (session.phase === "preparing") status.textContent = waitingLong ? "Preparing recording… Still waiting for the microphone permission prompt." : "Preparing recording…";
     else if (session.phase === "recording") status.textContent = "Recording your copy. Stop when you are done.";
-    else if (session.phase === "revealed") status.textContent = "The spelling is visible. Play the word forward to hear the synthesized reading before it was reversed.";
-    else if (session.wordIndex != null) status.textContent = "A starter word is loaded. The spelling stays hidden until you reveal it.";
-    else status.textContent = "Choose New word to hear a starter word backwards. The spelling stays hidden until you reveal it.";
+    else if (session.phase === "revealed") status.textContent = "The spelling is visible. After you reveal the word, you can play the synthesized reading in its original direction.";
+    else if (session.wordIndex != null) status.textContent = "A word is loaded. The spelling stays hidden until you reveal it.";
+    else status.textContent = "Choose New word to hear a word backwards. The spelling stays hidden until you reveal it.";
     answer.hidden = session.phase !== "revealed";
     if (session.phase === "revealed") {
       const word = wordAt(session.wordIndex);

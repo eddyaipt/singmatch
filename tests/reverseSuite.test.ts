@@ -187,8 +187,12 @@ describe("Other tools menu", () => {
 
 describe("local word round and challenge browsing", () => {
   it("uses an original starter list and a reversed synthesized mystery", () => {
-    expect(STARTER_WORD_LIST.status).toBe("starter-pending-editorial-review");
-    expect(STARTER_WORD_LIST.words.length).toBeGreaterThanOrEqual(12);
+    expect(STARTER_WORD_LIST.status).toBe("editorial-pending-review");
+    expect(STARTER_WORD_LIST.words).toHaveLength(40);
+    expect(STARTER_WORD_LIST.words[0]).toBe("maple");
+    expect(STARTER_WORD_LIST.words[23]).toBe("teapot");
+    expect(STARTER_WORD_LIST.words[24]).toBe("blanket");
+    expect(STARTER_WORD_LIST.words[39]).toBe("island");
     const lower = STARTER_WORD_LIST.words.map((word) => word.toLowerCase());
     expect(lower).not.toContain("cat");
     expect(lower).not.toContain("dog");
@@ -201,7 +205,9 @@ describe("local word round and challenge browsing", () => {
     expect(html).not.toContain(">maple<");
     expect(html).not.toMatch(/with friends/i);
     expect(html).not.toContain("another device");
-    expect(html).toContain("does not upload");
+    expect(html).toContain("What word is this, played backwards?");
+    expect(html).toContain("are not sent to SingMatch as audio");
+    expect(html).not.toContain("src/data/");
     expect(wordControls(initialWord()).playBackwards).toBe(false);
     expect(wordControls(initialWord()).record).toBe(false);
     expect(wordControls(initialWord()).reveal).toBe(false);
@@ -210,8 +216,31 @@ describe("local word round and challenge browsing", () => {
   });
 
   it("browses categories and difficulties without a score or a recording control", () => {
-    expect(CHALLENGE_CARDS.status).toBe("starter-pending-editorial-review");
-    expect(CHALLENGE_CARDS.categories.map((category) => category.label)).not.toContain("Animals");
+    expect(CHALLENGE_CARDS.status).toBe("editorial-pending-review");
+    expect(CHALLENGE_CARDS.categories.map((category) => category.label)).toEqual([
+      "Around the kitchen",
+      "Weather report",
+      "At the workbench",
+      "Train trip",
+      "Garden bed",
+      "Music practice",
+    ]);
+    expect(CHALLENGE_CARDS.categories.map((category) => category.id)).toEqual([
+      "kitchen-bench",
+      "weather-report",
+      "workshop-bench",
+      "train-trip",
+      "garden-bed",
+      "music-practice",
+    ]);
+    const words = CHALLENGE_CARDS.categories.flatMap((category) => [...category.levels.easy, ...category.levels.medium, ...category.levels.hard]);
+    expect(words).toHaveLength(108);
+    expect(CHALLENGE_CARDS.categories[0].levels.hard[0]).toBe("tureen");
+    expect(CHALLENGE_CARDS.categories[2].levels.hard[5]).toBe("dovetail");
+    expect(CHALLENGE_CARDS.categories[3].levels.hard[5]).toBe("coupler");
+    expect(CHALLENGE_CARDS.categories[4].levels.hard[5]).toBe("grafting");
+    expect(CHALLENGE_CARDS.categories[5].levels.hard[5]).toBe("arpeggio");
+    expect(words).not.toEqual(expect.arrayContaining(["mandoline", "marking", "wayfinding", "potting", "pickups"]));
     let state = reduceChallenge(initialChallenge(), { type: "pick-category", id: "kitchen-bench" });
     expect(state.screen).toBe("difficulties");
     state = reduceChallenge(state, { type: "pick-difficulty", difficulty: "easy" });
@@ -225,7 +254,10 @@ describe("local word round and challenge browsing", () => {
     expect(state.categoryId).toBe("kitchen-bench");
     expect(state.difficulty).toBeNull();
     const html = renderPage("en", "reverse-challenges");
-    expect(html).toContain("do not record an answer or keep a score");
+    expect(html).toContain("What word prompt is on this card?");
+    expect(html).toContain("does not record an answer on a card");
+    expect(html).toContain("do not keep a score");
+    expect(html).not.toContain("src/data/");
     expect(html).not.toContain("Your score");
     expect(html).not.toContain(">Cat<");
   });

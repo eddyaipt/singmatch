@@ -159,40 +159,98 @@ export const REVERSE_PAGE: ToolPageCopy = {
 
 export const WORD_PAGE: ToolPageCopy = {
   id: "guess-word",
-  title: "Guess the Word: Hear a Starter Word Backwards | SingMatch",
-  h1: "Hear a starter word backwards",
+  title: "Guess the Word: What Word Is Played Backwards? | SingMatch",
+  h1: "What word is this, played backwards?",
   description:
-    "Pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. The round stays in this browser and does not score you.",
-  lead: "This round stays in this browser. New word picks from a starter list, plays a synthesized reading backwards, and can record your copy of that sound. Reveal shows the spelling. It does not score you.",
+    "Guess the word means hearing a word played backwards, then trying to name it. Use this SingMatch page for that listening game on this device. It does not score you.",
+  lead: "Guess the word means hearing a word played from the end toward the beginning, then trying to name it. This page is for that listening game on this device. It is not a voice tuner, and it does not score your answer.",
   sections: [
     {
-      h2: "How this round works",
+      h2: "What guess the word is",
       paragraphs: [
-        "Choose New word. The page draws a waveform of the backwards sound and does not show the spelling yet. Play it backwards, then record your copy if you want to imitate that sound. Play your copy, or play that copy flipped forward. Reveal the word when you want the spelling. You can reveal it without a recording.",
-        "The backwards sound is a synthesized reading of the hidden word, reversed on this page. It is a starter voice for practice, not a recorded speaker. The starter list is in the page script, so inspecting the page can reveal it. The list is marked pending editorial review. Official wording can replace the list in src/data/starterWords.ts.",
+        "Guess the word is a listening game. A hidden word is played backwards — from the last moment of the sound toward the first — and you try to tell what the word is. The idea is recognition, not a singing grade.",
+        "That definition is about the game, not a claim about how clear the playback will be on a given device.",
       ],
-      steps: ["Choose New word.", "Play it backwards.", "Record your copy if you want, then play that copy or the flipped copy.", "Reveal the word."],
+    },
+    {
+      h2: "What this page is not",
+      paragraphs: ["This page only deals with guessing a word from backwards playback on this device. It does not:"],
+      steps: [
+        "Show the live note, frequency, or cents of your voice. That is the voice tuner on the home page.",
+        "Ask you to name a note without a reference. That is the perfect pitch test.",
+        "Ask you to name the distance between two notes. That is interval ear training.",
+        "Grade your singing, mark an answer right or wrong, label a talent, or offer a medical or therapeutic result.",
+      ],
+    },
+    {
+      h2: "How to use this page",
+      paragraphs: [
+        "You can start a round on this page and hear a hidden word played backwards. The backwards sound is a synthesized reading of the hidden word, then reversed on this page. It is not a recording of a person. How natural the voice sounds can vary by browser and device. This is not a claim about accuracy or audio quality.",
+        "After a word is loaded, the page can show a waveform of the backwards sound without showing the spelling. You can reveal the spelling when you want to see it. You do not have to record anything first.",
+        "You can record your own copy of the backwards sound with the microphone, if you allow access. Recording is optional. The page still does not score you. Echo cancellation, noise suppression, and automatic gain are requested off. If the browser still applies one of those, the page says so.",
+      ],
+      steps: [
+        "Start a new word.",
+        "Play it backwards.",
+        "Try to name the word before you reveal the spelling.",
+        "If you want to imitate the backwards sound, start recording, then stop.",
+        "Play your copy, or play that copy flipped forward.",
+        "Reveal the word when you want the spelling. After that, you can play the synthesized reading in its original direction.",
+      ],
+    },
+    {
+      h2: "Suggested uses",
+      paragraphs: [
+        "These are ways people might use a backwards word-guessing game. They are usage suggestions, not tested outcomes and not a claim that the page will improve your ear, your singing, or your vocabulary.",
+        "Listen to a short word played backwards and try to name it. Wait until you want to see the spelling, then compare what you thought with what is shown. Try a few rounds on this device, on your own or with someone who can see the same screen.",
+        "Do not use this page to judge how well someone sings, or to test a medical condition.",
+      ],
     },
     {
       h2: "What stays in this browser",
       paragraphs: [
-        "The word audio and any recording stay in memory in this tab. SingMatch does not upload them. Reloading the page clears them. Recording uses the same microphone rules as Reverse Audio: echo cancellation, noise suppression, and automatic gain are requested off, and the page says so if the browser still applies them.",
+        "The word audio and any recording stay in this browser session and are not sent to SingMatch as audio. They stay in memory in this tab until you leave or reload. This page does not write them to local storage. If the browser refuses the microphone, allow it in the browser settings, then record again. No recording is kept when permission is denied.",
+        "The list is still marked as pending editorial review. The list is included in the page script, so inspecting the page can reveal it. Treat this as a casual listening game, not a hidden-answer contest.",
       ],
     },
   ],
   faqTitle: "Questions about this round",
   faq: [
     {
-      q: "Is the backwards voice a person?",
-      a: "No. It is synthesized on this page from the spelling, then reversed. It is a starter voice, not a recorded speaker.",
+      q: "What does “guess the word” mean here?",
+      a: "It means hearing a word played from the end toward the beginning, then trying to tell what that word is.",
     },
     {
-      q: "Does a recording get a score?",
-      a: "No. You can listen back to your copy. The page does not mark it right or wrong.",
+      q: "Is this the SingMatch voice tuner?",
+      a: "No. The voice tuner listens to your voice and shows the note you are singing. This page is only for guessing a word from backwards playback.",
+    },
+    {
+      q: "Does this tell me how well I sing, or whether my guess is right?",
+      a: "No. This page does not score your singing, and it does not mark the word you name right or wrong.",
+    },
+    {
+      q: "Do I need perfect pitch, and do I have to sing?",
+      a: "No. You listen and try to name the word. Naming notes without a reference belongs on the perfect pitch test. Singing a target note belongs on the voice tuner.",
+    },
+    {
+      q: "Is the backwards voice a person?",
+      a: "No. It is synthesized on this page from the spelling, then reversed. It is not a recorded speaker.",
+    },
+    {
+      q: "Can I record my own copy?",
+      a: "Yes, if you allow the microphone. That recording stays part of this round on this device. It is not a score.",
     },
     {
       q: "Where is the word list from?",
-      a: "It is an original SingMatch starter list, pending editorial review. It is not a copied catalog. A later list can replace the file src/data/starterWords.ts.",
+      a: "The words come from an original SingMatch list for this page. It is not a copied catalog. The list is still marked as pending editorial review.",
+    },
+    {
+      q: "Is my audio uploaded?",
+      a: "No. The audio is not sent as audio to SingMatch.",
+    },
+    {
+      q: "Is my audio stored?",
+      a: "It stays in memory until you leave or reload the page.",
     },
   ],
   related: [
@@ -208,38 +266,81 @@ export const WORD_PAGE: ToolPageCopy = {
 
 export const CHALLENGE_PAGE: ToolPageCopy = {
   id: "reverse-challenges",
-  title: "Reverse Challenges: Browse Word Cards on This Device | SingMatch",
-  h1: "Browse reverse challenge cards",
+  title: "Reverse Challenges: Browse Word Prompts on This Device | SingMatch",
+  h1: "What word prompt is on this card?",
   description:
-    "Browse original word cards by category and by Easy, Medium, or Hard. Move between numbered cards. This page does not record, score, or play item audio.",
-  lead: "Pick a category, pick Easy, Medium, or Hard, then move through the numbered cards. Change difficulty returns to the difficulty list. The cards are prompts to read. They do not record an answer or keep a score.",
+    "Reverse challenges on this SingMatch page are word prompts you can browse by category and difficulty on this device. The cards are for reading. This page does not score an answer.",
+  lead: "A reverse challenge card is a word prompt you can browse on this device. This page is for reading those prompts by category and difficulty. It does not score an answer.",
   sections: [
     {
-      h2: "What you can do here",
+      h2: "What a reverse challenge card is",
       paragraphs: [
-        "Each category has three difficulties. A card shows one word, the place in the list, and buttons for the previous card, the next card, and a change of difficulty. All categories returns to the category list.",
-        "This page does not play audio for a card, does not open the microphone, and does not score a guess. If you want to reverse a sound you already have, open Reverse Audio. If you want a hidden starter word on this device, open Guess the Word.",
-        "The categories and words are an original SingMatch starter set, pending editorial review. A later list can replace the file src/data/challengeCards.ts.",
+        "A reverse challenge card is a short word prompt. You browse the cards and read the word. The idea of this page is local browsing, not a graded quiz.",
+        "You can pick a category, pick Easy, Medium, or Hard, then move through numbered cards on this device. These cards are prompts to read. This page does not play a sound for each card. The cards do not keep a score and do not mark an answer right or wrong. This page does not open the microphone and does not record an answer on a card.",
+        "If you want to reverse a sound you already have, open Reverse Audio. If you want a hidden word played backwards on this device, open Guess the Word.",
+      ],
+      steps: [
+        "Choose a category.",
+        "Choose Easy, Medium, or Hard.",
+        "Read the word on the card.",
+        "Use previous or next to move through the list. Change difficulty returns to the difficulty list. All categories returns to the category list.",
       ],
     },
     {
-      h2: "What this page does not do",
-      paragraphs: ["There is no answer box, no point total, and no recording control on a card. Nothing on this page is uploaded."],
+      h2: "What this page is not",
+      paragraphs: ["This page only deals with browsing word prompts on this device. It does not:"],
+      steps: [
+        "Show the live note, frequency, or cents of your voice. That is the voice tuner on the home page.",
+        "Ask you to name a note without a reference. That is the perfect pitch test.",
+        "Ask you to name the distance between two notes. That is interval ear training.",
+        "Grade your singing, keep a point total, or offer a medical or therapeutic result.",
+      ],
+    },
+    {
+      h2: "Suggested uses",
+      paragraphs: [
+        "These are ways people might use a list of word prompts. They are usage suggestions, not tested outcomes and not a claim that the page will improve your ear, your singing, or your vocabulary.",
+        "Browse a category, pick a difficulty, then read the word on the card. Look through the cards with someone who can see the same screen.",
+        "Do not use this page to judge how well someone sings, or to run a scored contest.",
+      ],
+    },
+    {
+      h2: "Where the cards come from",
+      paragraphs: [
+        "The categories and words are an original SingMatch set for this page. It is not a copied catalog. The set is still marked as pending editorial review.",
+        "Browsing these cards does not send audio or answers to SingMatch. The place in the list stays in this tab until you reload.",
+      ],
     },
   ],
   faqTitle: "Questions about the cards",
   faq: [
     {
-      q: "Do the cards play a sound?",
-      a: "No. A card shows a word you can read. Item audio was not part of this browsing page.",
+      q: "What is a reverse challenge card?",
+      a: "It is a word prompt you can browse on this device. This page is for reading those prompts by category and difficulty.",
     },
     {
-      q: "Is there a score?",
-      a: "No. Previous, Next, and Change difficulty only move through the list.",
+      q: "Is this a scored quiz?",
+      a: "No. This page does not keep a score, a point total, or a right-or-wrong grade. Previous, Next, and Change difficulty only move through the list.",
+    },
+    {
+      q: "Do the cards play a sound?",
+      a: "No. A card shows a word you can read. Item audio is not part of this browsing page.",
     },
     {
       q: "Can I record an answer here?",
-      a: "No. Use Reverse Audio if you want to record or import a clip, or Guess the Word to record a copy on this device.",
+      a: "No. Use Reverse Audio if you want to record or import a clip, or Guess the Word if you want to record a copy of a backwards word on this device.",
+    },
+    {
+      q: "Do I need to sing, and do I need a microphone?",
+      a: "Not for browsing and reading prompts. Singing a target note belongs on the voice tuner.",
+    },
+    {
+      q: "Where do the cards come from?",
+      a: "The categories and words are an original SingMatch set for this page. It is not a copied catalog. The set is still marked as pending editorial review.",
+    },
+    {
+      q: "Is anything uploaded from this page?",
+      a: "No. Browsing these cards does not send audio or answers to SingMatch.",
     },
   ],
   related: [

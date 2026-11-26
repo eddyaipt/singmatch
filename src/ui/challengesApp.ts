@@ -20,7 +20,7 @@ export function mountChallenges(root: HTMLElement): void {
     if (state.screen === "categories") {
       host.append(
         h("h2", { text: "Choose a category" }),
-        h("p", { text: "Starter cards, pending editorial review. A category opens Easy, Medium, and Hard." }),
+        h("p", { text: "Word prompts, pending editorial review. A category opens Easy, Medium, and Hard." }),
         h(
           "div",
           { class: "actions" },
@@ -61,7 +61,7 @@ export function mountChallenges(root: HTMLElement): void {
       h("p", { class: "challenge-progress", text: card.progress }),
       bar,
       h("p", { class: "challenge-word", text: card.word }),
-      h("p", { text: "These cards are prompts to read. This page does not play item audio, record an answer, or keep a score." }),
+      h("p", { text: "These cards are prompts to read. This page does not play a sound for each card, record an answer, or keep a score." }),
       h(
         "div",
         { class: "actions" },

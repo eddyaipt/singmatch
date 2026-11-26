@@ -17,8 +17,8 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Perfect Pitch Test: Listen and Name the Note | SingMatch](https://singmatch.app/perfect-pitch-test/)
 - [Interval Ear Training: Hear the Distance Between Notes | SingMatch](https://singmatch.app/interval-ear-training/)
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/)
-- [Guess the Word: Hear a Starter Word Backwards | SingMatch](https://singmatch.app/guess-the-word/)
-- [Reverse Challenges: Browse Word Cards on This Device | SingMatch](https://singmatch.app/reverse-challenges/)
+- [Guess the Word: What Word Is Played Backwards? | SingMatch](https://singmatch.app/guess-the-word/)
+- [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/)
 
 ## On the home page
 
@@ -40,5 +40,5 @@ What note am I singing? A live voice tuner with a pitch match test
 ## Other tools (English)
 
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/): Reverse audio means playing a sound from the end toward the beginning. Use this SingMatch page to hear that backwards playback. It does not score your singing.
-- [Guess the Word: Hear a Starter Word Backwards | SingMatch](https://singmatch.app/guess-the-word/): Pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. The round stays in this browser and does not score you.
-- [Reverse Challenges: Browse Word Cards on This Device | SingMatch](https://singmatch.app/reverse-challenges/): Browse original word cards by category and by Easy, Medium, or Hard. Move between numbered cards. This page does not record, score, or play item audio.
+- [Guess the Word: What Word Is Played Backwards? | SingMatch](https://singmatch.app/guess-the-word/): Guess the word means hearing a word played backwards, then trying to name it. Use this SingMatch page for that listening game on this device. It does not score you.
+- [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/): Reverse challenges on this SingMatch page are word prompts you can browse by category and difficulty on this device. The cards are for reading. This page does not score an answer.

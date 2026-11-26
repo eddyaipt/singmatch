@@ -30,7 +30,7 @@ export function reverseToolHtml(): string {
 export function wordToolHtml(): string {
   return `<div class="card word-card">
       <div id="word-round">
-        <p id="word-status" class="rev-status" role="status" aria-live="polite">Choose New word to hear a starter word backwards. The spelling stays hidden until you reveal it.</p>
+        <p id="word-status" class="rev-status" role="status" aria-live="polite">Choose New word to hear a word backwards. The spelling stays hidden until you reveal it.</p>
         <p id="word-error" class="rev-error" role="alert" hidden></p>
         <p id="word-wave-label" class="rev-wave-label">Waveform of the backwards sound. No word is selected yet.</p>
         <canvas id="word-wave" class="rev-wave" width="640" height="96" aria-hidden="true"></canvas>
@@ -46,7 +46,7 @@ export function wordToolHtml(): string {
           ${btn("word-play-forward", "Play the word forward", true)}
         </div>
         <p id="word-answer" class="word-answer" hidden></p>
-        <p class="rev-note">Starter list, pending editorial review. The backwards sound is synthesized on this page, then reversed.</p>
+        <p class="rev-note">The word list is still marked as pending editorial review. The backwards sound is synthesized on this page, then reversed.</p>
       </div>
     </div>`;
 }

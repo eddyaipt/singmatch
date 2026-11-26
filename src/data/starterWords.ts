@@ -1,11 +1,10 @@
 /**
- * Replaceable starter words for Guess the Word.
- * Official copy will replace this file. The page reads only STARTER_WORD_LIST.words.
- * Status: starter, pending editorial review. Not a final list and not a copied catalog.
+ * Editorial word list for Guess the Word. Pending review. Not a copied catalog.
+ * The page reads only STARTER_WORD_LIST.words. Replace this array when a later list is approved.
  */
 export const STARTER_WORD_LIST = {
-  status: "starter-pending-editorial-review" as const,
-  note: "Original SingMatch starter list. Pending editorial review. Not a copied catalog.",
+  status: "editorial-pending-review" as const,
+  note: "Original SingMatch editorial list. Pending review. Not a copied catalog.",
   words: [
     "maple",
     "river",
@@ -31,6 +30,22 @@ export const STARTER_WORD_LIST = {
     "comet",
     "scarf",
     "teapot",
+    "blanket",
+    "chimney",
+    "pumpkin",
+    "fountain",
+    "ladder",
+    "walnut",
+    "ribbon",
+    "muffin",
+    "button",
+    "canyon",
+    "blossom",
+    "bucket",
+    "clover",
+    "daisy",
+    "helmet",
+    "island",
   ],
 } as const;
 
