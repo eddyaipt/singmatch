@@ -17,7 +17,7 @@ export interface ToolSection {
 }
 
 export interface ToolPageCopy {
-  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges" | "guess-song">;
+  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges">;
   title: string;
   h1: string;
   description: string;
@@ -162,25 +162,19 @@ export const WORD_PAGE: ToolPageCopy = {
   title: "Guess the Word: Hear a Starter Word Backwards | SingMatch",
   h1: "Hear a starter word backwards",
   description:
-    "On this device, pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. Playing with friends on another device is not available.",
-  lead: "This round stays on this device. New word picks from a starter list, plays a synthesized reading backwards, and can record your copy of that sound. Reveal shows the spelling. It does not score you, and it does not send the recording anywhere.",
+    "Pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. The round stays in this browser and does not score you.",
+  lead: "This round stays in this browser. New word picks from a starter list, plays a synthesized reading backwards, and can record your copy of that sound. Reveal shows the spelling. It does not score you.",
   sections: [
     {
-      h2: "On this device",
+      h2: "How this round works",
       paragraphs: [
         "Choose New word. The page draws a waveform of the backwards sound and does not show the spelling yet. Play it backwards, then record your copy if you want to imitate that sound. Play your copy, or play that copy flipped forward. Reveal the word when you want the spelling. You can reveal it without a recording.",
-        "The backwards sound is a synthesized reading of the hidden word, reversed on this page. It is a starter voice for practice, not a recorded speaker. The starter list is in the page script, so inspecting the page can reveal it. The list is marked pending editorial review.",
+        "The backwards sound is a synthesized reading of the hidden word, reversed on this page. It is a starter voice for practice, not a recorded speaker. The starter list is in the page script, so inspecting the page can reveal it. The list is marked pending editorial review. Official wording can replace the list in src/data/starterWords.ts.",
       ],
       steps: ["Choose New word.", "Play it backwards.", "Record your copy if you want, then play that copy or the flipped copy.", "Reveal the word."],
     },
     {
-      h2: "With friends",
-      paragraphs: [
-        "With friends is not available yet. This page cannot start a match on another device, create a challenge link, or upload a recording. Use On this device to practice with the starter list in this browser.",
-      ],
-    },
-    {
-      h2: "What stays on this device",
+      h2: "What stays in this browser",
       paragraphs: [
         "The word audio and any recording stay in memory in this tab. SingMatch does not upload them. Reloading the page clears them. Recording uses the same microphone rules as Reverse Audio: echo cancellation, noise suppression, and automatic gain are requested off, and the page says so if the browser still applies them.",
       ],
@@ -193,16 +187,12 @@ export const WORD_PAGE: ToolPageCopy = {
       a: "No. It is synthesized on this page from the spelling, then reversed. It is a starter voice, not a recorded speaker.",
     },
     {
-      q: "Can I play with a friend on another device?",
-      a: "Not on this page. With friends does not create a link and does not upload audio.",
-    },
-    {
       q: "Does a recording get a score?",
       a: "No. You can listen back to your copy. The page does not mark it right or wrong.",
     },
     {
       q: "Where is the word list from?",
-      a: "It is an original SingMatch starter list, pending editorial review. It is not a copied catalog.",
+      a: "It is an original SingMatch starter list, pending editorial review. It is not a copied catalog. A later list can replace the file src/data/starterWords.ts.",
     },
   ],
   related: [
@@ -212,7 +202,7 @@ export const WORD_PAGE: ToolPageCopy = {
   ],
   jsonLd: "app",
   browserRequirements:
-    "Needs a modern browser with JavaScript and audio playback. Recording a copy uses the microphone if you allow it. This page does not upload audio and does not contact another device.",
+    "Needs a modern browser with JavaScript and audio playback. Recording a copy uses the microphone if you allow it. This page does not upload audio.",
   tool: "guess-word",
 };
 
@@ -229,7 +219,7 @@ export const CHALLENGE_PAGE: ToolPageCopy = {
       paragraphs: [
         "Each category has three difficulties. A card shows one word, the place in the list, and buttons for the previous card, the next card, and a change of difficulty. All categories returns to the category list.",
         "This page does not play audio for a card, does not open the microphone, and does not score a guess. If you want to reverse a sound you already have, open Reverse Audio. If you want a hidden starter word on this device, open Guess the Word.",
-        "The categories and words are an original SingMatch starter set, pending editorial review.",
+        "The categories and words are an original SingMatch starter set, pending editorial review. A later list can replace the file src/data/challengeCards.ts.",
       ],
     },
     {
@@ -262,55 +252,13 @@ export const CHALLENGE_PAGE: ToolPageCopy = {
   tool: "reverse-challenges",
 };
 
-export const SONG_PAGE: ToolPageCopy = {
-  id: "guess-song",
-  title: "Guess the Song Is Not Available Yet | SingMatch",
-  h1: "Guess the Song is not available yet",
-  description: "This SingMatch page is waiting on a licensed song catalog. It does not include songs, audio clips, or a daily puzzle.",
-  lead: "This mode is not available yet. It is waiting on a licensed catalog. There is no song list here, no audio to play, and no daily challenge.",
-  sections: [
-    {
-      h2: "What is missing",
-      paragraphs: [
-        "A backwards song quiz needs licensed recordings. This page does not ship a catalog, a clip, or a guess box that pretends to check an answer. It also does not promise a daily puzzle or a particular number of songs.",
-        "You can still reverse a sound you record or import, hear a starter word backwards on this device, or browse the local word cards.",
-      ],
-    },
-  ],
-  faqTitle: "Questions about this page",
-  faq: [
-    {
-      q: "Is there a song to guess?",
-      a: "No. This page does not have a song catalog or audio clips.",
-    },
-    {
-      q: "Is there a daily challenge?",
-      a: "No. This page does not offer a daily challenge.",
-    },
-    {
-      q: "What can I use instead?",
-      a: "Reverse Audio plays a clip you record or import. Guess the Word uses a starter list on this device. Reverse Challenges browses word cards without scoring them.",
-    },
-  ],
-  related: [
-    ...RELATED_BASE,
-    { href: "/reverse-audio/", label: "Reverse Audio" },
-    { href: "/guess-the-word/", label: "Guess the Word" },
-    { href: "/reverse-challenges/", label: "Reverse Challenges" },
-  ],
-  jsonLd: "page",
-  browserRequirements: "This page does not include a song catalog, audio clips, or a daily puzzle.",
-  tool: "guess-song",
-};
-
 const TOOL_PAGES: Record<ToolPageCopy["id"], ToolPageCopy> = {
   "reverse-audio": REVERSE_PAGE,
   "guess-word": WORD_PAGE,
   "reverse-challenges": CHALLENGE_PAGE,
-  "guess-song": SONG_PAGE,
 };
 
 export function toolPage(page: PageId): ToolPageCopy | null {
-  if (page === "reverse-audio" || page === "guess-word" || page === "reverse-challenges" || page === "guess-song") return TOOL_PAGES[page];
+  if (page === "reverse-audio" || page === "guess-word" || page === "reverse-challenges") return TOOL_PAGES[page];
   return null;
 }

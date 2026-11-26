@@ -163,7 +163,7 @@ describe("JSON-LD", () => {
     try {
       expect(buildDate()).toBe("2030-01-02");
       const pinned = ["home", "about", "privacy", "terms", "licenses", "perfect-pitch", "intervals"] as const;
-      const fresh = ["reverse-audio", "guess-word", "reverse-challenges", "guess-song"] as const;
+      const fresh = ["reverse-audio", "guess-word", "reverse-challenges"] as const;
       for (const page of pinned) expect(contentDate(page)).toBe("2026-11-22");
       for (const page of fresh) expect(contentDate(page)).toBe("2026-11-26");
       const stamped = [
@@ -193,9 +193,9 @@ describe("JSON-LD", () => {
       expect(privacy).toContain("that Stop does not stop the microphone stream");
       expect(terms).toContain("listen-and-sing-back match test");
       const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-      expect(mods.length).toBe(10);
+      expect(mods.length).toBe(9);
       expect(mods.slice(0, 6)).toEqual(["2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22"]);
-      expect(mods.slice(6)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26", "2026-11-26"]);
+      expect(mods.slice(6)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26"]);
     } finally {
       if (prev === undefined) delete process.env.BUILD_DATE;
       else process.env.BUILD_DATE = prev;
@@ -382,8 +382,8 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
       `${O}/reverse-audio/`,
       `${O}/guess-the-word/`,
       `${O}/reverse-challenges/`,
-      `${O}/guess-the-song/`,
     ]);
+    expect(x).not.toContain("/guess-the-song/");
     const urls = x.split("<url>").slice(1);
     for (const u of urls.slice(0, 4)) {
       const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);

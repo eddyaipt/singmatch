@@ -29,6 +29,7 @@ const owned = new Set<string>([
   "reverse-audio",
   "guess-the-word",
   "reverse-challenges",
+  // Removed from this round. Kept here so a leftover folder is deleted and not regenerated.
   "guess-the-song",
   ...LOCALES.map((l) => l.code),
 ]);

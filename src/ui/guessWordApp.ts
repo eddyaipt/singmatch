@@ -1,4 +1,4 @@
-/** On-device reverse-word round. With friends does not create a link or upload audio. */
+/** Local reverse-word round. Play stays in this browser. */
 import { audioContextCtor } from "../audio/mic.ts";
 import { ClipPlayer } from "../audio/playback.ts";
 import { micErrorCode, openReverseMic, PcmRecorder, processingNote } from "../audio/capture.ts";
@@ -17,10 +17,6 @@ function must<T extends HTMLElement>(root: ParentNode, selector: string): T {
 }
 
 export function mountGuessWord(root: HTMLElement): void {
-  const deviceBtn = must<HTMLButtonElement>(root, "#word-device");
-  const friendsBtn = must<HTMLButtonElement>(root, "#word-friends");
-  const friendsNote = must<HTMLElement>(root, "#word-friends-note");
-  const panel = must<HTMLElement>(root, "#word-device-panel");
   const status = must<HTMLElement>(root, "#word-status");
   const errorEl = must<HTMLElement>(root, "#word-error");
   const waveLabel = must<HTMLElement>(root, "#word-wave-label");
@@ -49,13 +45,6 @@ export function mountGuessWord(root: HTMLElement): void {
 
   function paint(): void {
     const controls = wordControls(session);
-    const friends = session.mode === "friends";
-    deviceBtn.setAttribute("aria-pressed", friends ? "false" : "true");
-    friendsBtn.setAttribute("aria-pressed", friends ? "true" : "false");
-    deviceBtn.classList.toggle("btn-primary", !friends);
-    friendsBtn.classList.toggle("btn-primary", friends);
-    friendsNote.hidden = !friends;
-    panel.hidden = friends;
     newBtn.disabled = !controls.newWord;
     playBtn.disabled = !controls.playBackwards;
     recordBtn.disabled = !controls.record;
@@ -72,7 +61,6 @@ export function mountGuessWord(root: HTMLElement): void {
     playForward.textContent = playing === "forward" ? "Pause" : "Play the word forward";
     errorEl.hidden = !session.error && !micNote;
     errorEl.textContent = session.error || micNote;
-    if (friends) return;
     if (session.phase === "preparing") status.textContent = waitingLong ? "Preparing recording… Still waiting for the microphone permission prompt." : "Preparing recording…";
     else if (session.phase === "recording") status.textContent = "Recording your copy. Stop when you are done.";
     else if (session.phase === "revealed") status.textContent = "The spelling is visible. Play the word forward to hear the synthesized reading before it was reversed.";
@@ -123,15 +111,6 @@ export function mountGuessWord(root: HTMLElement): void {
     paint();
   }
 
-  deviceBtn.addEventListener("click", () => {
-    session = { ...session, mode: "device", error: null };
-    paint();
-  });
-  friendsBtn.addEventListener("click", () => {
-    stopPlayback();
-    session = { ...session, mode: "friends", error: null };
-    paint();
-  });
   newBtn.addEventListener("click", () => {
     stopPlayback();
     const index = pickNextIndex(words.length, session.wordIndex ?? -1);
@@ -139,12 +118,12 @@ export function mountGuessWord(root: HTMLElement): void {
     forward = synthesizeWord(word);
     mystery = mysteryClip(word);
     copy = null;
-    session = { mode: "device", phase: "mystery", wordIndex: index, hasCopy: false, error: null };
+    session = { phase: "mystery", wordIndex: index, hasCopy: false, error: null };
     paint();
   });
   playBtn.addEventListener("click", () => void toggle("mystery", mystery));
   revealBtn.addEventListener("click", () => {
-    if (session.wordIndex == null || session.mode !== "device") return;
+    if (session.wordIndex == null) return;
     session = { ...session, phase: "revealed", error: null };
     paint();
   });

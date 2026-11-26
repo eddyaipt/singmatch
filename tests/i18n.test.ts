@@ -89,7 +89,7 @@ describe("hreflang / canonical", () => {
     expect(parsePath("/reverse-audio/")).toEqual({ locale: "en", page: "reverse-audio" });
     expect(parsePath("/guess-the-word/")).toEqual({ locale: "en", page: "guess-word" });
     expect(parsePath("/reverse-challenges/")).toEqual({ locale: "en", page: "reverse-challenges" });
-    expect(parsePath("/guess-the-song/")).toEqual({ locale: "en", page: "guess-song" });
+    expect(parsePath("/guess-the-song/")).toBeNull();
     expect(parsePath("/ja/perfect-pitch-test/")).toBeNull();
     expect(parsePath("/ja/reverse-audio/")).toBeNull();
     expect(parsePath("/absolute-pitch-test/")).toBeNull();
@@ -117,8 +117,8 @@ describe("hreflang / canonical", () => {
 
 describe("rendered pages", () => {
   const all = PAGES.flatMap((p) => pageLocales(p).map((l) => ({ l: l.code, p, html: renderPage(l.code, p) })));
-  it("14 pages, no robots noindex meta, correct <html lang>", () => {
-    expect(all.length).toBe(14);
+  it("13 pages, no robots noindex meta, correct <html lang>", () => {
+    expect(all.length).toBe(13);
     for (const { l, html } of all) {
       expect(html).not.toMatch(/<meta\b[^>]*\bname=["']robots["'][^>]*noindex/i);
       expect(html).not.toContain("noindex, nofollow");

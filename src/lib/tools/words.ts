@@ -1,11 +1,9 @@
-/** On-device word round. Friends mode does not start a match. */
+/** Local word round. The only play mode is in this browser. */
 import { STARTER_WORD_LIST } from "../../data/starterWords.ts";
 
-export type WordMode = "device" | "friends";
 export type WordPhase = "idle" | "preparing" | "recording" | "mystery" | "revealed";
 
 export interface WordSession {
-  mode: WordMode;
   phase: WordPhase;
   wordIndex: number | null;
   hasCopy: boolean;
@@ -13,7 +11,7 @@ export interface WordSession {
 }
 
 export function initialWord(): WordSession {
-  return { mode: "device", phase: "idle", wordIndex: null, hasCopy: false, error: null };
+  return { phase: "idle", wordIndex: null, hasCopy: false, error: null };
 }
 
 export interface WordControls {
@@ -28,16 +26,15 @@ export interface WordControls {
 
 export function wordControls(session: WordSession): WordControls {
   const busy = session.phase === "preparing" || session.phase === "recording";
-  const device = session.mode === "device";
-  const hasWord = device && session.wordIndex != null;
+  const hasWord = session.wordIndex != null;
   return {
-    newWord: device && !busy,
+    newWord: !busy,
     playBackwards: hasWord && !busy,
     record: hasWord && !busy,
     reveal: hasWord && session.phase !== "revealed" && !busy,
-    playCopy: device && session.hasCopy && !busy,
-    playFlipped: device && session.hasCopy && !busy,
-    playForward: device && session.phase === "revealed" && !busy,
+    playCopy: session.hasCopy && !busy,
+    playFlipped: session.hasCopy && !busy,
+    playForward: session.phase === "revealed" && !busy,
   };
 }
 

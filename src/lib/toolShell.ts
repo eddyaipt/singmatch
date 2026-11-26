@@ -29,12 +29,7 @@ export function reverseToolHtml(): string {
 
 export function wordToolHtml(): string {
   return `<div class="card word-card">
-      <div class="actions" role="group" aria-label="Where you play">
-        <button type="button" class="btn btn-primary" id="word-device" aria-pressed="true">On this device</button>
-        <button type="button" class="btn" id="word-friends" aria-pressed="false">With friends</button>
-      </div>
-      <p id="word-friends-note" class="rev-note" hidden>With friends is not available yet. This page cannot start a match on another device, create a challenge link, or upload a recording. Use On this device to practice with the starter list in this browser.</p>
-      <div id="word-device-panel">
+      <div id="word-round">
         <p id="word-status" class="rev-status" role="status" aria-live="polite">Choose New word to hear a starter word backwards. The spelling stays hidden until you reveal it.</p>
         <p id="word-error" class="rev-error" role="alert" hidden></p>
         <p id="word-wave-label" class="rev-wave-label">Waveform of the backwards sound. No word is selected yet.</p>

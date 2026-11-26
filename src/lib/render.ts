@@ -42,7 +42,7 @@ export const PUBLISHED_CONTENT_DATE = "2026-11-22";
  */
 export const NEW_TOOL_CONTENT_DATE = "2026-11-26";
 
-const NEW_TOOL_PAGES: ReadonlySet<PageId> = new Set(["reverse-audio", "guess-word", "reverse-challenges", "guess-song"]);
+const NEW_TOOL_PAGES: ReadonlySet<PageId> = new Set(["reverse-audio", "guess-word", "reverse-challenges"]);
 
 export function contentDate(page?: PageId): string {
   if (SITE.contentUpdated) return SITE.contentUpdated;
@@ -330,7 +330,7 @@ function footer(locale: string, page: PageId, t: Strings): string {
   return `<footer class="site-footer">
     <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
     <p class="footer-tools">Listening tools: ${toolLinksHtml()}</p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/guess-the-song/">Guess the Song</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">${footerUpdatedHtml(t, page)}</p>
   </footer>`;
 }
@@ -597,15 +597,8 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
 
 function toolMain(page: ToolPageCopy["id"]): string {
   const copy = toolPage(page)!;
-  const shell =
-    page === "reverse-audio"
-      ? reverseToolHtml()
-      : page === "guess-word"
-        ? wordToolHtml()
-        : page === "guess-song"
-          ? `<p class="rev-note">This mode is not available yet. There is no song list and no audio on this page.</p>`
-          : "";
-  const noscript = page === "guess-song" ? "" : `<noscript><p class="banner">This page needs JavaScript for the tool controls.</p></noscript>`;
+  const shell = page === "reverse-audio" ? reverseToolHtml() : page === "guess-word" ? wordToolHtml() : "";
+  const noscript = `<noscript><p class="banner">This page needs JavaScript for the tool controls.</p></noscript>`;
   const sections = copy.sections
     .map((section) => {
       const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";

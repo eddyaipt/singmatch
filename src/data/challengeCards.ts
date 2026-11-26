@@ -1,6 +1,7 @@
 /**
- * Original SingMatch challenge cards for local browsing.
- * Status: starter, pending editorial review.
+ * Replaceable starter cards for Reverse Challenges.
+ * Official copy will replace this file. The browser reads only CHALLENGE_CARDS.categories.
+ * Status: starter, pending editorial review. Not a final list and not a copied catalog.
  * Cards are prompts to read. They are not a scored quiz and they have no item audio.
  */
 export type ChallengeDifficulty = "easy" | "medium" | "hard";

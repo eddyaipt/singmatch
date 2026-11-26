@@ -148,14 +148,13 @@ describe("reverse empty state and file errors", () => {
 });
 
 describe("Other tools menu", () => {
-  it("lists six tools, marks the current page, and closes on Escape", () => {
+  it("lists five tools, marks the current page, and closes on Escape", () => {
     expect(OTHER_TOOL_LINKS.map((item) => item.label)).toEqual([
       "Perfect Pitch Test",
       "Interval Ear Training",
       "Reverse Audio",
       "Guess the Word",
       "Reverse Challenges",
-      "Guess the Song",
     ]);
     expect(OTHER_TOOL_LINKS.map((item) => item.href)).toEqual([
       "/perfect-pitch-test/",
@@ -163,7 +162,6 @@ describe("Other tools menu", () => {
       "/reverse-audio/",
       "/guess-the-word/",
       "/reverse-challenges/",
-      "/guess-the-song/",
     ]);
     const home = menuItems(renderPage("en", "home"));
     expect(home).not.toContain('aria-current="page"');
@@ -171,19 +169,19 @@ describe("Other tools menu", () => {
     const reverse = menuItems(renderPage("en", "reverse-audio"));
     expect(reverse).toContain('href="/reverse-audio/" aria-current="page"');
     expect(reverse.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(currentToolIndex("guess-song")).toBe(5);
+    expect(currentToolIndex("reverse-challenges")).toBe(4);
     expect(currentToolIndex("home")).toBeNull();
-    const open = menuTransition({ open: false, count: 6, currentIndex: 2 }, { type: "toggle" });
+    const open = menuTransition({ open: false, count: 5, currentIndex: 2 }, { type: "toggle" });
     expect(open).toEqual({ open: true, focus: 2 });
-    const escaped = menuTransition({ open: true, count: 6, currentIndex: 2 }, { type: "escape" });
+    const escaped = menuTransition({ open: true, count: 5, currentIndex: 2 }, { type: "escape" });
     expect(escaped).toEqual({ open: false, focus: "button" });
-    const outside = menuTransition({ open: true, count: 6, currentIndex: 2 }, { type: "outside" });
+    const outside = menuTransition({ open: true, count: 5, currentIndex: 2 }, { type: "outside" });
     expect(outside).toEqual({ open: false, focus: "none" });
-    const down = menuTransition({ open: true, count: 6, currentIndex: 2 }, { type: "arrow", key: "ArrowDown", index: 5 });
+    const down = menuTransition({ open: true, count: 5, currentIndex: 2 }, { type: "arrow", key: "ArrowDown", index: 4 });
     expect(down).toEqual({ open: true, focus: 0 });
-    const up = menuTransition({ open: true, count: 6, currentIndex: 2 }, { type: "arrow", key: "ArrowUp", index: 0 });
-    expect(up).toEqual({ open: true, focus: 5 });
-    expect(menuTransition({ open: false, count: 6, currentIndex: null }, { type: "escape" }).focus).toBe("none");
+    const up = menuTransition({ open: true, count: 5, currentIndex: 2 }, { type: "arrow", key: "ArrowUp", index: 0 });
+    expect(up).toEqual({ open: true, focus: 4 });
+    expect(menuTransition({ open: false, count: 5, currentIndex: null }, { type: "escape" }).focus).toBe("none");
   });
 });
 
@@ -201,12 +199,13 @@ describe("local word round and challenge browsing", () => {
     expect(mysteryClip("maple").channels[0]).not.toEqual(mysteryClip("river").channels[0]);
     const html = renderPage("en", "guess-word");
     expect(html).not.toContain(">maple<");
-    expect(html).toContain("With friends is not available yet");
+    expect(html).not.toMatch(/with friends/i);
+    expect(html).not.toContain("another device");
     expect(html).toContain("does not upload");
     expect(wordControls(initialWord()).playBackwards).toBe(false);
     expect(wordControls(initialWord()).record).toBe(false);
     expect(wordControls(initialWord()).reveal).toBe(false);
-    expect(wordControls({ mode: "friends", phase: "mystery", wordIndex: 0, hasCopy: false, error: null }).newWord).toBe(false);
+    expect(wordControls({ phase: "mystery", wordIndex: 0, hasCopy: false, error: null }).playBackwards).toBe(true);
     expect(pickNextIndex(4, 0, () => 0)).toBe(1);
   });
 
@@ -232,20 +231,16 @@ describe("local word round and challenge browsing", () => {
   });
 });
 
-describe("guess the song gap and existing pages", () => {
-  it("says the song mode is not available and does not invent a catalog", () => {
-    const html = renderPage("en", "guess-song");
-    expect(html).toContain("<h1>Guess the Song is not available yet</h1>");
-    expect(html).toContain('data-page="guess-song"');
-    expect(html).toContain("licensed");
-    expect(html).not.toContain("<input");
-    expect(html).not.toContain("3018");
-    expect(html).not.toContain("crate");
-    expect(html).not.toContain("Confirm guess");
-    expect(html).not.toMatch(/\b\d{2,}\s+songs\b/);
-    expect(html).toContain('href="/guess-the-song/" aria-current="page"');
-    expect(html).toContain("<h1>Guess the Song is not available yet</h1>");
-    expect(html).not.toContain(`<h1>${COPY.en["page.h1"]}</h1>`);
+describe("scope of this round", () => {
+  it("does not ship a song page, a song menu item, or a remote friends mode", () => {
+    const pages = ["home", "perfect-pitch", "intervals", "reverse-audio", "guess-word", "reverse-challenges"] as const;
+    for (const page of pages) {
+      const html = renderPage("en", page);
+      expect(html).not.toContain("/guess-the-song/");
+      expect(html).not.toMatch(/with friends/i);
+      expect(html).not.toContain("Guess the Song");
+    }
+    expect(COPY.en["page.h1"].length).toBeGreaterThan(0);
   });
 
   it("keeps the home tuner and the two listening quizzes on their own pages", () => {
@@ -264,7 +259,7 @@ describe("guess the song gap and existing pages", () => {
     expect(intervals).toContain('datetime="2026-11-22"');
     expect(notes).not.toContain("getUserMedia");
     expect(intervals).not.toContain("getUserMedia");
-    for (const html of [home, notes, intervals, renderPage("en", "reverse-audio"), renderPage("en", "guess-word"), renderPage("en", "guess-song")]) {
+    for (const html of [home, notes, intervals, renderPage("en", "reverse-audio"), renderPage("en", "guess-word"), renderPage("en", "reverse-challenges")]) {
       expect(html).not.toMatch(/30 second|10 MB|3018|SingBack|reversesinging/i);
       expect(html).not.toContain("[formats");
       expect(html).not.toContain("[limit");

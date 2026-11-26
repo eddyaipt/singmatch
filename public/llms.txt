@@ -19,7 +19,6 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/)
 - [Guess the Word: Hear a Starter Word Backwards | SingMatch](https://singmatch.app/guess-the-word/)
 - [Reverse Challenges: Browse Word Cards on This Device | SingMatch](https://singmatch.app/reverse-challenges/)
-- [Guess the Song Is Not Available Yet | SingMatch](https://singmatch.app/guess-the-song/)
 
 ## On the home page
 
@@ -41,6 +40,5 @@ What note am I singing? A live voice tuner with a pitch match test
 ## Other tools (English)
 
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/): Reverse audio means playing a sound from the end toward the beginning. Use this SingMatch page to hear that backwards playback. It does not score your singing.
-- [Guess the Word: Hear a Starter Word Backwards | SingMatch](https://singmatch.app/guess-the-word/): On this device, pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. Playing with friends on another device is not available.
+- [Guess the Word: Hear a Starter Word Backwards | SingMatch](https://singmatch.app/guess-the-word/): Pick a starter word, hear a synthesized backwards version, record a copy if you want, and reveal the spelling. The round stays in this browser and does not score you.
 - [Reverse Challenges: Browse Word Cards on This Device | SingMatch](https://singmatch.app/reverse-challenges/): Browse original word cards by category and by Easy, Medium, or Hard. Move between numbered cards. This page does not record, score, or play item audio.
-- [Guess the Song Is Not Available Yet | SingMatch](https://singmatch.app/guess-the-song/): This SingMatch page is waiting on a licensed song catalog. It does not include songs, audio clips, or a daily puzzle.
