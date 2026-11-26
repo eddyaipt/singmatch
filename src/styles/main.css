@@ -502,6 +502,8 @@ select, input[type="number"] { font: inherit; padding: 6px 8px; border: 1px soli
 .rev-error { margin: 0 0 8px; color: var(--danger); font-weight: 600; }
 .rev-note, .rev-wave-label { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
 .rev-wave { display: block; width: 100%; height: 96px; border-radius: 12px; background: var(--teal-soft); margin: 8px 0; }
+/* Reverse Audio only: short rounded capsule. Guess the Word keeps .rev-wave. */
+#rev-wave { height: 84px; border-radius: 999px; background: var(--teal-soft); }
 .rev-file {
   position: absolute;
   width: 1px;

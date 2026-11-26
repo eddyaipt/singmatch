@@ -6,12 +6,13 @@
 import { audioContextCtor } from "../audio/mic.ts";
 import { ClipPlayer } from "../audio/playback.ts";
 import { micErrorCode, openReverseMic, PcmRecorder, processingNote, type ProcessingReport } from "../audio/capture.ts";
+import { playbackEnergy } from "../audio/playbackEnergy.ts";
 import { encodeWavPcm16, reverseClip, type PcmClip } from "../audio/wav.ts";
 import { UI } from "../lib/config.ts";
 import { readAudioFile, type DecodedBuffer } from "../lib/reverse/loadFile.ts";
 import { initialReverse, reduceReverse, reverseControls, reverseErrorText, reverseStatus, type ReverseSession } from "../lib/reverse/session.ts";
 import { h } from "./dom.ts";
-import { drawWave } from "./wave.ts";
+import { drawReverseWave } from "./reverseWave.ts";
 
 function must<T extends HTMLElement>(root: ParentNode, selector: string): T {
   const node = root.querySelector<T>(selector);
@@ -98,6 +99,8 @@ export function mountReverseAudio(root: HTMLElement): void {
   let recorder: PcmRecorder | null = null;
   let hung = 0;
   let waitingLong = false;
+  let waveFrame = 0;
+  let shown: "original" | "reversed" | null = null;
 
   function paint(): void {
     const controls = reverseControls(session);
@@ -130,14 +133,51 @@ export function mountReverseAudio(root: HTMLElement): void {
       share?.remove();
     }
     if (clip && session.phase === "ready") {
-      drawWave(canvas, clip.channels[0]);
-      waveLabel.textContent = "Waveform of the original clip.";
       const extra = clip.origin === "recording" && report ? ` ${processingNote(report)}` : "";
       note.textContent = `${describeClip(clip)}${extra}`;
     } else if (!clip) {
-      waveLabel.textContent = "Waveform of the original clip. Nothing is loaded yet.";
       note.textContent = "";
     }
+    syncWave();
+  }
+
+  function stopWave(): void {
+    if (waveFrame) cancelAnimationFrame(waveFrame);
+    waveFrame = 0;
+  }
+
+  function heardClip(): PcmClip | null {
+    if (!clip || session.phase !== "ready") return null;
+    if (shown === "reversed" && reversed) return reversed;
+    return clip;
+  }
+
+  function paintWave(): void {
+    const heard = heardClip();
+    if (!heard) {
+      drawReverseWave(canvas, null);
+      waveLabel.textContent = "Waveform of the clip. Nothing is loaded yet.";
+      return;
+    }
+    drawReverseWave(canvas, playbackEnergy(heard.channels, heard.sampleRate, player.currentTime()));
+    const which = shown === "reversed" ? "reversed" : "original";
+    waveLabel.textContent = playing ? `Waveform of the ${which} clip, following playback.` : `Waveform of the ${which} clip.`;
+  }
+
+  function waveLoop(): void {
+    if (!playing) {
+      waveFrame = 0;
+      paintWave();
+      return;
+    }
+    paintWave();
+    waveFrame = requestAnimationFrame(waveLoop);
+  }
+
+  function syncWave(): void {
+    if (!playing) stopWave();
+    paintWave();
+    if (playing && !waveFrame) waveFrame = requestAnimationFrame(waveLoop);
   }
 
   function stopPlayback(): void {
@@ -148,6 +188,7 @@ export function mountReverseAudio(root: HTMLElement): void {
   function useClip(next: PcmClip): void {
     clip = next;
     reversed = reverseClip(next);
+    shown = null;
     session = reduceReverse(session, { type: "clip-ready" });
     paint();
   }
@@ -159,13 +200,16 @@ export function mountReverseAudio(root: HTMLElement): void {
       if (playing === which) {
         player.pause();
         playing = null;
+        shown = which;
         paint();
         return;
       }
+      shown = which;
       playing = which;
       paint();
       await player.play(target, () => {
         if (playing === which) playing = null;
+        shown = which;
         paint();
       });
     } catch {
@@ -273,6 +317,7 @@ export function mountReverseAudio(root: HTMLElement): void {
     stopPlayback();
     clip = null;
     reversed = null;
+    shown = null;
     report = null;
     session = reduceReverse(session, { type: "clear" });
     const context = canvas.getContext("2d");

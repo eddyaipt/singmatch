@@ -21,7 +21,8 @@ export class ClipPlayer {
   async play(clip: PcmClip, onEnded: () => void): Promise<void> {
     const ctx = this.context();
     if (ctx.state === "suspended") await ctx.resume();
-    const resumeAt = this.clip === clip ? this.offset : 0;
+    const duration = clip.channels[0].length / clip.sampleRate;
+    const resumeAt = this.clip === clip && this.offset < duration - 0.02 ? this.offset : 0;
     this.halt();
     const buffer = ctx.createBuffer(clip.channels.length, clip.channels[0].length, clip.sampleRate);
     clip.channels.forEach((channel, index) => {
@@ -35,7 +36,7 @@ export class ClipPlayer {
     node.onended = () => {
       if (this.node !== node) return;
       this.playing = false;
-      this.offset = 0;
+      if (this.clip) this.offset = this.clip.channels[0].length / this.clip.sampleRate;
       this.node = null;
       onEnded();
     };
@@ -60,6 +61,15 @@ export class ClipPlayer {
     this.clip = null;
     this.halt();
     this.playing = false;
+  }
+
+  /** Playback position in seconds for the clip that is loaded. Frozen while paused. */
+  currentTime(): number {
+    if (!this.clip) return 0;
+    const duration = this.clip.channels[0].length / this.clip.sampleRate;
+    if (!this.playing || !this.ctx) return Math.min(Math.max(0, this.offset), duration);
+    const elapsed = this.offset + (this.ctx.currentTime - this.startedAt);
+    return Math.min(Math.max(0, elapsed), duration);
   }
 
   private halt(): void {

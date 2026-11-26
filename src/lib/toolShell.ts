@@ -9,7 +9,7 @@ export function reverseToolHtml(): string {
   return `<div class="card rev-card">
       <p id="rev-status" class="rev-status" role="status" aria-live="polite">No clip is loaded yet. Record or choose a file to begin.</p>
       <p id="rev-error" class="rev-error" role="alert" hidden></p>
-      <p id="rev-wave-label" class="rev-wave-label">Waveform of the original clip. Nothing is loaded yet.</p>
+      <p id="rev-wave-label" class="rev-wave-label">Waveform of the clip. Nothing is loaded yet.</p>
       <canvas id="rev-wave" class="rev-wave" width="640" height="96" aria-hidden="true"></canvas>
       <div class="actions" id="rev-inputs">
         ${btn("rev-record", "Start recording", false, " btn-record")}
