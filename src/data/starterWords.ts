@@ -1,0 +1,52 @@
+/**
+ * Editorial word list for Guess the Word. Pending review. Not a copied catalog.
+ * The page reads only STARTER_WORD_LIST.words. Replace this array when a later list is approved.
+ */
+export const STARTER_WORD_LIST = {
+  status: "editorial-pending-review" as const,
+  note: "Original SingMatch editorial list. Pending review. Not a copied catalog.",
+  words: [
+    "maple",
+    "river",
+    "candle",
+    "pocket",
+    "window",
+    "silver",
+    "garden",
+    "yellow",
+    "pencil",
+    "bridge",
+    "orange",
+    "thunder",
+    "basket",
+    "mirror",
+    "kettle",
+    "meadow",
+    "lantern",
+    "pebble",
+    "quilt",
+    "harbor",
+    "violin",
+    "comet",
+    "scarf",
+    "teapot",
+    "blanket",
+    "chimney",
+    "pumpkin",
+    "fountain",
+    "ladder",
+    "walnut",
+    "ribbon",
+    "muffin",
+    "button",
+    "canyon",
+    "blossom",
+    "bucket",
+    "clover",
+    "daisy",
+    "helmet",
+    "island",
+  ],
+} as const;
+
+export type StarterWord = (typeof STARTER_WORD_LIST.words)[number];

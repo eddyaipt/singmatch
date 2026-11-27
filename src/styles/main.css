@@ -454,16 +454,101 @@ select, input[type="number"] { font: inherit; padding: 6px 8px; border: 1px soli
 .quiz-recap { padding-left: 1.2rem; }
 .footer-tools { margin: 0.4em 0; }
 
+/* Other tools disclosure. Same capsule language as the locale switcher. */
+.other-tools { position: relative; }
+.other-tools-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.other-tools-btn[aria-expanded="true"] { background: var(--teal-soft); border-color: var(--teal); }
+.other-tools-menu, .other-tools-fallback {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(22, 50, 79, 0.12);
+  min-width: 14rem;
+  z-index: 30;
+}
+.other-tools-menu { position: absolute; right: 0; top: calc(100% + 6px); max-width: min(18rem, calc(100vw - 24px)); }
+.other-tools-fallback { position: static; margin-top: 6px; }
+.other-tools-menu a, .other-tools-fallback a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.other-tools-menu a:hover, .other-tools-fallback a:hover { background: var(--teal-soft); }
+.other-tools-menu a[aria-current="page"] { font-weight: 700; background: var(--teal-soft); }
+.other-tools-btn:focus-visible, .other-tools-menu a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.rev-card, .word-card, .challenge-card { padding: 14px 16px 16px; }
+.rev-status { margin: 0 0 8px; }
+.rev-error { margin: 0 0 8px; color: var(--danger); font-weight: 600; }
+.rev-note, .rev-wave-label { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+.rev-wave { display: block; width: 100%; height: 96px; border-radius: 12px; background: var(--teal-soft); margin: 8px 0; }
+/* Reverse Audio only: short rounded capsule. Guess the Word keeps .rev-wave. */
+#rev-wave { height: 108px; border-radius: 999px; background: var(--teal-soft); }
+.rev-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.word-answer { font-size: 1.6rem; font-weight: 800; margin: 8px 0; }
+.challenge-kicker { margin: 0; color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+.challenge-progress { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.challenge-word { font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin: 12px 0; }
+.challenge-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.challenge-bar > span { display: block; height: 100%; background: var(--teal); }
+.challenge-links { margin: 8px 0; }
+.challenge-card h2 { margin-top: 0; font-size: 1.2rem; }
+
 @media (max-width: 720px) {
   .quiz-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quiz-card .actions { flex-direction: column; align-items: stretch; }
   .quiz-card .actions .btn { width: 100%; }
 
   .hero h1 { font-size: 1.25rem; margin-top: 8px; }
-  .site-header-inner { padding: 6px 12px; gap: 8px; }
-  .site-header-tools { gap: 8px; }
+  .site-header-inner { padding: 6px 12px; gap: 8px; flex-wrap: wrap; }
+  .site-header-tools { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .site-nav { gap: 8px; font-size: 0.82rem; }
   .lang-switch summary { font-size: 0.8rem; padding: 3px 10px 3px 6px; }
+  .other-tools-btn { font-size: 0.8rem; padding: 3px 10px; }
+  .other-tools-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: 5.25rem;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: 70vh;
+    overflow: auto;
+  }
+  .rev-card .actions, .word-card .actions, .challenge-card .actions { flex-direction: column; align-items: stretch; }
+  .rev-card .actions .btn, .word-card .actions .btn, .challenge-card .actions .btn { width: 100%; }
+  .challenge-word { font-size: 2rem; }
   main { padding: 0 12px 30px; }
   .panel { padding: 8px 10px 10px; }
   .ro-note { font-size: 2.45rem; }

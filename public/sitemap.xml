@@ -48,4 +48,22 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/interval-ear-training/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/interval-ear-training/"/>
   </url>
+  <url>
+    <loc>https://singmatch.app/reverse-audio/</loc>
+    <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/reverse-audio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/reverse-audio/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/guess-the-word/</loc>
+    <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/guess-the-word/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/guess-the-word/"/>
+  </url>
+  <url>
+    <loc>https://singmatch.app/reverse-challenges/</loc>
+    <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/reverse-challenges/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/reverse-challenges/"/>
+  </url>
 </urlset>

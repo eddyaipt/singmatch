@@ -19,7 +19,20 @@ export function generatedFiles(): string[] {
 }
 
 // Remove previously generated locale/page folders (only ones we own).
-const owned = new Set<string>(["about", "privacy", "terms", "licenses", "perfect-pitch-test", "interval-ear-training", ...LOCALES.map((l) => l.code)]);
+const owned = new Set<string>([
+  "about",
+  "privacy",
+  "terms",
+  "licenses",
+  "perfect-pitch-test",
+  "interval-ear-training",
+  "reverse-audio",
+  "guess-the-word",
+  "reverse-challenges",
+  // Removed from this round. Kept here so a leftover folder is deleted and not regenerated.
+  "guess-the-song",
+  ...LOCALES.map((l) => l.code),
+]);
 for (const name of owned) {
   const dir = path.join(root, name);
   if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) fs.rmSync(dir, { recursive: true });

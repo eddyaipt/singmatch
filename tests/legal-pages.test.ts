@@ -113,8 +113,12 @@ describe("terms and privacy copy", () => {
     expect(terms).toContain('<a href="/licenses/">/licenses/</a>');
     expect(privacy).not.toContain("the operator of this website");
     expect(terms).not.toContain("the operator of this website");
-    expect(privacy).not.toContain("<script type=\"module\"");
-    expect(terms).not.toContain("<script type=\"module\"");
+    expect(privacy).toContain('<script type="module" src="/src/menuMain.ts"></script>');
+    expect(terms).toContain('<script type="module" src="/src/menuMain.ts"></script>');
+    expect(privacy).not.toContain('src="/src/main.ts"');
+    expect(terms).not.toContain('src="/src/main.ts"');
+    expect(privacy).not.toContain('src="/src/listeningMain.ts"');
+    expect(terms).not.toContain('src="/src/reverseMain.ts"');
   });
   it("does not ship placeholder, private-preview, or lawyer-review sentences", () => {
     const blobs = [

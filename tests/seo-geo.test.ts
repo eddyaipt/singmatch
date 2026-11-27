@@ -162,7 +162,10 @@ describe("JSON-LD", () => {
     process.env.BUILD_DATE = "2030-01-02";
     try {
       expect(buildDate()).toBe("2030-01-02");
-      for (const page of PAGES) expect(contentDate(page)).toBe("2026-11-22");
+      const pinned = ["home", "about", "privacy", "terms", "licenses", "perfect-pitch", "intervals"] as const;
+      const fresh = ["reverse-audio", "guess-word", "reverse-challenges"] as const;
+      for (const page of pinned) expect(contentDate(page)).toBe("2026-11-22");
+      for (const page of fresh) expect(contentDate(page)).toBe("2026-11-26");
       const stamped = [
         ...["en", "ja", "de", "es"].map((l) => renderPage(l, "home")),
         renderPage("en", "privacy"),
@@ -174,7 +177,13 @@ describe("JSON-LD", () => {
       ];
       for (const html of stamped) {
         expect(html).toContain('datetime="2026-11-22"');
+        expect(html).not.toContain("2026-11-26");
         expect(html).not.toContain("2026-11-16");
+        expect(html).not.toContain("2030-01-02");
+      }
+      for (const page of fresh) {
+        const html = renderPage("en", page);
+        expect(html).toContain('datetime="2026-11-26"');
         expect(html).not.toContain("2030-01-02");
       }
       const privacy = renderPage("en", "privacy");
@@ -184,8 +193,9 @@ describe("JSON-LD", () => {
       expect(privacy).toContain("that Stop does not stop the microphone stream");
       expect(terms).toContain("listen-and-sing-back match test");
       const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-      expect(mods.length).toBe(6);
-      expect(new Set(mods)).toEqual(new Set(["2026-11-22"]));
+      expect(mods.length).toBe(9);
+      expect(mods.slice(0, 6)).toEqual(["2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22"]);
+      expect(mods.slice(6)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26"]);
     } finally {
       if (prev === undefined) delete process.env.BUILD_DATE;
       else process.env.BUILD_DATE = prev;
@@ -362,7 +372,18 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
   it("sitemap: 4 locale homes, plus two English listening pages and no locale copies", () => {
     const x = sitemapXml();
     const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toEqual([`${O}/`, `${O}/ja/`, `${O}/de/`, `${O}/es/`, `${O}/perfect-pitch-test/`, `${O}/interval-ear-training/`]);
+    expect(locs).toEqual([
+      `${O}/`,
+      `${O}/ja/`,
+      `${O}/de/`,
+      `${O}/es/`,
+      `${O}/perfect-pitch-test/`,
+      `${O}/interval-ear-training/`,
+      `${O}/reverse-audio/`,
+      `${O}/guess-the-word/`,
+      `${O}/reverse-challenges/`,
+    ]);
+    expect(x).not.toContain("/guess-the-song/");
     const urls = x.split("<url>").slice(1);
     for (const u of urls.slice(0, 4)) {
       const alts = [...u.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);

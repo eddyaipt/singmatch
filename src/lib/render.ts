@@ -7,7 +7,10 @@
 import { LEGAL_LAST_UPDATED, SITE } from "./config.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
+import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
 import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
+import { otherToolsMenuHtml } from "./tools/menu.ts";
+import { reverseToolHtml, wordToolHtml } from "./toolShell.ts";
 import { THIRD_PARTY } from "./notices.ts";
 import { gateOpen } from "../strings/copy.ts";
 
@@ -33,8 +36,18 @@ export function buildDate(now: Date = new Date()): string {
  */
 export const PUBLISHED_CONTENT_DATE = "2026-11-22";
 
-export function contentDate(_page?: PageId): string {
-  return SITE.contentUpdated ?? PUBLISHED_CONTENT_DATE;
+/**
+ * Content date for pages added after the 2026-11-22 listening release.
+ * Already shipped pages stay on PUBLISHED_CONTENT_DATE. SITE.contentUpdated overrides both.
+ */
+export const NEW_TOOL_CONTENT_DATE = "2026-11-26";
+
+const NEW_TOOL_PAGES: ReadonlySet<PageId> = new Set(["reverse-audio", "guess-word", "reverse-challenges"]);
+
+export function contentDate(page?: PageId): string {
+  if (SITE.contentUpdated) return SITE.contentUpdated;
+  if (page && NEW_TOOL_PAGES.has(page)) return NEW_TOOL_CONTENT_DATE;
+  return PUBLISHED_CONTENT_DATE;
 }
 
 /**
@@ -79,6 +92,11 @@ export function pageTitle(t: Strings, page: PageId): string {
       return NOTE_PAGE.title;
     case "intervals":
       return INTERVAL_PAGE.title;
+    default: {
+      const tool = toolPage(page);
+      if (tool) return tool.title;
+      return t["meta.title"];
+    }
   }
 }
 
@@ -156,6 +174,10 @@ export function listeningCopy(page: PageId): ListeningPageCopy | null {
   return null;
 }
 
+export function toolCopy(page: PageId): ToolPageCopy | null {
+  return toolPage(page);
+}
+
 /** WebApplication for a listening page. No price, rating, or ability claim. */
 export function listeningJsonLd(page: "perfect-pitch" | "intervals"): object[] {
   const copy = listeningCopy(page)!;
@@ -186,12 +208,44 @@ export function listeningJsonLd(page: "perfect-pitch" | "intervals"): object[] {
   return [app, faq];
 }
 
+/** WebApplication or WebPage for a reverse-suite page. No price, rating, or song catalog. */
+export function toolJsonLd(page: ToolPageCopy["id"]): object[] {
+  const copy = toolPage(page)!;
+  const base = {
+    "@context": "https://schema.org",
+    "@type": copy.jsonLd === "app" ? "WebApplication" : "WebPage",
+    "@id": canonical("en", page) + (copy.jsonLd === "app" ? "#app" : "#page"),
+    name: copy.h1,
+    url: canonical("en", page),
+    description: copy.description,
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID() },
+    publisher: { "@id": ORG_ID() },
+    dateModified: contentDate(page),
+  };
+  const app =
+    copy.jsonLd === "app"
+      ? { ...base, applicationCategory: "MultimediaApplication", operatingSystem: "Any", browserRequirements: copy.browserRequirements }
+      : base;
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: copy.faq.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+  return [app, faq];
+}
+
 /** Open Graph + Twitter card tags. Title/description reuse the page's existing <title> / meta description verbatim. */
 export function socialTags(locale: string, page: PageId): string[] {
   const t = getStrings(locale);
   const title = pageTitle(t, page);
   const listening = listeningCopy(page);
-  const desc = page === "home" ? t["meta.description"] : listening?.description ?? null;
+  const tool = toolCopy(page);
+  const desc = page === "home" ? t["meta.description"] : listening?.description ?? tool?.description ?? null;
   const img = absoluteUrl(OG_IMAGE.path);
   const alt = ogImageAlt();
   const out: [string, string, string][] = [
@@ -223,7 +277,7 @@ export function headTags(locale: string, page: PageId): string {
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
     `<title>${esc(pageTitle(t, page))}</title>`,
   ];
-  const description = page === "home" ? t["meta.description"] : listeningCopy(page)?.description;
+  const description = page === "home" ? t["meta.description"] : listeningCopy(page)?.description ?? toolCopy(page)?.description;
   if (description) lines.push(`<meta name="description" content="${esc(description)}" />`);
   lines.push(`<link rel="canonical" href="${esc(canonical(locale, page))}" />`);
   for (const a of alternates(page)) lines.push(`<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`);
@@ -231,7 +285,8 @@ export function headTags(locale: string, page: PageId): string {
   lines.push(`<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`);
   lines.push(`<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />`);
   lines.push(...socialTags(locale, page));
-  const extraLd = page === "home" ? jsonLd(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningJsonLd(page) : [];
+  const tool = toolCopy(page);
+  const extraLd = page === "home" ? jsonLd(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningJsonLd(page) : tool ? toolJsonLd(tool.id) : [];
   const ld = [...siteJsonLd(), ...extraLd];
   for (const obj of ld) lines.push(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`);
   return lines.join("\n    ");
@@ -260,7 +315,7 @@ function header(locale: string, page: PageId, t: Strings): string {
     <a class="skip" href="#tool">${esc(t.skipToTool)}</a>
     <div class="site-header-inner">
     <a class="brand" href="${localePath(locale)}"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="${esc(SITE.brand)}" />${esc(SITE.brand)}</a>
-    <div class="site-header-tools">${langSwitcher(locale, page, t)}<nav class="site-nav"><a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a><a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a></nav></div>
+    <div class="site-header-tools">${otherToolsMenuHtml(page)}${langSwitcher(locale, page, t)}<nav class="site-nav"><a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a><a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a></nav></div>
     </div>
   </header>`;
 }
@@ -275,6 +330,7 @@ function footer(locale: string, page: PageId, t: Strings): string {
   return `<footer class="site-footer">
     <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
     <p class="footer-tools">Listening tools: ${toolLinksHtml()}</p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">${footerUpdatedHtml(t, page)}</p>
   </footer>`;
 }
@@ -539,6 +595,38 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
   </main>`;
 }
 
+function toolMain(page: ToolPageCopy["id"]): string {
+  const copy = toolPage(page)!;
+  const shell = page === "reverse-audio" ? reverseToolHtml() : page === "guess-word" ? wordToolHtml() : "";
+  const noscript = `<noscript><p class="banner">This page needs JavaScript for the tool controls.</p></noscript>`;
+  const sections = copy.sections
+    .map((section) => {
+      const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";
+      const paragraphs = section.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n      ");
+      return `<h2>${esc(section.h2)}</h2>\n      ${paragraphs}\n      ${steps}`;
+    })
+    .join("\n      ");
+  const related = copy.related.map((item) => `<a href="${esc(item.href)}">${esc(item.label)}</a>`).join(" · ");
+  return `<main>
+    <section class="hero">
+      <h1>${esc(copy.h1)}</h1>
+      <p class="hero-sub">${esc(copy.lead)}</p>
+    </section>
+    <section id="tool" class="tool-wrap" data-tool="${esc(copy.tool)}" data-locale="en" aria-label="${esc(copy.h1)}">
+      ${shell}
+      ${noscript}
+    </section>
+    <article class="content">
+      ${sections}
+      <p>Related: ${related}</p>
+      <h2>${esc(copy.faqTitle)}</h2>
+      <div class="faq">
+        ${copy.faq.map((item) => `<details><summary><h3 class="faq-q">${esc(item.q)}</h3></summary><p>${esc(item.a)}</p></details>`).join("\n        ")}
+      </div>
+    </article>
+  </main>`;
+}
+
 function simpleMain(locale: string, page: PageId, t: Strings): string {
   if (page === "about") {
     return `<main class="page"><h1>${esc(t.aboutTitle)}</h1><p>${esc(t.aboutBody)}</p><p><a href="${localePath(locale)}">${esc(t["tabs.practice"])} →</a></p></main>`;
@@ -559,22 +647,27 @@ function simpleMain(locale: string, page: PageId, t: Strings): string {
   return `<main class="page"><h1>${esc(t.licensesTitle)}</h1><p>${esc(t.licensesIntro)}</p>${blocks}<p>${esc(t.licensesTones)}</p></main>`;
 }
 
+function pageScripts(page: PageId): string {
+  const srcs = ["/src/menuMain.ts"];
+  if (page === "home") srcs.push("/src/main.ts");
+  else if (page === "perfect-pitch" || page === "intervals") srcs.push("/src/listeningMain.ts");
+  else if (page === "reverse-audio") srcs.push("/src/reverseMain.ts");
+  else if (page === "guess-word") srcs.push("/src/guessWordMain.ts");
+  else if (page === "reverse-challenges") srcs.push("/src/challengesMain.ts");
+  return srcs.map((src) => `\n    <script type="module" src="${src}"></script>`).join("");
+}
+
 export function renderPage(locale: string, page: PageId): string {
   const t = getStrings(locale);
   const lang = getLocale(locale)?.hreflang ?? locale;
-  const main = page === "home" ? homeMain(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningMain(page) : simpleMain(locale, page, t);
-  const script =
-    page === "home"
-      ? `\n    <script type="module" src="/src/main.ts"></script>`
-      : page === "perfect-pitch" || page === "intervals"
-        ? `\n    <script type="module" src="/src/listeningMain.ts"></script>`
-        : "";
+  const tool = toolCopy(page);
+  const main = page === "home" ? homeMain(locale, t) : page === "perfect-pitch" || page === "intervals" ? listeningMain(page) : tool ? toolMain(tool.id) : simpleMain(locale, page, t);
   return `<!doctype html>
 <!-- GENERATED by scripts/gen-pages.ts — do not edit by hand. -->
 <html lang="${lang}">
   <head>
     ${headTags(locale, page)}
-    <link rel="stylesheet" href="/src/styles/main.css" />${script}
+    <link rel="stylesheet" href="/src/styles/main.css" />${pageScripts(page)}
   </head>
   <body data-page="${page}" data-locale="${locale}">
   ${header(locale, page, t)}

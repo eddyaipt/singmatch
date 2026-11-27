@@ -1,0 +1,61 @@
+{
+  "created": "2026-11-25T17:50:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "purpose": "Synthetic, non-personal fixtures for later SingMatch (or local) reverse-audio acceptance and numerical comparison. Not a source-code copy. Contains no voice or copyrighted music.",
+  "algorithm_expected": "Per-channel time reverse: y[c][i] = x[c][N-1-i]. Channel count and sample rate preserved. A 16-bit PCM WAV is a reasonable export target.",
+  "files": [
+    {
+      "path": "asymmetric-stereo-1s-44100.wav",
+      "sha256": "f30b6e9eec5c06218c893da52c31f5bfe4b204e0a9262b11611ab93bef7f0313",
+      "bytes": 176444,
+      "sample_rate": 44100,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "frames": 44100,
+      "duration_seconds": 1.0,
+      "markers_original": {
+        "left_impulse_index": 100,
+        "left_impulse_value": 30000,
+        "right_impulse_index": 30000,
+        "right_impulse_value": -28000,
+        "left_burst_start": 0,
+        "left_burst_end_exclusive": 4410,
+        "right_burst_start": 22050,
+        "right_burst_end_exclusive": 26460
+      },
+      "markers_expected_after_per_channel_reverse": {
+        "left_impulse_index": 43999,
+        "left_impulse_value": 30000,
+        "right_impulse_index": 14099,
+        "right_impulse_value": -28000,
+        "left_burst_start": 39690,
+        "left_burst_end_exclusive": 44100,
+        "right_burst_start": 17640,
+        "right_burst_end_exclusive": 22050,
+        "note": "If a tool peak-normalizes before export, impulse values may scale; indices should still match for a pure reverse."
+      }
+    },
+    {
+      "path": "asymmetric-stereo-0p25s-48000.wav",
+      "sha256": "638e5281595d396616352266ff4c7ddf2356c5a66db4101070f4cfed0262fc4f",
+      "bytes": 48044,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "frames": 12000,
+      "duration_seconds": 0.25,
+      "markers_original": {
+        "left_impulse_index": 50,
+        "left_impulse_value": 25000,
+        "right_impulse_index": 11920,
+        "right_impulse_value": -22000
+      },
+      "markers_expected_after_per_channel_reverse": {
+        "left_impulse_index": 11949,
+        "left_impulse_value": 25000,
+        "right_impulse_index": 79,
+        "right_impulse_value": -22000
+      }
+    }
+  ]
+}

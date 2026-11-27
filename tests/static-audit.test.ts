@@ -20,7 +20,7 @@ const code = (f: string) => fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/
 
 describe("no upload / record / storage channels in src/", () => {
   it("no XHR, WebSocket, sendBeacon, EventSource, MediaRecorder, storage, cookies, image beacons", () => {
-    const banned = /XMLHttpRequest|WebSocket|sendBeacon|EventSource|MediaRecorder|localStorage|sessionStorage|indexedDB|document\.cookie|new Image\(|RTCPeerConnection|navigator\.share/;
+    const banned = /XMLHttpRequest|WebSocket|sendBeacon|EventSource|MediaRecorder|localStorage|sessionStorage|indexedDB|document\.cookie|new Image\(|RTCPeerConnection/;
     for (const f of files) expect(banned.test(code(f)), f).toBe(false);
   });
   it("fetch() appears only in the K3 sample loader, which is disabled (sampleBaseUrl = null)", () => {
@@ -31,5 +31,15 @@ describe("no upload / record / storage channels in src/", () => {
   it("getUserMedia strict constraints: echoCancellation/noiseSuppression/autoGainControl all false", () => {
     const mic = fs.readFileSync(path.join(root, "audio/mic.ts"), "utf8");
     expect(mic).toMatch(/echoCancellation: false, noiseSuppression: false, autoGainControl: false/);
+    const capture = fs.readFileSync(path.join(root, "audio/capture.ts"), "utf8");
+    expect(capture).toMatch(/echoCancellation: false, noiseSuppression: false, autoGainControl: false/);
+    expect(capture).not.toMatch(/audio:\s*true/);
+  });
+  it("navigator.share is only the user-initiated reverse-audio share sheet", () => {
+    const hits = files.filter((f) => /navigator\.share/.test(code(f))).map((f) => path.relative(root, f));
+    expect(hits).toEqual(["ui/reverseAudioApp.ts"]);
+    const share = fs.readFileSync(path.join(root, "ui/reverseAudioApp.ts"), "utf8");
+    expect(share).toContain("singmatch-reversed.wav");
+    expect(share).not.toContain("fetch(");
   });
 });
