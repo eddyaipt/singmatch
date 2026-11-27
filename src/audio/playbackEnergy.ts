@@ -5,9 +5,15 @@
  * This is amplitude only. It is not a pitch or frequency trace.
  */
 
-export const WAVE_COLUMNS = 72;
-/** How much of the clip is on screen at once. Shorter clips show the whole buffer. */
-export const WAVE_WINDOW_SECONDS = 0.5;
+/** Few enough columns that each one reads as its own mark, not a solid ribbon. */
+export const WAVE_COLUMNS = 24;
+/**
+ * Short window so neighboring columns are different syllables of the clip being heard,
+ * not a half-second of similar peaks blended into one bar.
+ */
+export const WAVE_WINDOW_SECONDS = 0.22;
+/** Below this absolute peak, the window is treated as silence so noise is not stretched into a bounce. */
+export const SILENCE_FLOOR = 0.012;
 
 export function playbackEnergy(
   channels: ArrayLike<number>[],
@@ -39,6 +45,20 @@ export function playbackEnergy(
     out[column] = peak / 32768;
   }
   return out;
+}
+
+/**
+ * Stretch the current window so its loudest column reaches full height and quieter columns drop away.
+ * Scaling uses only these samples. Silence stays at zero.
+ */
+export function displayLevels(raw: number[]): number[] {
+  let max = 0;
+  for (const value of raw) if (value > max) max = value;
+  if (max < SILENCE_FLOOR) return raw.map(() => 0);
+  return raw.map((value) => {
+    const scaled = Math.min(1, Math.max(0, value / max));
+    return scaled === 0 ? 0 : scaled ** 0.42;
+  });
 }
 
 export function hottestColumn(energy: number[]): number {
