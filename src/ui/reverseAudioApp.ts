@@ -6,7 +6,7 @@
 import { audioContextCtor } from "../audio/mic.ts";
 import { ClipPlayer } from "../audio/playback.ts";
 import { micErrorCode, openReverseMic, PcmRecorder, processingNote, type ProcessingReport } from "../audio/capture.ts";
-import { displayLevels, playbackEnergy } from "../audio/playbackEnergy.ts";
+import { playbackEnergy } from "../audio/playbackEnergy.ts";
 import { encodeWavPcm16, reverseClip, type PcmClip } from "../audio/wav.ts";
 import { UI } from "../lib/config.ts";
 import { readAudioFile, type DecodedBuffer } from "../lib/reverse/loadFile.ts";
@@ -159,8 +159,7 @@ export function mountReverseAudio(root: HTMLElement): void {
       waveLabel.textContent = "Waveform of the clip. Nothing is loaded yet.";
       return;
     }
-    const energy = playbackEnergy(heard.channels, heard.sampleRate, player.currentTime());
-    drawReverseWave(canvas, displayLevels(energy));
+    drawReverseWave(canvas, playbackEnergy(heard.channels, heard.sampleRate, player.currentTime()));
     const which = shown === "reversed" ? "reversed" : "original";
     waveLabel.textContent = playing ? `Waveform of the ${which} clip, following playback.` : `Waveform of the ${which} clip.`;
   }
