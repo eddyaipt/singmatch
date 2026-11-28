@@ -102,6 +102,7 @@ export const SITE = {
   /**
    * PENDING D11. "none" means this client has no send path for events.
    * It does not remove the in-memory buffer in src/lib/track.ts.
+   * Microsoft Clarity is a separate tag (CLARITY_PROJECT_ID); it is not this buffer.
    */
   analytics: "none" as const,
   /**
@@ -117,3 +118,10 @@ export const SITE = {
  * SITE.contentUpdated and the site-wide footer content date.
  */
 export const LEGAL_LAST_UPDATED = "2026-11-22";
+
+/**
+ * Microsoft Clarity project for https://singmatch.app.
+ * The official manual tracking snippet in render.ts loads
+ * https://www.clarity.ms/tag/ plus this id. Not a placeholder.
+ */
+export const CLARITY_PROJECT_ID = "zkq2w4lj43";

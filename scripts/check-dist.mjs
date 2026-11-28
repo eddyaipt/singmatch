@@ -41,9 +41,15 @@ for (const p of pages) {
   if (/no ads|ad-free|ad free|広告なし|広告ゼロ|werbefrei|ohne werbung|keine werbung|sin anuncios|sin publicidad/i.test(html)) {
     fail(`banned 'no ads' wording ${p}`);
   }
-  if (/googletagmanager|google-analytics|gtag\(|clarity\.ms|adsbygoogle|plausible|umami/i.test(html)) {
+  if (/googletagmanager|google-analytics|gtag\(|adsbygoogle|plausible|umami/i.test(html)) {
     fail(`tracking/ads marker found ${p}`);
   }
+  const clarityHits = html.match(/clarity\.ms/g) ?? [];
+  if (clarityHits.length !== 1) fail(`expected exactly one clarity.ms reference in ${p}, found ${clarityHits.length}`);
+  const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+  if (!head.includes('t.src="https://www.clarity.ms/tag/"+i;')) fail(`official Clarity loader missing ${p}`);
+  if (!head.includes('y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);')) fail(`official Clarity insert missing ${p}`);
+  if (!head.includes('})(window, document, "clarity", "script", "zkq2w4lj43");')) fail(`Clarity project id zkq2w4lj43 missing ${p}`);
 }
 
 const robots = fs.readFileSync(path.join(dist, "robots.txt"), "utf8");

@@ -4,7 +4,7 @@
  * 阁主 confirmed launch on 2026-11-16 in 剑主's chat; these v6 files were then updated in place
  * (no v7 folder, per 阁主). Pages omit a robots meta (default is index,follow) and must not ship noindex.
  */
-import { LEGAL_LAST_UPDATED, SITE } from "./config.ts";
+import { CLARITY_PROJECT_ID, LEGAL_LAST_UPDATED, SITE } from "./config.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
 import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
@@ -268,6 +268,22 @@ export function socialTags(locale: string, page: PageId): string[] {
   if (desc) out.push(["name", "twitter:description", desc]);
   out.push(["name", "twitter:image", img], ["name", "twitter:image:alt", alt]);
   return out.map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}" />`);
+}
+
+/**
+ * Official Microsoft Clarity manual install snippet (Settings → Setup → Get tracking code).
+ * https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup
+ * The loader requests https://www.clarity.ms/tag/<project id>. Injected once from renderPage.
+ */
+export function clarityTrackingSnippet(projectId: string = CLARITY_PROJECT_ID): string {
+  if (!/^[a-z0-9]+$/.test(projectId)) throw new Error(`Clarity project id must be lowercase alphanumeric: ${projectId}`);
+  return `<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "${projectId}");
+    </script>`;
 }
 
 export function headTags(locale: string, page: PageId): string {
@@ -668,6 +684,7 @@ export function renderPage(locale: string, page: PageId): string {
   <head>
     ${headTags(locale, page)}
     <link rel="stylesheet" href="/src/styles/main.css" />${pageScripts(page)}
+    ${clarityTrackingSnippet()}
   </head>
   <body data-page="${page}" data-locale="${locale}">
   ${header(locale, page, t)}
