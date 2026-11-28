@@ -162,9 +162,10 @@ describe("JSON-LD", () => {
     process.env.BUILD_DATE = "2030-01-02";
     try {
       expect(buildDate()).toBe("2030-01-02");
-      const pinned = ["home", "about", "privacy", "terms", "licenses", "perfect-pitch", "intervals"] as const;
+      const pinned = ["home", "about", "terms", "licenses", "perfect-pitch", "intervals"] as const;
       const fresh = ["reverse-audio", "guess-word", "reverse-challenges"] as const;
       for (const page of pinned) expect(contentDate(page)).toBe("2026-11-22");
+      expect(contentDate("privacy")).toBe("2026-11-28");
       for (const page of fresh) expect(contentDate(page)).toBe("2026-11-26");
       const stamped = [
         ...["en", "ja", "de", "es"].map((l) => renderPage(l, "home")),
@@ -176,7 +177,14 @@ describe("JSON-LD", () => {
         renderPage("en", "intervals"),
       ];
       for (const html of stamped) {
-        expect(html).toContain('datetime="2026-11-22"');
+        if (html.includes('data-page="privacy"')) {
+          expect(html).toContain('datetime="2026-11-28"');
+          expect(html).toContain('"dateModified":"2026-11-22"');
+          expect(html).not.toContain('datetime="2026-11-22"');
+        } else {
+          expect(html).toContain('datetime="2026-11-22"');
+          expect(html).not.toContain("2026-11-28");
+        }
         expect(html).not.toContain("2026-11-26");
         expect(html).not.toContain("2026-11-16");
         expect(html).not.toContain("2030-01-02");
@@ -188,8 +196,10 @@ describe("JSON-LD", () => {
       }
       const privacy = renderPage("en", "privacy");
       const terms = renderPage("en", "terms");
-      expect(privacy).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(privacy).toContain('Last updated: <time datetime="2026-11-28">2026-11-28</time>');
+      expect(privacy).not.toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
       expect(terms).toContain('Last updated: <time datetime="2026-11-22">2026-11-22</time>');
+      expect(terms).not.toContain("2026-11-28");
       expect(privacy).toContain("that Stop does not stop the microphone stream");
       expect(terms).toContain("listen-and-sing-back match test");
       const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);

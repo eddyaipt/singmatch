@@ -186,8 +186,8 @@ describe("rendered pages", () => {
     const ban = /no ads|ad-free|ad free|広告なし|広告ゼロ|werbefrei|ohne werbung|keine werbung|sin anuncios|sin publicidad/i;
     for (const { html } of all) expect(ban.test(html)).toBe(false);
   });
-  it("no analytics / ads / tracking tags", () => {
-    for (const { html } of all) expect(/gtag|googletagmanager|google-analytics|adsbygoogle|clarity\.ms|plausible|umami/i.test(html)).toBe(false);
+  it("no ads or non-Clarity analytics tags", () => {
+    for (const { html } of all) expect(/gtag|googletagmanager|google-analytics|adsbygoogle|plausible|umami/i.test(html)).toBe(false);
   });
   it("FAQPage JSON-LD = visible FAQ verbatim (F2,F3,F5,F7,F8,F9)", () => {
     for (const l of ["en", "ja", "de", "es"]) {

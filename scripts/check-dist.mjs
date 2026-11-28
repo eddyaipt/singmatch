@@ -41,9 +41,15 @@ for (const p of pages) {
   if (/no ads|ad-free|ad free|広告なし|広告ゼロ|werbefrei|ohne werbung|keine werbung|sin anuncios|sin publicidad/i.test(html)) {
     fail(`banned 'no ads' wording ${p}`);
   }
-  if (/googletagmanager|google-analytics|gtag\(|clarity\.ms|adsbygoogle|plausible|umami/i.test(html)) {
+  if (/googletagmanager|google-analytics|gtag\(|adsbygoogle|plausible|umami/i.test(html)) {
     fail(`tracking/ads marker found ${p}`);
   }
+  const clarityHits = html.match(/clarity\.ms/g) ?? [];
+  if (clarityHits.length !== 1) fail(`expected exactly one clarity.ms reference in ${p}, found ${clarityHits.length}`);
+  const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+  if (!head.includes('t.src="https://www.clarity.ms/tag/"+i;')) fail(`official Clarity loader missing ${p}`);
+  if (!head.includes('y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);')) fail(`official Clarity insert missing ${p}`);
+  if (!head.includes('})(window, document, "clarity", "script", "zkq2w4lj43");')) fail(`Clarity project id zkq2w4lj43 missing ${p}`);
 }
 
 const robots = fs.readFileSync(path.join(dist, "robots.txt"), "utf8");
@@ -141,9 +147,21 @@ if (!privacyHtml.includes("In the current client source, that Stop does not stop
   fail("privacy missing Stop versus End test distinction");
 }
 if (!privacyHtml.includes("End test does stop it")) fail("privacy missing End test stop path");
-const legalDate = '<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>';
+const termsDate = '<p>Last updated: <time datetime="2026-11-22">2026-11-22</time>.</p>';
+const privacyDate = '<p>Last updated: <time datetime="2026-11-28">2026-11-28</time>.</p>';
 const operatingName = "This website is individually operated under the name singmatch";
-if (!termsHtml.includes(legalDate) || !privacyHtml.includes(legalDate)) fail("legal last-updated date is not 2026-11-22");
+if (!termsHtml.includes(termsDate)) fail("terms last-updated date is not 2026-11-22");
+if (termsHtml.includes("2026-11-28") || termsHtml.includes("Microsoft Clarity")) fail("terms text or date changed");
+if (!privacyHtml.includes(privacyDate)) fail("privacy last-updated date is not 2026-11-28");
+if (privacyHtml.includes(termsDate)) fail("privacy notice still uses the terms date");
+const privacyMain = privacyHtml.slice(privacyHtml.indexOf("<main"));
+if (privacyMain.includes("zkq2w4lj43")) fail("Clarity project id leaked into the privacy notice");
+if (privacyMain.includes("do not include a third-party analytics product")) fail("privacy still says there is no third-party analytics");
+if (privacyMain.includes("analytics has the value none")) fail("privacy still treats analytics none as no analytics");
+if (!privacyMain.includes("This website uses Microsoft Clarity, a third-party user-behavior analytics service provided by Microsoft")) {
+  fail("privacy missing the Clarity description");
+}
+if (privacyHtml.includes("REVIEW WRAPPER") || privacyHtml.includes("By using our site")) fail("privacy ships review wrapper or agreement-by-browsing wording");
 if (!termsHtml.includes(operatingName) || !privacyHtml.includes(operatingName)) fail("legal pages missing individual operator name singmatch");
 if (termsHtml.includes("## ") || privacyHtml.includes("## ")) fail("raw markdown heading leaked into legal HTML");
 
