@@ -4,7 +4,7 @@
  * 阁主 confirmed launch on 2026-11-16 in 剑主's chat; these v6 files were then updated in place
  * (no v7 folder, per 阁主). Pages omit a robots meta (default is index,follow) and must not ship noindex.
  */
-import { CLARITY_PROJECT_ID, LEGAL_LAST_UPDATED, SITE } from "./config.ts";
+import { CLARITY_PROJECT_ID, PRIVACY_LAST_UPDATED, SITE, TERMS_LAST_UPDATED } from "./config.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
 import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
@@ -46,6 +46,7 @@ const NEW_TOOL_PAGES: ReadonlySet<PageId> = new Set(["reverse-audio", "guess-wor
 
 export function contentDate(page?: PageId): string {
   if (SITE.contentUpdated) return SITE.contentUpdated;
+  if (page === "privacy") return PRIVACY_LAST_UPDATED;
   if (page && NEW_TOOL_PAGES.has(page)) return NEW_TOOL_CONTENT_DATE;
   return PUBLISHED_CONTENT_DATE;
 }
@@ -552,7 +553,40 @@ function homeMain(locale: string, t: Strings): string {
 
 const LEGAL_PATHS = ["/privacy/", "/terms/", "/licenses/", "/about/"];
 
-/** Turn a blank-line legal body into escaped headings and paragraphs. "## " blocks become h2. */
+/** https link for a legal-notice markdown URL. Rejects credentials and non-https schemes. */
+export function legalHttpsHref(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error(`legal link is not a valid URL: ${url}`);
+  }
+  if (u.protocol !== "https:" || u.username || u.password || /\s/.test(url)) throw new Error(`legal link must be plain https: ${url}`);
+  return u.href;
+}
+
+/**
+ * Escape a legal inline span, then link in-site paths.
+ * `code` becomes <code>. [label](https://...) becomes an external link.
+ * Text with neither stays a paragraph, matching the terms renderer.
+ */
+export function renderLegalInline(raw: string): string {
+  const text = raw.replace(/\s+/g, " ").trim();
+  const re = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    const index = m.index ?? 0;
+    out += linkLegalPaths(esc(text.slice(last, index)));
+    if (m[1] !== undefined) out += `<code>${esc(m[1])}</code>`;
+    else out += `<a href="${esc(legalHttpsHref(m[3]))}" rel="noopener noreferrer" target="_blank">${esc(m[2])}</a>`;
+    last = index + m[0].length;
+  }
+  out += linkLegalPaths(esc(text.slice(last)));
+  return out;
+}
+
+/** Turn a blank-line legal body into escaped headings, paragraphs, and markdown lists. "## " blocks become h2. */
 export function renderLegalBody(body: string): string {
   const blocks = body
     .split(/\n\s*\n/)
@@ -562,7 +596,11 @@ export function renderLegalBody(body: string): string {
     .map((block) => {
       const heading = /^##\s+([\s\S]+)$/.exec(block);
       if (heading) return `<h2>${esc(heading[1].replace(/\s+/g, " ").trim())}</h2>`;
-      return `<p>${linkLegalPaths(esc(block.replace(/\s+/g, " ").trim()))}</p>`;
+      const lines = block.split(/\n/).map((line) => line.trim()).filter(Boolean);
+      if (lines.length > 0 && lines.every((line) => /^- \S/.test(line))) {
+        return `<ul>${lines.map((line) => `<li>${renderLegalInline(line.replace(/^- /, ""))}</li>`).join("")}</ul>`;
+      }
+      return `<p>${renderLegalInline(block)}</p>`;
     })
     .join("\n");
 }
@@ -573,12 +611,10 @@ function linkLegalPaths(escaped: string): string {
   return out;
 }
 
-/** Legal-page publication line. Separate from the site footer content date. */
-export function legalUpdatedHtml(): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(LEGAL_LAST_UPDATED)) {
-    throw new Error("LEGAL_LAST_UPDATED must be YYYY-MM-DD");
-  }
-  return `<p>Last updated: <time datetime="${LEGAL_LAST_UPDATED}">${esc(LEGAL_LAST_UPDATED)}</time>.</p>`;
+/** Legal-page publication line for one notice. Terms and Privacy pass their own dates. */
+export function legalUpdatedHtml(date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("legal last-updated date must be YYYY-MM-DD");
+  return `<p>Last updated: <time datetime="${date}">${esc(date)}</time>.</p>`;
 }
 
 function listeningMain(page: "perfect-pitch" | "intervals"): string {
@@ -652,7 +688,8 @@ function simpleMain(locale: string, page: PageId, t: Strings): string {
     const title = page === "privacy" ? t.privacyTitle : t.termsTitle;
     const raw = page === "privacy" ? t.privacyBody : t.termsBody;
     const contact = page === "privacy" ? `\n<p>${esc(fmt(t.privacyOperator, { operator }))}</p>` : "";
-    return `<main class="page legal"><h1>${esc(title)}</h1>\n${legalUpdatedHtml()}\n${renderLegalBody(fmt(raw, { operator }))}${contact}</main>`;
+    const updated = page === "privacy" ? PRIVACY_LAST_UPDATED : TERMS_LAST_UPDATED;
+    return `<main class="page legal"><h1>${esc(title)}</h1>\n${legalUpdatedHtml(updated)}\n${renderLegalBody(fmt(raw, { operator }))}${contact}</main>`;
   }
   const blocks = THIRD_PARTY.map(
     (p) =>

@@ -63,21 +63,24 @@ describe("Microsoft Clarity", () => {
     }
   });
 
-  it("leaves privacy and terms wording unchanged", () => {
-    expect(COPY.en.privacyBody).toContain("The pages generated from this repository do not include a third-party analytics product.");
-    expect(COPY.en.privacyBody).toContain("A source setting named analytics has the value none.");
+  it("keeps the project id out of the privacy notice and out of Terms", () => {
+    expect(COPY.en.privacyBody).toContain("This website uses Microsoft Clarity");
+    expect(COPY.en.privacyBody).not.toContain("The pages generated from this repository do not include a third-party analytics product.");
+    expect(COPY.en.privacyBody).not.toContain("A source setting named analytics has the value none.");
     expect(COPY.en.privacyBody).not.toContain("zkq2w4lj43");
     expect(COPY.en.privacyBody).not.toContain("clarity.ms");
+    expect(COPY.en.termsBody).not.toContain("Microsoft Clarity");
     expect(COPY.en.termsBody).not.toContain("zkq2w4lj43");
-    expect(COPY.en.termsBody).not.toContain("clarity.ms");
     const privacy = renderPage("en", "privacy");
     const terms = renderPage("en", "terms");
     const privacyMain = privacy.slice(privacy.indexOf("<main"));
     const termsMain = terms.slice(terms.indexOf("<main"));
-    expect(privacyMain).toContain("The pages generated from this repository do not include a third-party analytics product.");
+    expect(privacy.slice(privacy.indexOf("<head>"), privacy.indexOf("</head>"))).toContain("zkq2w4lj43");
     expect(privacyMain).not.toContain("zkq2w4lj43");
+    expect(privacyMain).toContain("Microsoft Clarity, when installed, is a separate collection path");
     expect(termsMain).not.toContain("zkq2w4lj43");
-    expect(privacyMain).toContain("In the current client source, that Stop does not stop the microphone stream.");
-    expect(termsMain).toContain("This website is individually operated under the name singmatch (the operator).");
+    expect(termsMain).not.toContain("Microsoft Clarity");
+    expect(termsMain).toContain('datetime="2026-11-22"');
+    expect(privacyMain).toContain('datetime="2026-11-28"');
   });
 });
