@@ -26,6 +26,8 @@ export function sitemapXml(): string {
     urlEntry("reverse-audio", "en"),
     urlEntry("guess-word", "en"),
     urlEntry("reverse-challenges", "en"),
+    urlEntry("pitch-detector", "en"),
+    urlEntry("pitch-shifter", "en"),
   ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -56,7 +58,7 @@ export function llmsTxt(): string {
     lines.push(`- [${copy.title}](${absoluteUrl(localePath("en", page))}): ${copy.description}`);
   }
   lines.push("", "## Other tools (English)", "");
-  for (const page of ["reverse-audio", "guess-word", "reverse-challenges"] as const) {
+  for (const page of ["reverse-audio", "guess-word", "reverse-challenges", "pitch-detector", "pitch-shifter"] as const) {
     const copy = toolCopy(page);
     if (!copy) continue;
     lines.push(`- [${copy.title}](${absoluteUrl(localePath("en", page))}): ${copy.description}`);

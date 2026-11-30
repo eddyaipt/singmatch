@@ -17,7 +17,7 @@ export interface ToolSection {
 }
 
 export interface ToolPageCopy {
-  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges">;
+  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges" | "pitch-detector" | "pitch-shifter">;
   title: string;
   h1: string;
   description: string;
@@ -353,13 +353,183 @@ export const CHALLENGE_PAGE: ToolPageCopy = {
   tool: "reverse-challenges",
 };
 
+export const PITCH_DETECTOR_PAGE: ToolPageCopy = {
+  id: "pitch-detector",
+  title: "Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch",
+  h1: "What pitch is this? Identify the note, Hertz, and cents",
+  description:
+    "Identify a sound's pitch as a note name, frequency in Hertz, and cents. This SingMatch pitch detector is not the voice tuner or the pitch match test.",
+  lead: "This page is a pitch detector: it is for identifying the pitch of a sound as a note name, a frequency in Hertz, and an offset in cents. It is not the live singing practice on the home page, and it does not score a pitch match test.",
+  sections: [
+    {
+      h2: "What this page is not",
+      paragraphs: ["This page identifies a pitch from a file. It does not:"],
+      steps: [
+        "Run live singing practice with a reference keyboard, or score a listen-and-sing-back test. That is the voice tuner on the home page.",
+        "Ask you to name a note without a reference. That is the perfect pitch test.",
+        "Ask you to name the distance between two notes. That is interval ear training.",
+        "Raise or lower an existing audio file. That is the pitch shifter.",
+        "Play a sound backwards. That is Reverse Audio.",
+        "Grade your singing, label a talent, or offer a medical or therapeutic result.",
+      ],
+    },
+    {
+      h2: "How to identify a pitch",
+      paragraphs: ["Choose a local audio file, or try the 1-second A4 sample, then read the result. This page does not use a microphone."],
+      steps: [
+        "Choose a local audio file, or try the 1-second A4 sample (440 Hz), then wait until a reading is ready.",
+        "Read the note name, the frequency in Hertz, and the cents offset.",
+        "If you only needed to know what the pitch is, you are done. To practice singing, use the home page.",
+      ],
+    },
+    {
+      h2: "Note names and limits",
+      paragraphs: [
+        "On this English page, note names follow letter-plus-octave spelling such as A4 or C#4. Middle C is C4. This page does not use German spellings such as H or Cis. A fixed-do switch is not on this page.",
+        "The reading is one pitch at a time. A steady single tone is more stable than a chord, a noisy room, or a rapidly moving line. A chord can still produce one confident note that is not either of the notes you played. That is a limit of this task, not a measured accuracy score.",
+        "This page reads 16-bit PCM WAV directly. Other audio types are decoded by the browser and may fail. This page does not accept files larger than 20 MB or clips longer than 90 seconds.",
+        "How file audio is handled is described in the Privacy Policy and the Terms. This page does not add a privacy guarantee.",
+      ],
+    },
+  ],
+  faqTitle: "Frequently asked questions",
+  faq: [
+    {
+      q: "What is a pitch detector?",
+      a: "A pitch detector identifies the pitch of a sound. The reading is a note name, a frequency in Hertz, and cents above or below the nearest note.",
+    },
+    {
+      q: "Is this the SingMatch voice tuner?",
+      a: "No. The voice tuner on the home page is for live singing practice and a pitch match test. This page identifies a pitch from a file. It does not score how well you sing a target note.",
+    },
+    {
+      q: "Is this a perfect pitch test?",
+      a: "No. The perfect pitch test asks you to hear a synthesized note and name it without a reference. This page reports a pitch reading. It does not test whether you can name notes by ear.",
+    },
+    {
+      q: "Can I identify pitch from a file?",
+      a: "Yes. Choose a local audio file on this page, or try the 1-second A4 sample. This is not the live practice or match test on the home page.",
+    },
+    {
+      q: "Can I freeze the reading?",
+      a: "Yes. Freeze holds the current note name, Hertz, and cents so you can read them. The analysis is of a file, so freeze holds the summary or a window you select.",
+    },
+    {
+      q: "Why might the reading jump?",
+      a: "A single steady tone is easier to identify than a chord, background noise, or a fast change in pitch. If the sound is not a clear single pitch, the reading may jump or land on one note from a mixture. That is a limit of this task, not a graded result.",
+    },
+    {
+      q: "Does this page use a microphone?",
+      a: "No. This page analyzes a file you choose. It does not open a microphone. See the Privacy Policy and the Terms for how the site describes audio. This page does not add a privacy guarantee.",
+    },
+  ],
+  related: [
+    ...RELATED_BASE,
+    { href: "/pitch-shifter/", label: "Pitch shifter" },
+    { href: "/reverse-audio/", label: "Reverse Audio" },
+  ],
+  jsonLd: "app",
+  browserRequirements: "Needs JavaScript and the Web Audio API to analyze a file. This page does not use a microphone.",
+  tool: "pitch-detector",
+};
+
+export const PITCH_SHIFTER_PAGE: ToolPageCopy = {
+  id: "pitch-shifter",
+  title: "Pitch Shifter: Raise or Lower Audio by Semitones | SingMatch",
+  h1: "Raise or lower the pitch of an audio file",
+  description:
+    "Raise or lower the pitch of an existing audio file by semitones. This SingMatch pitch shifter is not reverse audio, and it does not score your singing.",
+  lead: "This page is a pitch shifter: it is for changing how high or low an existing audio file sounds, in semitone steps. It is not reverse audio, it is not a sheet-music transpose tool, and it does not score your singing.",
+  sections: [
+    {
+      h2: "What this page is not",
+      paragraphs: ["This page changes the pitch of an audio file. It does not:"],
+      steps: [
+        "Play a sound backwards. That is Reverse Audio.",
+        "Transpose sheet music, a PDF, lyrics, or a typed chord chart.",
+        "Show the live note, frequency, or cents of your voice, or score a sing-back test. For that, use the voice tuner on the home page. To identify a pitch, use the pitch detector.",
+        "Act as a real-time voice-change filter, an AI cover, or a stem splitter.",
+        "Record a new take and then shift it. The starting point is an existing audio file.",
+      ],
+    },
+    {
+      h2: "How to shift pitch",
+      paragraphs: [
+        "Choose a local audio file, or try the 1-second A4 sample. The sample sets the control to +12. You still click Shift and prepare preview before Preview or Download WAV turn on.",
+        "Pitch is shifted in semitones, and the length of the clip stays the same. This page does not use playbackRate as a stand-in for a pitch-only change. The control runs from −12 to +12.",
+        "This page reads 16-bit PCM WAV directly. Other audio types are decoded by the browser and may fail. This page does not accept files larger than 20 MB or clips longer than 90 seconds. The shifted file is a 16-bit PCM WAV.",
+        "Large shifts can sound distorted. Listen to the preview before you keep a copy, if preview is available.",
+        "How file audio is handled is described in the Privacy Policy and the Terms. This page does not add a privacy guarantee.",
+      ],
+      steps: [
+        "Choose a local audio file, or try the 1-second A4 sample (440 Hz), and wait until it is ready.",
+        "Set how many semitones to raise or lower the pitch.",
+        "Click Shift and prepare preview. When that finishes, use Preview or Download WAV.",
+      ],
+    },
+  ],
+  faqTitle: "Frequently asked questions",
+  faq: [
+    {
+      q: "What is a pitch shifter?",
+      a: "A pitch shifter raises or lowers the pitch of an existing recording, in semitone steps.",
+    },
+    {
+      q: "Does this keep the same speed and duration?",
+      a: "Yes. This page shifts pitch in semitones and keeps the original duration. It does not play the file faster or slower to change the pitch.",
+    },
+    {
+      q: "Is this Reverse Audio?",
+      a: "No. Reverse Audio plays a sound from the end toward the beginning. This page changes pitch. It does not reverse the order of the sound.",
+    },
+    {
+      q: "Can I transpose a PDF or a chord chart here?",
+      a: "No. This page is for audio files, not sheet music, PDFs, or typed charts.",
+    },
+    {
+      q: "Is this a live voice filter or an AI cover tool?",
+      a: "No. It is not a real-time voice-change filter, and it is not a tool for AI covers or stem splitting.",
+    },
+    {
+      q: "Can I record on this page and then shift the recording?",
+      a: "No. This page starts from an existing audio file. It does not use a microphone.",
+    },
+    {
+      q: "What can I download?",
+      a: "You can download the shifted audio as a 16-bit PCM WAV file.",
+    },
+    {
+      q: "How is file audio handled?",
+      a: "See the Privacy Policy and the Terms. This page does not add a privacy guarantee.",
+    },
+  ],
+  related: [
+    ...RELATED_BASE,
+    { href: "/pitch-detector/", label: "Pitch detector" },
+    { href: "/reverse-audio/", label: "Reverse Audio" },
+  ],
+  jsonLd: "app",
+  browserRequirements: "Needs JavaScript and OfflineAudioContext to shift a file. This page does not use a microphone. Download is a 16-bit PCM WAV.",
+  tool: "pitch-shifter",
+};
+
 const TOOL_PAGES: Record<ToolPageCopy["id"], ToolPageCopy> = {
   "reverse-audio": REVERSE_PAGE,
   "guess-word": WORD_PAGE,
   "reverse-challenges": CHALLENGE_PAGE,
+  "pitch-detector": PITCH_DETECTOR_PAGE,
+  "pitch-shifter": PITCH_SHIFTER_PAGE,
 };
 
 export function toolPage(page: PageId): ToolPageCopy | null {
-  if (page === "reverse-audio" || page === "guess-word" || page === "reverse-challenges") return TOOL_PAGES[page];
+  if (
+    page === "reverse-audio" ||
+    page === "guess-word" ||
+    page === "reverse-challenges" ||
+    page === "pitch-detector" ||
+    page === "pitch-shifter"
+  ) {
+    return TOOL_PAGES[page];
+  }
   return null;
 }

@@ -164,9 +164,11 @@ describe("JSON-LD", () => {
       expect(buildDate()).toBe("2030-01-02");
       const pinned = ["home", "about", "terms", "licenses", "perfect-pitch", "intervals"] as const;
       const fresh = ["reverse-audio", "guess-word", "reverse-challenges"] as const;
+      const pitch = ["pitch-detector", "pitch-shifter"] as const;
       for (const page of pinned) expect(contentDate(page)).toBe("2026-11-22");
       expect(contentDate("privacy")).toBe("2026-11-28");
       for (const page of fresh) expect(contentDate(page)).toBe("2026-11-26");
+      for (const page of pitch) expect(contentDate(page)).toBe("2026-11-30");
       const stamped = [
         ...["en", "ja", "de", "es"].map((l) => renderPage(l, "home")),
         renderPage("en", "privacy"),
@@ -194,6 +196,11 @@ describe("JSON-LD", () => {
         expect(html).toContain('datetime="2026-11-26"');
         expect(html).not.toContain("2030-01-02");
       }
+      for (const page of pitch) {
+        const html = renderPage("en", page);
+        expect(html).toContain('datetime="2026-11-30"');
+        expect(html).not.toContain("2030-01-02");
+      }
       const privacy = renderPage("en", "privacy");
       const terms = renderPage("en", "terms");
       expect(privacy).toContain('Last updated: <time datetime="2026-11-28">2026-11-28</time>');
@@ -203,9 +210,10 @@ describe("JSON-LD", () => {
       expect(privacy).toContain("that Stop does not stop the microphone stream");
       expect(terms).toContain("listen-and-sing-back match test");
       const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-      expect(mods.length).toBe(9);
+      expect(mods.length).toBe(11);
       expect(mods.slice(0, 6)).toEqual(["2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22"]);
-      expect(mods.slice(6)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26"]);
+      expect(mods.slice(6, 9)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26"]);
+      expect(mods.slice(9)).toEqual(["2026-11-30", "2026-11-30"]);
     } finally {
       if (prev === undefined) delete process.env.BUILD_DATE;
       else process.env.BUILD_DATE = prev;
@@ -392,6 +400,8 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
       `${O}/reverse-audio/`,
       `${O}/guess-the-word/`,
       `${O}/reverse-challenges/`,
+      `${O}/pitch-detector/`,
+      `${O}/pitch-shifter/`,
     ]);
     expect(x).not.toContain("/guess-the-song/");
     const urls = x.split("<url>").slice(1);

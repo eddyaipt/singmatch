@@ -10,7 +10,7 @@ import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/lis
 import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
 import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
 import { otherToolsMenuHtml } from "./tools/menu.ts";
-import { reverseToolHtml, wordToolHtml } from "./toolShell.ts";
+import { pitchDetectorHtml, pitchShifterHtml, reverseToolHtml, wordToolHtml } from "./toolShell.ts";
 import { THIRD_PARTY } from "./notices.ts";
 import { gateOpen } from "../strings/copy.ts";
 
@@ -42,11 +42,16 @@ export const PUBLISHED_CONTENT_DATE = "2026-11-22";
  */
 export const NEW_TOOL_CONTENT_DATE = "2026-11-26";
 
+/** Pitch detector and pitch shifter, added 2026-11-30. Earlier tool pages keep their own dates. */
+export const PITCH_TOOL_CONTENT_DATE = "2026-11-30";
+
 const NEW_TOOL_PAGES: ReadonlySet<PageId> = new Set(["reverse-audio", "guess-word", "reverse-challenges"]);
+const PITCH_TOOL_PAGES: ReadonlySet<PageId> = new Set(["pitch-detector", "pitch-shifter"]);
 
 export function contentDate(page?: PageId): string {
   if (SITE.contentUpdated) return SITE.contentUpdated;
   if (page === "privacy") return PRIVACY_LAST_UPDATED;
+  if (page && PITCH_TOOL_PAGES.has(page)) return PITCH_TOOL_CONTENT_DATE;
   if (page && NEW_TOOL_PAGES.has(page)) return NEW_TOOL_CONTENT_DATE;
   return PUBLISHED_CONTENT_DATE;
 }
@@ -347,7 +352,7 @@ function footer(locale: string, page: PageId, t: Strings): string {
   return `<footer class="site-footer">
     <p class="footer-links"><span>${esc(SITE.brand)}</span> · <a href="${linkPath(locale, "about")}">${esc(t.navAbout)}</a> · <a href="${linkPath(locale, "privacy")}">${esc(t.navPrivacy)}</a> · <a href="${linkPath(locale, "terms")}">${esc(t.footerTerms)}</a> · <a href="${linkPath(locale, "licenses")}">${esc(t.footerLicenses)}</a>${legalNote}</p>
     <p class="footer-tools">Listening tools: ${toolLinksHtml()}</p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">${footerUpdatedHtml(t, page)}</p>
   </footer>`;
 }
@@ -649,7 +654,16 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
 
 function toolMain(page: ToolPageCopy["id"]): string {
   const copy = toolPage(page)!;
-  const shell = page === "reverse-audio" ? reverseToolHtml() : page === "guess-word" ? wordToolHtml() : "";
+  const shell =
+    page === "reverse-audio"
+      ? reverseToolHtml()
+      : page === "guess-word"
+        ? wordToolHtml()
+        : page === "pitch-detector"
+          ? pitchDetectorHtml()
+          : page === "pitch-shifter"
+            ? pitchShifterHtml()
+            : "";
   const noscript = `<noscript><p class="banner">This page needs JavaScript for the tool controls.</p></noscript>`;
   const sections = copy.sections
     .map((section) => {
@@ -707,6 +721,8 @@ function pageScripts(page: PageId): string {
   else if (page === "reverse-audio") srcs.push("/src/reverseMain.ts");
   else if (page === "guess-word") srcs.push("/src/guessWordMain.ts");
   else if (page === "reverse-challenges") srcs.push("/src/challengesMain.ts");
+  else if (page === "pitch-detector") srcs.push("/src/pitchDetectorMain.ts");
+  else if (page === "pitch-shifter") srcs.push("/src/pitchShifterMain.ts");
   return srcs.map((src) => `\n    <script type="module" src="${src}"></script>`).join("");
 }
 

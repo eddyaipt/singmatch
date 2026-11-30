@@ -19,6 +19,8 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/)
 - [Guess the Word: What Word Is Played Backwards? | SingMatch](https://singmatch.app/guess-the-word/)
 - [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/)
+- [Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch](https://singmatch.app/pitch-detector/)
+- [Pitch Shifter: Raise or Lower Audio by Semitones | SingMatch](https://singmatch.app/pitch-shifter/)
 
 ## On the home page
 
@@ -42,3 +44,5 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Reverse Audio: Hear a Sound Played Backwards | SingMatch](https://singmatch.app/reverse-audio/): Reverse audio means playing a sound from the end toward the beginning. Use this SingMatch page to hear that backwards playback. It does not score your singing.
 - [Guess the Word: What Word Is Played Backwards? | SingMatch](https://singmatch.app/guess-the-word/): Guess the word means hearing a word played backwards, then trying to name it. Use this SingMatch page for that listening game on this device. It does not score you.
 - [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/): Reverse challenges on this SingMatch page are word prompts you can browse by category and difficulty on this device. The cards are for reading. This page does not score an answer.
+- [Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch](https://singmatch.app/pitch-detector/): Identify a sound's pitch as a note name, frequency in Hertz, and cents. This SingMatch pitch detector is not the voice tuner or the pitch match test.
+- [Pitch Shifter: Raise or Lower Audio by Semitones | SingMatch](https://singmatch.app/pitch-shifter/): Raise or lower the pitch of an existing audio file by semitones. This SingMatch pitch shifter is not reverse audio, and it does not score your singing.

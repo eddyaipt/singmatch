@@ -11,5 +11,7 @@
   "interval-ear-training/index.html",
   "reverse-audio/index.html",
   "guess-the-word/index.html",
-  "reverse-challenges/index.html"
+  "reverse-challenges/index.html",
+  "pitch-detector/index.html",
+  "pitch-shifter/index.html"
 ]

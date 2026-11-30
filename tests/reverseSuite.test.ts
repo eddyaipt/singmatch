@@ -148,13 +148,15 @@ describe("reverse empty state and file errors", () => {
 });
 
 describe("Other tools menu", () => {
-  it("lists five tools, marks the current page, and closes on Escape", () => {
+  it("lists the tool menu, marks the current page, and closes on Escape", () => {
     expect(OTHER_TOOL_LINKS.map((item) => item.label)).toEqual([
       "Perfect Pitch Test",
       "Interval Ear Training",
       "Reverse Audio",
       "Guess the Word",
       "Reverse Challenges",
+      "Pitch Detector",
+      "Pitch Shifter",
     ]);
     expect(OTHER_TOOL_LINKS.map((item) => item.href)).toEqual([
       "/perfect-pitch-test/",
@@ -162,6 +164,8 @@ describe("Other tools menu", () => {
       "/reverse-audio/",
       "/guess-the-word/",
       "/reverse-challenges/",
+      "/pitch-detector/",
+      "/pitch-shifter/",
     ]);
     const home = menuItems(renderPage("en", "home"));
     expect(home).not.toContain('aria-current="page"');
@@ -170,6 +174,8 @@ describe("Other tools menu", () => {
     expect(reverse).toContain('href="/reverse-audio/" aria-current="page"');
     expect(reverse.match(/aria-current="page"/g)).toHaveLength(1);
     expect(currentToolIndex("reverse-challenges")).toBe(4);
+    expect(currentToolIndex("pitch-detector")).toBe(5);
+    expect(currentToolIndex("pitch-shifter")).toBe(6);
     expect(currentToolIndex("home")).toBeNull();
     const open = menuTransition({ open: false, count: 5, currentIndex: 2 }, { type: "toggle" });
     expect(open).toEqual({ open: true, focus: 2 });

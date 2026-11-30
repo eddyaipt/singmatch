@@ -502,6 +502,25 @@ select, input[type="number"] { font: inherit; padding: 6px 8px; border: 1px soli
 
 .rev-card, .word-card, .challenge-card { padding: 14px 16px 16px; }
 .rev-status { margin: 0 0 8px; }
+.rev-status.is-error { color: var(--danger); font-weight: 600; }
+.pitch-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.pitch-cell { border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; background: var(--teal-soft); }
+.pitch-cell .k { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
+.pitch-cell .v {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+.pitch-semi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; font-weight: 600; }
+.pitch-semi input[type="range"] { flex: 1; min-width: 8rem; }
+.pitch-table-wrap { overflow: auto; max-height: 280px; margin-top: 8px; }
+.pitch-table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.pitch-table-wrap th, .pitch-table-wrap td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.pitch-table-wrap tr.pick { background: var(--amber); }
+.pitch-table-wrap tr.ok { cursor: pointer; }
 .rev-error { margin: 0 0 8px; color: var(--danger); font-weight: 600; }
 .rev-note, .rev-wave-label { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
 .rev-wave { display: block; width: 100%; height: 96px; border-radius: 12px; background: var(--teal-soft); margin: 8px 0; }
@@ -551,6 +570,7 @@ select, input[type="number"] { font: inherit; padding: 6px 8px; border: 1px soli
   }
   .rev-card .actions, .word-card .actions, .challenge-card .actions { flex-direction: column; align-items: stretch; }
   .rev-card .actions .btn, .word-card .actions .btn, .challenge-card .actions .btn { width: 100%; }
+  .pitch-readout { grid-template-columns: 1fr; }
   .challenge-word { font-size: 2rem; }
   main { padding: 0 12px 30px; }
   .panel { padding: 8px 10px 10px; }
