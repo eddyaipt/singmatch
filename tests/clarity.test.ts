@@ -43,6 +43,8 @@ describe("Microsoft Clarity", () => {
       "ja/index.html",
       "licenses/index.html",
       "perfect-pitch-test/index.html",
+      "pitch-detector/index.html",
+      "pitch-shifter/index.html",
       "privacy/index.html",
       "reverse-audio/index.html",
       "reverse-challenges/index.html",

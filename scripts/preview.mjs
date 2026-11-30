@@ -5,6 +5,7 @@
  * - After 阁主 confirmed launch on 2026-11-16 in 剑主's chat, this server no longer
  *   adds X-Robots-Tag: noindex (local preview matches production robots headers).
  * - PRD §2.3: /voice-tuner/ (and /{locale}/voice-tuner/) → 301 to that locale's home; /en/… → 301 to unprefixed.
+ * - A directory path with no trailing slash → HTTP 308 to the slashed URL, matching live singmatch.app (2026-11-30).
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -26,6 +27,7 @@ const TYPES = {
   ".xml": "application/xml; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".wav": "audio/wav",
 };
 
 if (!fs.existsSync(dist)) {
@@ -67,7 +69,7 @@ const server = http.createServer((req, res) => {
   let file = path.join(dist, path.normalize(decoded));
   if (!file.startsWith(dist)) return send(res, 400, "Bad path");
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-    if (!pathname.endsWith("/")) return send(res, 301, "", undefined, { Location: pathname + "/" + search });
+    if (!pathname.endsWith("/")) return send(res, 308, "", undefined, { Location: pathname + "/" + search });
     file = path.join(file, "index.html");
   }
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, "Not found");

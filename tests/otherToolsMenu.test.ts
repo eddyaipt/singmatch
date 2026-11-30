@@ -278,7 +278,7 @@ describe("Other tools menu clicks", () => {
     menu.links[3].emit("keydown", { key: "Home" });
     expect(menu.doc.activeElement).toBe(menu.links[0]);
     menu.links[0].emit("keydown", { key: "End" });
-    expect(menu.doc.activeElement).toBe(menu.links[4]);
+    expect(menu.doc.activeElement).toBe(menu.links[menu.links.length - 1]);
     menu.doc.body.emit("pointerdown");
     expect(menu.list.hidden).toBe(true);
     expect(menu.button.getAttribute("aria-expanded")).toBe("false");

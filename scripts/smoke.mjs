@@ -21,7 +21,7 @@ const ok = (cond, msg) => {
 const get = (p) => fetch(base + p, { redirect: "manual" });
 
 try {
-  const pages = ["/", "/ja/", "/de/", "/es/", "/about/", "/privacy/", "/terms/", "/licenses/"];
+  const pages = ["/", "/ja/", "/de/", "/es/", "/about/", "/privacy/", "/terms/", "/licenses/", "/pitch-detector/", "/pitch-shifter/", "/reverse-audio/"];
   for (const p of pages) {
     const r = await get(p);
     const html = await r.text();
@@ -48,6 +48,15 @@ try {
   for (const [from, to] of [["/voice-tuner/", "/"], ["/voice-tuner", "/"], ["/de/voice-tuner/", "/de/"], ["/en/", "/"]]) {
     const r = await get(from);
     ok(r.status === 301 && r.headers.get("location") === to, `${from} → 301 ${r.headers.get("location")}`);
+  }
+  for (const [from, to] of [
+    ["/pitch-detector", "/pitch-detector/"],
+    ["/pitch-shifter", "/pitch-shifter/"],
+    ["/reverse-audio", "/reverse-audio/"],
+    ["/licenses", "/licenses/"],
+  ]) {
+    const r = await get(from);
+    ok(r.status === 308 && r.headers.get("location") === to, `${from} → 308 ${r.headers.get("location")}`);
   }
   // No language auto-redirect: Accept-Language must not change /
   const ja = await fetch(base + "/", { redirect: "manual", headers: { "Accept-Language": "ja-JP,ja;q=0.9" } });

@@ -27,6 +27,71 @@ export function reverseToolHtml(): string {
     </div>`;
 }
 
+export function pitchDetectorHtml(): string {
+  return `<div class="card rev-card pitch-card">
+      <p id="det-status" class="rev-status" role="status" aria-live="polite"></p>
+      <p id="det-file-meta" class="rev-note">Choose a local audio file to identify its pitch, or try the 1-second A4 sample (440 Hz). You will see a note name, frequency in Hertz, and cents when a reading is available.</p>
+      <div class="actions">
+        ${btn("det-choose", "Choose an audio file", false)}
+        <input id="det-file" class="rev-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" />
+        ${btn("det-sample", "Try a 1-second A4 sample (440 Hz)", false, " btn-primary")}
+        ${btn("det-clear", "Clear", true)}
+      </div>
+      <div id="det-results">
+        <p id="det-empty" class="rev-note">No file has been analyzed yet. The reading below stays empty until you choose a file or try the sample. This page does not use a microphone.</p>
+        <p id="det-help" class="rev-note" hidden>Frequency is shown first. The summary is the median of windows that passed the clarity gate. Choose a row, or use Freeze reading, to hold one set of values on screen.</p>
+        <div class="pitch-readout" id="det-readout">
+          <div class="pitch-cell"><div class="k">Frequency (Hz)</div><div class="v" id="det-hz">—</div></div>
+          <div class="pitch-cell"><div class="k">Note</div><div class="v" id="det-note">—</div></div>
+          <div class="pitch-cell"><div class="k">Cents</div><div class="v" id="det-cents">—</div></div>
+        </div>
+        <div class="actions">
+          ${btn("det-freeze", "Freeze reading", true)}
+          ${btn("det-release", "Release reading", true)}
+          <span id="det-frozen" class="rev-note"></span>
+        </div>
+        <p id="det-summary" class="rev-note"></p>
+        <div id="det-table-wrap" class="pitch-table-wrap" hidden>
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Frequency (Hz)</th><th>Note</th><th>Cents</th><th>Clarity</th></tr>
+            </thead>
+            <tbody id="det-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+export function pitchShifterHtml(): string {
+  return `<div class="card rev-card pitch-card">
+      <p id="sh-status" class="rev-status" role="status" aria-live="polite"></p>
+      <p id="sh-file-meta" class="rev-note">Choose a local audio file, or try the 1-second A4 sample (440 Hz), then set how many semitones to raise or lower its pitch. Shift, Preview, and Download stay off until a file is ready and, for the last two, until the shift has finished.</p>
+      <div class="actions">
+        ${btn("sh-choose", "Choose an audio file", false)}
+        <input id="sh-file" class="rev-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" />
+        ${btn("sh-sample", "Try a 1-second A4 sample (440 Hz)", false, " btn-primary")}
+      </div>
+      <label class="pitch-semi" for="sh-semi">Semitones
+        <input id="sh-semi" type="range" min="-12" max="12" step="1" value="0" />
+        <span id="sh-semi-label">0 (unison)</span>
+      </label>
+      <p class="rev-note">Positive values raise the pitch; negative values lower it. Each step is one semitone. This page's control runs from −12 to +12.</p>
+      <p class="rev-note">Pitch is shifted in semitones; the length of the clip stays the same. This page does not use playbackRate as a stand-in for a pitch-only change.</p>
+      <div class="actions">
+        ${btn("sh-process", "Shift and prepare preview", true, " btn-primary")}
+        ${btn("sh-play-orig", "Play original", true)}
+        ${btn("sh-preview", "Preview", true)}
+        ${btn("sh-stop", "Stop", true)}
+        ${btn("sh-download", "Download WAV", true)}
+        ${btn("sh-clear", "Clear", true)}
+      </div>
+      <p id="sh-preview-hint" class="rev-note">Preview will be available after the shifted audio is ready.</p>
+      <p class="rev-note">Save the shifted audio as a WAV file.</p>
+      <p class="rev-note">Large shifts can sound distorted. Listen to the preview before you keep a copy, if preview is available.</p>
+    </div>`;
+}
+
 export function wordToolHtml(): string {
   return `<div class="card word-card">
       <div id="word-round">

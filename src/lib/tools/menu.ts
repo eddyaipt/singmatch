@@ -12,6 +12,8 @@ export const OTHER_TOOL_LINKS: readonly ToolLink[] = [
   { page: "reverse-audio", href: "/reverse-audio/", label: "Reverse Audio" },
   { page: "guess-word", href: "/guess-the-word/", label: "Guess the Word" },
   { page: "reverse-challenges", href: "/reverse-challenges/", label: "Reverse Challenges" },
+  { page: "pitch-detector", href: "/pitch-detector/", label: "Pitch Detector" },
+  { page: "pitch-shifter", href: "/pitch-shifter/", label: "Pitch Shifter" },
 ];
 
 export function currentToolIndex(page: string): number | null {
