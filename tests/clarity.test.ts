@@ -1,15 +1,19 @@
 /**
  * Official Microsoft Clarity snippet on every public page.
  * Privacy and terms wording stay as they are; a later change on this branch
- * updates that copy. SITE.analytics stays "none" (in-memory event buffer only).
+ * updates that copy. SITE.analytics stays "none" (in-memory event buffer only);
+ * recorded events are also reported to the installed Clarity tag, which the site keeps
+ * in src/lib/analyticsSettings.ts (analyticsTags).
  */
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { analyticsSettings } from "../src/lib/analyticsSettings.ts";
 import { CLARITY_PROJECT_ID, SITE } from "../src/lib/config.ts";
 import { outputFile, PAGES, pageLocales } from "../src/lib/i18n.ts";
 import { clarityTrackingSnippet, renderPage } from "../src/lib/render.ts";
 import { COPY } from "../src/strings/copy.ts";
+import { track, trackedEvents } from "../src/lib/track.ts";
 
 const root = path.resolve(__dirname, "..");
 const SNIPPET = clarityTrackingSnippet();
@@ -84,5 +88,58 @@ describe("Microsoft Clarity", () => {
     expect(termsMain).not.toContain("Microsoft Clarity");
     expect(termsMain).toContain('datetime="2026-11-22"');
     expect(privacyMain).toContain('datetime="2026-11-28"');
+  });
+});
+
+describe("Event helper (src/lib/track.ts)", () => {
+  const trackSource = fs.readFileSync(path.join(root, "src/lib/track.ts"), "utf8");
+  const settingsSource = fs.readFileSync(path.join(root, "src/lib/analyticsSettings.ts"), "utf8");
+  const EVENT_CALL = 'window.clarity?.("event", name)';
+  const SET_CALL = 'window.clarity?.("set", "funnel_step", name)';
+
+  it("holds the Clarity tag in the site's own analytics settings file", () => {
+    expect(settingsSource).toContain("analyticsTags");
+    expect(settingsSource).toContain("zkq2w4lj43");
+    expect(analyticsSettings.analyticsTags).toContain(`clarity:${CLARITY_PROJECT_ID}`);
+  });
+
+  it("reads analyticsTags from that settings file", () => {
+    expect(trackSource).toContain('from "./analyticsSettings.ts"');
+    expect(trackSource).toContain("analyticsSettings.analyticsTags");
+  });
+
+  it("keeps the clarity calls literal, event before funnel_step", () => {
+    expect(trackSource).toContain(EVENT_CALL);
+    expect(trackSource).toContain(SET_CALL);
+    expect(trackSource.indexOf(EVENT_CALL)).toBeLessThan(trackSource.indexOf(SET_CALL));
+  });
+
+  it("reports every recorded event to window.clarity: event, then funnel_step", () => {
+    const calls: unknown[][] = [];
+    vi.stubGlobal("window", {
+      clarity: (...args: unknown[]) => {
+        calls.push(args);
+      },
+    });
+    try {
+      const before = trackedEvents().length;
+      track("task_start", { attempt_id: "attempt-1" });
+      track("task_complete");
+      expect(calls).toEqual([
+        ["event", "task_start"],
+        ["set", "funnel_step", "task_start"],
+        ["event", "task_complete"],
+        ["set", "funnel_step", "task_complete"],
+      ]);
+      expect(trackedEvents().length).toBe(before + 2);
+      expect(trackedEvents().at(-1)?.name).toBe("task_complete");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("still records the event when no Clarity queue is installed", () => {
+    expect(() => track("task_error", { reason: "too_large" })).not.toThrow();
+    expect(trackedEvents().at(-1)?.name).toBe("task_error");
   });
 });
