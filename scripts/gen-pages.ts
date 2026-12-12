@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { LOCALES, PAGES, outputFile, pageLocales } from "../src/lib/i18n.ts";
 import { renderPage } from "../src/lib/render.ts";
 import { llmsTxt, sitemapXml } from "../src/lib/sitefiles.ts";
+import { SITE } from "../src/lib/config.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -16,6 +17,37 @@ export function generatedFiles(): string[] {
   const out: string[] = [];
   for (const p of PAGES) for (const l of pageLocales(p)) out.push(outputFile(l.code, p));
   return out;
+}
+
+// Authored pages: hand-written HTML that ships in the build but is not a
+// renderPage() output (ja/voice-tuner/index.html, content date 2026-12-12).
+// They are registered in pages.json (vite.config.ts builds its inputs from it
+// and the audits iterate it) and appended to public/sitemap.xml with their
+// own content lastmod.
+const AUTHORED_PAGES: { file: string; url: string; lastmod: string }[] = [
+  { file: "ja/voice-tuner/index.html", url: "/ja/voice-tuner/", lastmod: "2026-12-12" },
+];
+
+function listedFiles(): string[] {
+  return [...generatedFiles(), ...AUTHORED_PAGES.map((p) => p.file)];
+}
+
+// The en home page is the hub for the authored Japanese guide. The link is
+// not part of the i18n copy, so it is stitched into the generated home page
+// after renderPage(); the stitch is idempotent (already-stitched is kept).
+const HOME_HUB_LINK = `        <li><a href="/ja/voice-tuner/" hreflang="ja" lang="ja">ボイスチューナーとは？（日本語ガイド）</a></li>`;
+
+function stitchHomeHubLink(html: string): string {
+  if (html.includes(`href="/ja/voice-tuner/"`)) return html;
+  const lastToolItem = `        <li><a href="/interval-ear-training/">Identify intervals</a></li>`;
+  return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_HUB_LINK}`) : html;
+}
+
+function sitemapWithAuthoredPages(): string {
+  const authored = AUTHORED_PAGES.map(
+    (p) => `  <url>\n    <loc>${SITE.origin}${p.url}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n  </url>\n`
+  ).join("");
+  return sitemapXml().replace("</urlset>", `${authored}</urlset>`);
 }
 
 // Remove previously generated locale/page folders (only ones we own).
@@ -35,9 +67,20 @@ const owned = new Set<string>([
   "guess-the-song",
   ...LOCALES.map((l) => l.code),
 ]);
+// Locale folders that also hold hand-written pages keep those subfolders;
+// only their generated entries are removed.
+const preservedUnderLocale = new Set<string>(["ja/voice-tuner"]);
 for (const name of owned) {
   const dir = path.join(root, name);
-  if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) fs.rmSync(dir, { recursive: true });
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+  if ([...preservedUnderLocale].some((p) => p.startsWith(`${name}/`))) {
+    for (const entry of fs.readdirSync(dir)) {
+      if (preservedUnderLocale.has(`${name}/${entry}`)) continue;
+      fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+    }
+    continue;
+  }
+  fs.rmSync(dir, { recursive: true });
 }
 
 for (const p of PAGES) {
@@ -45,11 +88,13 @@ for (const p of PAGES) {
     const rel = outputFile(l.code, p);
     const full = path.join(root, rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    fs.writeFileSync(full, renderPage(l.code, p));
+    const html = rel === "index.html" ? stitchHomeHubLink(renderPage(l.code, p)) : renderPage(l.code, p);
+    fs.writeFileSync(full, html);
   }
 }
-fs.writeFileSync(path.join(root, "pages.json"), JSON.stringify(generatedFiles(), null, 2) + "\n");
+fs.writeFileSync(path.join(root, "pages.json"), JSON.stringify(listedFiles(), null, 2) + "\n");
 // v4 GEO: site files generated from the copy JSON (copied to dist/ by Vite from public/).
-fs.writeFileSync(path.join(root, "public", "sitemap.xml"), sitemapXml());
+// public/sitemap.xml also lists the authored pages, each with its own content lastmod.
+fs.writeFileSync(path.join(root, "public", "sitemap.xml"), sitemapWithAuthoredPages());
 fs.writeFileSync(path.join(root, "public", "llms.txt"), llmsTxt());
-console.log(`generated ${generatedFiles().length} pages + public/sitemap.xml + public/llms.txt`);
+console.log(`generated ${generatedFiles().length} pages (${AUTHORED_PAGES.length} authored) + public/sitemap.xml + public/llms.txt`);
