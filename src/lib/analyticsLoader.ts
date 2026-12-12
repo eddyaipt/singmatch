@@ -17,6 +17,7 @@
 "use client";
 
 import { analyticsTags, type PlausibleTag } from "./analyticsSettings.ts";
+import { trackPageView } from "./track.ts";
 
 declare const __ANALYTICS_PRODUCTION_BUILD__: boolean;
 
@@ -109,5 +110,10 @@ export function analyticsLoaderHtml(): string {
 }
 
 // Module scripts execute after parsing, so document.head is ready here — the equivalent
-// of the platform kit's mount-effect call.
-if (typeof document !== "undefined") loadAnalyticsTags();
+// of the platform kit's mount-effect call. page_view is reported through the single
+// helper in src/lib/track.ts once per page, on preview and production; the owner's vendor
+// tags above still load on production builds only.
+if (typeof document !== "undefined") {
+  loadAnalyticsTags();
+  trackPageView();
+}
