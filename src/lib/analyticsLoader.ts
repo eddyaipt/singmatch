@@ -10,9 +10,9 @@
  * NEXT_PUBLIC_BUILD_ENV=production). The dev server, vitest and vite-node page
  * generation resolve it to false, so previews and development inject no analytics.
  *
- * Every tag is read from analyticsTags (lib/site-config.json, via analyticsSettings.ts):
- * no id is hardcoded here, each tag is injected only when its key is present, and every
- * URL in this file is one of the vendor addresses below.
+ * Every tag is read from analyticsTags (src/lib/analyticsSettings.ts, the site's own
+ * settings module): no id is hardcoded here, each tag is injected only when its key is
+ * present, and every URL in this file is one of the vendor addresses below.
  */
 "use client";
 
@@ -81,7 +81,7 @@ function loadCloudflareBeacon(token: string): void {
   });
 }
 
-/** Plausible: src and data-domain both come from the config, never hardcoded here. */
+/** Plausible: src and data-domain both come from the settings, never hardcoded here. */
 function loadPlausible(plausible: PlausibleTag): void {
   appendScript(plausible.src, { "data-domain": plausible.domain });
 }
