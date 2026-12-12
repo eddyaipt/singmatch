@@ -28,6 +28,9 @@ export function sitemapXml(): string {
     urlEntry("reverse-challenges", "en"),
     urlEntry("pitch-detector", "en"),
     urlEntry("pitch-shifter", "en"),
+    // /fine-pitch-test/ (added 2026-12-12): English-only landing variant. It is not a PageId in
+    // i18n.ts, so it is emitted directly with the same en + x-default alternates as the tool pages.
+    `  <url>\n    <loc>${esc(`${SITE.origin}/fine-pitch-test/`)}</loc>\n    <lastmod>2026-12-12</lastmod>\n    <xhtml:link rel="alternate" hreflang="en" href="${esc(`${SITE.origin}/fine-pitch-test/`)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${SITE.origin}/fine-pitch-test/`)}"/>\n  </url>`,
   ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
