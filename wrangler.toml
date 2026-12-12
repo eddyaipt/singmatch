@@ -29,3 +29,11 @@ pages_build_output_dir = "./dist"
 binding = "DB"
 database_name = "singmatch-events"
 database_id = "00000000-0000-0000-0000-000000000000"
+# Preview deployments (every non-main branch — what the Cloudflare Pages check
+# builds, and the environment QA reads shipsite_events from) must bind the same
+# database, per the plan's "Events" contract: the D1 serves preview and
+# production. Without preview_database_id the Deploy step could not apply the
+# DB binding to a preview deployment and failed. Same placeholder as above:
+# the deploy agent resolves both into the real singmatch-events database.
+# The binding is never dropped and no other id is invented.
+preview_database_id = "00000000-0000-0000-0000-000000000000"
