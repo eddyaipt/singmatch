@@ -5,6 +5,8 @@
  * (no v7 folder, per 阁主). Pages omit a robots meta (default is index,follow) and must not ship noindex.
  */
 import { CLARITY_PROJECT_ID, PRIVACY_LAST_UPDATED, SITE, TERMS_LAST_UPDATED } from "./config.ts";
+import { analyticsLoaderHtml } from "./analyticsLoader.ts";
+import { analyticsTags } from "./analyticsSettings.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
 import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
 import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
@@ -280,8 +282,10 @@ export function socialTags(locale: string, page: PageId): string[] {
  * Official Microsoft Clarity manual install snippet (Settings → Setup → Get tracking code).
  * https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup
  * The loader requests https://www.clarity.ms/tag/<project id>. Injected once from renderPage.
+ * The project id comes from analyticsTags.clarity (lib/site-config.json — Shipsite keeps it
+ * current, so a later id change needs no code); CLARITY_PROJECT_ID stays as the fallback.
  */
-export function clarityTrackingSnippet(projectId: string = CLARITY_PROJECT_ID): string {
+export function clarityTrackingSnippet(projectId: string = analyticsTags.clarity ?? CLARITY_PROJECT_ID): string {
   if (!/^[a-z0-9]+$/.test(projectId)) throw new Error(`Clarity project id must be lowercase alphanumeric: ${projectId}`);
   return `<script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -292,11 +296,45 @@ export function clarityTrackingSnippet(projectId: string = CLARITY_PROJECT_ID): 
     </script>`;
 }
 
+/**
+ * Vendor hosts the owner's analytics tags load from; the production CSP allows them in
+ * script-src/frame-src on every generated page. The page's own code stays 'self' plus
+ * the inline Clarity bootstrap ('unsafe-inline') this renderer has always emitted, and
+ * with no default-src everything else the tool itself uses stays unrestricted.
+ */
+const ANALYTICS_CSP_HOSTS = [
+  "https://www.googletagmanager.com",
+  "https://*.google-analytics.com",
+  "https://*.clarity.ms",
+  "https://static.cloudflareinsights.com",
+  "https://cloudflareinsights.com",
+];
+
+/** The Plausible script's host, read from analyticsTags.plausible.src (never a literal). */
+function plausibleCspHost(): string | null {
+  const src = analyticsTags.plausible?.src;
+  if (!src) return null;
+  try {
+    return `https://${new URL(src).host}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Production CSP allowing the analytics vendors in script-src/frame-src. */
+export function analyticsCsp(): string {
+  const hosts = [...ANALYTICS_CSP_HOSTS];
+  const plausible = plausibleCspHost();
+  if (plausible) hosts.push(plausible);
+  return `script-src 'self' 'unsafe-inline' blob: ${hosts.join(" ")}; frame-src ${hosts.join(" ")}`;
+}
+
 export function headTags(locale: string, page: PageId): string {
   const t = getStrings(locale);
   const lines = [
     `<meta charset="utf-8" />`,
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+    `<meta http-equiv="Content-Security-Policy" content="${esc(analyticsCsp())}" />`,
     `<title>${esc(pageTitle(t, page))}</title>`,
   ];
   const description = page === "home" ? t["meta.description"] : listeningCopy(page)?.description ?? toolCopy(page)?.description;
@@ -738,6 +776,7 @@ export function renderPage(locale: string, page: PageId): string {
     ${headTags(locale, page)}
     <link rel="stylesheet" href="/src/styles/main.css" />${pageScripts(page)}
     ${clarityTrackingSnippet()}
+    ${analyticsLoaderHtml()}
   </head>
   <body data-page="${page}" data-locale="${locale}">
   ${header(locale, page, t)}
