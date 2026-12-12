@@ -7,12 +7,14 @@
  * 405; with this file the route is served by Pages Functions on preview and
  * production.
  *
- * The accepted event is written to shipsite_events in the site's D1, bound as DB in
- * wrangler.toml (database singmatch-events; Shipsite swaps the placeholder
- * database_id for the real one before the deploy). A missing binding or a failed
- * write never fails the request: recordEvent() only reports whether the row was
- * stored, so the 202 ack — and the browser-side reporting — stay the same either
- * way.
+ * The accepted event is written to shipsite_events in the site's D1. The database
+ * (named singmatch-events) is bound to the Pages project as DB by Shipsite's
+ * deployment step — the repository can neither create a D1 database nor carry a
+ * usable database_id (a placeholder id in wrangler.toml failed the site's own
+ * Pages deploy validation, so no binding is declared there; see wrangler.toml).
+ * A missing binding or a failed write never fails the request: recordEvent() only
+ * reports whether the row was stored, so the 202 ack — and the browser-side
+ * reporting — stay the same either way.
  *
  * Dependency-free on purpose: no imports (nothing from src/), no DOM assumptions —
  * this file is bundled by the Pages Functions build (workerd), not by Vite.
@@ -127,8 +129,9 @@ function newEventId(): string {
 }
 
 /**
- * One insert into shipsite_events in the site's D1 (bound as DB in wrangler.toml;
- * the table comes from migrations/0001_shipsite_events.sql). The row: id "evt_"
+ * One insert into shipsite_events in the site's D1 (bound as DB by Shipsite's
+ * deployment step; the table comes from migrations/0001_shipsite_events.sql).
+ * The row: id "evt_"
  * plus 16 lowercase hex (never "evs_", that prefix is the Worker's own rows), name,
  * path, props as JSON text, occurred_at the server's ISO time, sid as sent ("" in
  * aggregate mode). Returns whether the row was stored — false when the DB binding
