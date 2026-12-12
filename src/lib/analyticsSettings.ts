@@ -1,13 +1,17 @@
 /**
  * The site's own analytics settings — the single place this repository keeps the ids of
- * the measurement tags it loads, plus the measurement mode. Shipsite manages no
- * lib/site-config.json here (and none may be created), so the supplied ids are stored
- * once in the site's own settings: the Clarity project id stays in src/lib/config.ts —
- * still the render.ts fallback — and this module derives the tags from it, so a later
- * id change needs no code beyond that one constant. Consumers:
+ * the measurement tags it loads, plus the measurement mode. The ids are the ones
+ * Shipsite supplied, stored once in the site's own settings file lib/site-config.json
+ * (already in the repository; Shipsite manages no lib/site-config.json here and none is
+ * introduced elsewhere): this module imports that file at its existing path and derives
+ * every consumer-facing shape from it, so a later id change needs no code change. The
+ * Clarity project id also stays in src/lib/config.ts as CLARITY_PROJECT_ID — still the
+ * id render.ts's official manual snippet loads — and tests/clarity.test.ts asserts the
+ * tag derived here stays identical to it, so the two can never drift apart silently.
+ * Consumers:
  *
- * - analyticsTags — the owner's tags keyed by vendor; src/lib/analyticsLoader.ts and
- *   src/lib/render.ts load/render them (the loader on production builds only);
+ * - analyticsTags — the owner's tags keyed by vendor, exactly as lib/site-config.json
+ *   lists them; src/lib/analyticsLoader.ts loads each one on production builds only;
  * - analyticsSettings.analyticsTags — the derived "<kind>:<id>" list src/lib/track.ts
  *   reads to report every recorded event to each kind listed there (Clarity is the kind
  *   it reports to). tests/clarity.test.ts asserts the Clarity id stays identical to
@@ -16,9 +20,14 @@
  *   measures "aggregate": every event is an anonymous count, no sid is sent, and
  *   nothing is kept in the browser (no cookie, no sessionStorage, no localStorage).
  *   "session" waits for the site's consent control (none exists yet); "none" sends no
- *   analytics at all.
+ *   analytics at all;
+ * - measurementConfigured — whether the settings configure measurement at all: a mode
+ *   other than "none" and at least one tag present in lib/site-config.json. Events
+ *   that are not configured are never sent: src/lib/analyticsLoader.ts starts the
+ *   site_events helper only when this is true, and src/lib/track.ts reports nothing
+ *   when it is false.
  */
-import { CLARITY_PROJECT_ID } from "./config.ts";
+import siteConfigJson from "../../lib/site-config.json";
 
 /** Plausible script location and the site domain it measures (when the owner adds it). */
 export interface PlausibleTag {
@@ -51,13 +60,19 @@ export type MeasurementMode = "none" | "aggregate" | "session";
  */
 export const measurementMode: MeasurementMode = "aggregate";
 
-/** The owner's analytics tags, read once from the site's own settings. */
-export const analyticsTags: AnalyticsTags = {
-  clarity: CLARITY_PROJECT_ID,
-};
+/** The owner's analytics tags, read from the site's own settings (lib/site-config.json). */
+export const analyticsTags: AnalyticsTags = siteConfigJson.analyticsTags;
 
 /** The site config shape other modules read (analyticsTags is its only member). */
 export const siteConfig: SiteConfig = { analyticsTags };
+
+/**
+ * True when the site's own settings configure measurement at all: a mode other than
+ * "none" and at least one tag present in lib/site-config.json. When this is false the
+ * loader starts nothing and track() reports nothing — measurement is a no-op.
+ */
+export const measurementConfigured: boolean =
+  measurementMode !== "none" && Object.values(analyticsTags).some((tag) => Boolean(tag));
 
 /** Shape consumed by src/lib/track.ts: "<kind>:<id>" strings. */
 export interface AnalyticsSettings {
@@ -65,8 +80,9 @@ export interface AnalyticsSettings {
 }
 
 /**
- * Derived from analyticsTags so the ids stay identical to the config: Clarity is the one
- * kind track.ts reports to, and the loader loads the tags themselves in the browser.
+ * Derived from analyticsTags so the ids stay identical to the settings file: Clarity is
+ * the one kind track.ts reports to, and the loader loads the tags themselves in the
+ * browser.
  */
 export const analyticsSettings: AnalyticsSettings = {
   analyticsTags: analyticsTags.clarity ? [`clarity:${analyticsTags.clarity}`] : [],
