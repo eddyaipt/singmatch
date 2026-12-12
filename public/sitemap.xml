@@ -78,4 +78,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/pitch-shifter/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/pitch-shifter/"/>
   </url>
+  <url>
+    <loc>https://singmatch.app/fine-pitch-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singmatch.app/fine-pitch-test/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://singmatch.app/fine-pitch-test/"/>
+  </url>
 </urlset>

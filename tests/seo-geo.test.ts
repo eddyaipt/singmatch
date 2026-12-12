@@ -210,10 +210,11 @@ describe("JSON-LD", () => {
       expect(privacy).toContain("that Stop does not stop the microphone stream");
       expect(terms).toContain("listen-and-sing-back match test");
       const mods = [...sitemapXml().matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-      expect(mods.length).toBe(11);
+      expect(mods.length).toBe(12);
       expect(mods.slice(0, 6)).toEqual(["2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22", "2026-11-22"]);
       expect(mods.slice(6, 9)).toEqual(["2026-11-26", "2026-11-26", "2026-11-26"]);
-      expect(mods.slice(9)).toEqual(["2026-11-30", "2026-11-30"]);
+      expect(mods.slice(9, 11)).toEqual(["2026-11-30", "2026-11-30"]);
+      expect(mods.slice(11)).toEqual(["2026-12-12"]);
     } finally {
       if (prev === undefined) delete process.env.BUILD_DATE;
       else process.env.BUILD_DATE = prev;
@@ -402,6 +403,7 @@ describe("sitemap.xml / llms.txt / robots.txt", () => {
       `${O}/reverse-challenges/`,
       `${O}/pitch-detector/`,
       `${O}/pitch-shifter/`,
+      `${O}/fine-pitch-test/`,
     ]);
     expect(x).not.toContain("/guess-the-song/");
     const urls = x.split("<url>").slice(1);
