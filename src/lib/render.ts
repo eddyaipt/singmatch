@@ -282,8 +282,9 @@ export function socialTags(locale: string, page: PageId): string[] {
  * Official Microsoft Clarity manual install snippet (Settings → Setup → Get tracking code).
  * https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup
  * The loader requests https://www.clarity.ms/tag/<project id>. Injected once from renderPage.
- * The project id comes from analyticsTags.clarity (lib/site-config.json — Shipsite keeps it
- * current, so a later id change needs no code); CLARITY_PROJECT_ID stays as the fallback.
+ * The project id comes from analyticsTags.clarity (src/lib/analyticsSettings.ts — the
+ * site's own settings, so a later id change needs no code); CLARITY_PROJECT_ID stays as
+ * the fallback.
  */
 export function clarityTrackingSnippet(projectId: string = analyticsTags.clarity ?? CLARITY_PROJECT_ID): string {
   if (!/^[a-z0-9]+$/.test(projectId)) throw new Error(`Clarity project id must be lowercase alphanumeric: ${projectId}`);
