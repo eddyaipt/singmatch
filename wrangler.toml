@@ -17,3 +17,15 @@
 name = "singmatch-git"
 compatibility_date = "2026-11-16"
 pages_build_output_dir = "./dist"
+
+# Shipsite events D1 (owner-accounts.md, "Events"). The POST /api/_site/events
+# route writes browser events into shipsite_events in this database; the
+# migration in migrations/0001_shipsite_events.sql creates the table.
+# database_id is a placeholder: the deploy agent resolves it into the real
+# database named singmatch-events in the owner's account (finding it first,
+# else creating it). The binding must never be dropped to get a deploy
+# through. Still no account_id, tokens or deploy script in this file.
+[[d1_databases]]
+binding = "DB"
+database_name = "singmatch-events"
+database_id = "00000000-0000-0000-0000-000000000000"
