@@ -7,10 +7,12 @@
  * 405; with this file the route is served by Pages Functions on preview and
  * production.
  *
- * Accept-only for now: the D1 binding that backs shipsite_events is added to the
- * project separately, so this handler performs no side effects yet. The insert goes
- * in recordEvent() below once the binding is confirmed; the 202 ack does not depend
- * on it, so the browser-side reporting does not change when the write lands.
+ * The accepted event is written to shipsite_events in the site's D1, bound as DB in
+ * wrangler.toml (database singmatch-events; Shipsite swaps the placeholder
+ * database_id for the real one before the deploy). A missing binding or a failed
+ * write never fails the request: recordEvent() only reports whether the row was
+ * stored, so the 202 ack — and the browser-side reporting — stay the same either
+ * way.
  *
  * Dependency-free on purpose: no imports (nothing from src/), no DOM assumptions —
  * this file is bundled by the Pages Functions build (workerd), not by Vite.
@@ -110,22 +112,41 @@ async function parseEvent(
   };
 }
 
+/** Minimal shape of the D1 binding this Function uses (no @cloudflare/workers-types import). */
+interface D1Like {
+  prepare(query: string): { bind(...values: unknown[]): { run(): Promise<unknown> } };
+}
+
+/** "evt_" plus 16 lowercase hex characters, from crypto.getRandomValues (8 bytes). */
+function newEventId(): string {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let hex = "";
+  for (const byte of bytes) hex += byte.toString(16).padStart(2, "0");
+  return `evt_${hex}`;
+}
+
 /**
- * Where the D1 insert lands once the site's events binding exists on the project
- * (binding and the migrations/ entry are added separately; table shipsite_events).
- * Returns whether the row was stored — false today: events are accepted without
- * side effects until the binding is confirmed. The eventual row: id "evt_" plus 16
- * lowercase hex (never "evs_", that prefix is the Worker's own rows), name, path,
- * props as JSON text, occurred_at the server's ISO time, sid as sent ("" aggregate).
+ * One insert into shipsite_events in the site's D1 (bound as DB in wrangler.toml;
+ * the table comes from migrations/0001_shipsite_events.sql). The row: id "evt_"
+ * plus 16 lowercase hex (never "evs_", that prefix is the Worker's own rows), name,
+ * path, props as JSON text, occurred_at the server's ISO time, sid as sent ("" in
+ * aggregate mode). Returns whether the row was stored — false when the DB binding
+ * is absent or the write fails, so a measurement outage never becomes a failed
+ * request and the page's reporting does not change.
  */
-async function recordEvent(_env: Record<string, unknown>, _event: EventBody): Promise<boolean> {
-  // Future insert against the D1 binding, roughly (binding name from wrangler.toml):
-  //   const db = _env["singmatch-events"] as D1Database;
-  //   await db
-  //     .prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-  //     .bind(newEventId("evt_"), _event.name, _event.path, JSON.stringify(_event.props), new Date().toISOString(), _event.sid)
-  //     .run();
-  return false;
+async function recordEvent(env: Record<string, unknown>, event: EventBody): Promise<boolean> {
+  const db = env.DB as D1Like | undefined;
+  if (!db || typeof db.prepare !== "function") return false;
+  try {
+    await db
+      .prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+      .bind(newEventId(), event.name, event.path, JSON.stringify(event.props), new Date().toISOString(), event.sid)
+      .run();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
