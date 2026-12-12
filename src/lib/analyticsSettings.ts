@@ -27,7 +27,15 @@
  *   site_events helper only when this is true, and src/lib/track.ts reports nothing
  *   when it is false.
  */
-import siteConfigJson from "../../lib/site-config.json";
+// lib/site-config.json is the site's own settings file and stays the single source of
+// the ids. It sits at the repository root, outside the tsconfig "include" list (which
+// covers src/, tests/, scripts/*.ts, vite.config.ts and i18n-copy/*.json), so the JSON
+// module itself is never a program root file and a given TypeScript setup can type or
+// include it differently from the bundler that resolves it at build time. The value
+// read below is therefore asserted to an explicit shape (SiteSettingsJson), so the
+// type check does not depend on how the JSON module happens to be inferred.
+// @ts-ignore -- JSON import outside the tsconfig include list; see the note above.
+import siteConfigJsonRaw from "../../lib/site-config.json";
 
 /** Plausible script location and the site domain it measures (when the owner adds it). */
 export interface PlausibleTag {
@@ -60,8 +68,11 @@ export type MeasurementMode = "none" | "aggregate" | "session";
  */
 export const measurementMode: MeasurementMode = "aggregate";
 
+/** The one shape this module reads out of lib/site-config.json (see the import note). */
+type SiteSettingsJson = { analyticsTags: AnalyticsTags };
+
 /** The owner's analytics tags, read from the site's own settings (lib/site-config.json). */
-export const analyticsTags: AnalyticsTags = siteConfigJson.analyticsTags;
+export const analyticsTags: AnalyticsTags = (siteConfigJsonRaw as SiteSettingsJson).analyticsTags;
 
 /** The site config shape other modules read (analyticsTags is its only member). */
 export const siteConfig: SiteConfig = { analyticsTags };
