@@ -20,11 +20,28 @@ export function generatedFiles(): string[] {
 }
 
 // Authored pages: hand-written HTML that ships in the build but is not a
-// renderPage() output (ja/voice-tuner/index.html, content date 2026-12-12).
-// They are registered in pages.json (vite.config.ts builds its inputs from it
-// and the audits iterate it) and appended to public/sitemap.xml with their
-// own content lastmod.
-const AUTHORED_PAGES: { file: string; url: string; lastmod: string }[] = [
+// renderPage() output (fine-pitch-test/index.html and ja/voice-tuner/index.html,
+// content date 2026-12-12). They are registered in pages.json (vite.config.ts
+// builds its inputs from it and the audits iterate it) and appended to
+// public/sitemap.xml with their own content lastmod; optional `alts` entries
+// render the same xhtml:link hreflang block the generated tool pages carry.
+// Their folders stay out of the `owned` deletion set above so `npm run gen`
+// never deletes the hand-written files.
+const AUTHORED_PAGES: {
+  file: string;
+  url: string;
+  lastmod: string;
+  alts?: { hreflang: string; href: string }[];
+}[] = [
+  {
+    file: "fine-pitch-test/index.html",
+    url: "/fine-pitch-test/",
+    lastmod: "2026-12-12",
+    alts: [
+      { hreflang: "en", href: "/fine-pitch-test/" },
+      { hreflang: "x-default", href: "/fine-pitch-test/" },
+    ],
+  },
   { file: "ja/voice-tuner/index.html", url: "/ja/voice-tuner/", lastmod: "2026-12-12" },
 ];
 
@@ -43,10 +60,25 @@ function stitchHomeHubLink(html: string): string {
   return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_HUB_LINK}`) : html;
 }
 
+// Same idempotent stitch for the authored fine pitch test landing page: the
+// home page must keep a visible link to /fine-pitch-test/ even if the
+// renderer's tool list or the i18n copy changes underneath it.
+const HOME_FINE_PITCH_LINK = `        <li><a href="/fine-pitch-test/">Fine pitch test: how in tune are you?</a></li>`;
+
+function stitchHomeFinePitchLink(html: string): string {
+  if (html.includes(`href="/fine-pitch-test/"`)) return html;
+  const lastToolItem = `        <li><a href="/interval-ear-training/">Identify intervals</a></li>`;
+  return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_FINE_PITCH_LINK}`) : html;
+}
+
 function sitemapWithAuthoredPages(): string {
-  const authored = AUTHORED_PAGES.map(
-    (p) => `  <url>\n    <loc>${SITE.origin}${p.url}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n  </url>\n`
-  ).join("");
+  const authored = AUTHORED_PAGES.map((p) => {
+    const alts = (p.alts ?? [])
+      .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${SITE.origin}${a.href}"/>`)
+      .join("\n");
+    const altBlock = alts ? `\n${alts}` : "";
+    return `  <url>\n    <loc>${SITE.origin}${p.url}</loc>\n    <lastmod>${p.lastmod}</lastmod>${altBlock}\n  </url>\n`;
+  }).join("");
   return sitemapXml().replace("</urlset>", `${authored}</urlset>`);
 }
 
@@ -88,7 +120,8 @@ for (const p of PAGES) {
     const rel = outputFile(l.code, p);
     const full = path.join(root, rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    const html = rel === "index.html" ? stitchHomeHubLink(renderPage(l.code, p)) : renderPage(l.code, p);
+    const html =
+      rel === "index.html" ? stitchHomeFinePitchLink(stitchHomeHubLink(renderPage(l.code, p))) : renderPage(l.code, p);
     fs.writeFileSync(full, html);
   }
 }
