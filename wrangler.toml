@@ -18,15 +18,27 @@ name = "singmatch-git"
 compatibility_date = "2026-11-16"
 pages_build_output_dir = "./dist"
 
-# D1 database for the measurement events table (migrations/0001_shipsite_events.sql).
-# No D1 binding existed before this one, so it is declared here: the binding is "DB"
-# (the measurement plan's D1 binding; Cloudflare binding names must be valid
-# JavaScript identifiers, so a hyphenated name like "singmatch-events" cannot be a
-# binding — that string is the database's name below). database_id is a placeholder
-# because the actual D1 database cannot be created from the repository: Shipsite
-# creates the real database (named singmatch-events) and replaces this id before
-# the deploy. The binding itself stays unchanged through the deploy.
-[[d1_databases]]
-binding = "DB"
-database_name = "singmatch-events"
-database_id = "00000000-0000-0000-0000-000000000000"
+# D1 for the measurement events table (migrations/0001_shipsite_events.sql, written
+# by POST /api/_site/events in functions/api/_site/events.ts). Deliberately NOT
+# declared as a [[d1_databases]] entry here: a D1 binding must carry the real
+# database_id, and this repository can neither create the D1 database nor ship a
+# usable id. The entry this change carried before used the placeholder id
+# 00000000-0000-0000-0000-000000000000; Cloudflare validates bindings when a
+# deployment is published, that id references no database in the account, so the
+# site's own Pages deployment failed binding validation — the "Deploy failed"
+# result recorded on this change's commits (ea38c2f). With no binding declared,
+# the deployable configuration is valid again.
+#
+# The D1 binding is applied by Shipsite's deployment step instead, which handles
+# deployment separately from this repository: it creates/uses the D1 database
+# named singmatch-events, binds it to the Pages project as DB (the measurement
+# plan's binding name; a binding name must be a valid JavaScript identifier, so
+# the hyphenated database name cannot be the binding), applies
+# migrations/0001_shipsite_events.sql to that database, and keeps the binding
+# unchanged through deploys. Once the database exists, a later change that knows
+# its real database_id may declare the binding here again.
+#
+# functions/api/_site/events.ts treats a missing DB binding as a soft failure and
+# answers 202 with stored:false, so the measurement route stays healthy — a 2xx
+# for events it accepts, a 400 for bodies it refuses, never 404/405 on POST —
+# whether or not the binding is in place yet.
