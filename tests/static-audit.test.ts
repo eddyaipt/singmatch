@@ -19,13 +19,17 @@ const files = walk(root).filter((f) => /\.(ts|css)$/.test(f));
 const code = (f: string) => fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 describe("no upload / record / storage channels in src/", () => {
-  it("no XHR, WebSocket, sendBeacon, EventSource, MediaRecorder, storage, cookies, image beacons", () => {
-    const banned = /XMLHttpRequest|WebSocket|sendBeacon|EventSource|MediaRecorder|localStorage|sessionStorage|indexedDB|document\.cookie|new Image\(|RTCPeerConnection/;
+  it("no XHR, WebSocket, EventSource, MediaRecorder, storage, cookies, image beacons", () => {
+    // sendBeacon is allowed in the one measurement helper (checked below): the plan's
+    // site_events POST carries event names and short props, never audio or page content.
+    const banned = /XMLHttpRequest|WebSocket|EventSource|MediaRecorder|localStorage|sessionStorage|indexedDB|document\.cookie|new Image\(|RTCPeerConnection/;
     for (const f of files) expect(banned.test(code(f)), f).toBe(false);
   });
-  it("fetch() appears only in the K3 sample loader, which is disabled (sampleBaseUrl = null)", () => {
-    const withFetch = files.filter((f) => /\bfetch\(/.test(code(f))).map((f) => path.relative(root, f));
-    expect(withFetch).toEqual(["audio/tone.ts"]);
+  it("fetch()/sendBeacon appear only in the measurement helper (JSON events to /api/_site/events) and the disabled K3 sample loader", () => {
+    const withNet = files.filter((f) => /\bfetch\(|sendBeacon/.test(code(f))).map((f) => path.relative(root, f));
+    expect(withNet.sort()).toEqual(["audio/tone.ts", "lib/track.ts"]);
+    const trackSource = fs.readFileSync(path.join(root, "lib/track.ts"), "utf8");
+    expect(trackSource).toContain('"/api/_site/events"');
     expect(TONES.sampleBaseUrl).toBeNull();
   });
   it("getUserMedia strict constraints: echoCancellation/noiseSuppression/autoGainControl all false", () => {
