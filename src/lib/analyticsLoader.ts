@@ -1,7 +1,10 @@
 /**
  * Client-side analytics loader — this static site's equivalent of the platform kit's
  * "use client" analytics component: an ordinary module that renders nothing and, once
- * per page after mount, appends the owner's measurement tags to document.head.
+ * per page after mount, appends the owner's measurement tags to document.head and
+ * starts the site's site_events helper (startSiteEvents, src/lib/track.ts), which
+ * reports page_view once per page view and the plan's key events as POST
+ * /api/_site/events into the shipsite_events D1 table.
  * render.ts puts its <script type="module"> tag in every generated page's head, and
  * module scripts execute after the document is parsed — the mount-effect equivalent.
  *
@@ -16,7 +19,8 @@
  */
 "use client";
 
-import { analyticsTags, type PlausibleTag } from "./analyticsSettings.ts";
+import { analyticsTags, measurementConfigured, type PlausibleTag } from "./analyticsSettings.ts";
+import { startSiteEvents } from "./track.ts";
 
 declare const __ANALYTICS_PRODUCTION_BUILD__: boolean;
 
@@ -86,7 +90,12 @@ function loadPlausible(plausible: PlausibleTag): void {
   appendScript(plausible.src, { "data-domain": plausible.domain });
 }
 
-/** Inject each owner tag once per page, on the production build only. */
+/**
+ * Inject each owner tag once per page, on the production build only, then start the
+ * site_events helper on the same gate: it reports page_view once per page view and the
+ * plan's key events as POST /api/_site/events, and is a no-op when the settings
+ * configure no measurement (measurementConfigured) or this is not a production build.
+ */
 export function loadAnalyticsTags(): void {
   if (loaded) return;
   if (typeof document === "undefined") return;
@@ -98,6 +107,7 @@ export function loadAnalyticsTags(): void {
   if (analyticsTags.cloudflare) loadCloudflareBeacon(analyticsTags.cloudflare);
   const plausible = analyticsTags.plausible;
   if (plausible?.src && plausible.domain) loadPlausible(plausible);
+  if (measurementConfigured) startSiteEvents();
 }
 
 /**

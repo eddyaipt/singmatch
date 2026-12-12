@@ -5,8 +5,10 @@
  * page_view is emitted once per page view:
  *
  * - page_view — emitted here once at module init (src/main.ts imports this module on
- *   every generated page, and module code evaluates once per document), so repeated
- *   renders never send a second one; a manual track("page_view") deduplicates onto it.
+ *   every generated page, and module code evaluates once per document; the analytics
+ *   loader starts the same helper via startSiteEvents() on the production build), so
+ *   repeated renders never send a second one; a manual track("page_view") deduplicates
+ *   onto it.
  *   Props carry entrance: true when the page opens a visit (empty or cross-host
  *   referrer, not a reload) plus the referrer host and utm_source when there is one.
  * - export — reported when the visitor actually presses a download (a[download] or an
@@ -32,7 +34,7 @@
  * control), so aggregate is the mode the endpoint's empty-sid case covers; a session
  * mode would read the consented visit id where currentSid() sits below.
  */
-import { analyticsSettings, analyticsTags, measurementMode } from "./analyticsSettings.ts";
+import { analyticsSettings, analyticsTags, measurementConfigured } from "./analyticsSettings.ts";
 
 export interface TrackedEvent {
   name: string;
@@ -68,9 +70,14 @@ function inBrowser(): boolean {
   return typeof document !== "undefined" && typeof window !== "undefined";
 }
 
-/** "none" sends no analytics at all; "aggregate" and "session" do. */
+/**
+ * True only when the site's own settings configure measurement at all — a mode other
+ * than "none" and at least one tag present in lib/site-config.json (see
+ * measurementConfigured in src/lib/analyticsSettings.ts). "none" sends no analytics at
+ * all; an unconfigured settings file reports nothing either.
+ */
 function measurementOn(): boolean {
-  return measurementMode !== "none";
+  return measurementConfigured;
 }
 
 /**
@@ -155,7 +162,11 @@ function emitPageView(): void {
  * element marked data-shipsite-export. A capture-phase listener sees the press before
  * any navigation; unless the press happens, nothing is reported.
  */
+let exportsListened = false;
+
 function listenForExports(): void {
+  if (exportsListened) return;
+  exportsListened = true;
   document.addEventListener(
     "click",
     (event: MouseEvent) => {
@@ -197,10 +208,24 @@ export function trackedEvents(): readonly TrackedEvent[] {
   return buffer;
 }
 
-// Module init — runs once per page (src/main.ts imports this module on every generated
-// page). Repeated renders re-run app code, never this module, so page_view goes out
-// exactly once per page view.
-if (inBrowser()) {
+/**
+ * Start the site_events helper: one page_view per page view plus the export listener —
+ * the entry src/lib/analyticsLoader.ts calls on the production build (after its
+ * __ANALYTICS_PRODUCTION_BUILD__ gate), so the loader code path itself reports
+ * page_view and the plan's key events to POST /api/_site/events into shipsite_events.
+ * Idempotent: the module init below already runs it wherever this module is imported
+ * (src/main.ts on the tool pages), and emitPageView/listenForExports deduplicate, so
+ * page_view still goes out exactly once per page view whether the loader, main.ts or
+ * both ran.
+ */
+export function startSiteEvents(): void {
+  if (!inBrowser()) return;
   emitPageView();
   listenForExports();
 }
+
+// Module init — runs once per page (src/main.ts imports this module on every generated
+// page; src/lib/analyticsLoader.ts starts the same helper on the production build).
+// Repeated renders re-run app code, never this module, so page_view goes out exactly
+// once per page view.
+startSiteEvents();
