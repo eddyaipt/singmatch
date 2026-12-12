@@ -17,3 +17,13 @@
 name = "singmatch-git"
 compatibility_date = "2026-11-16"
 pages_build_output_dir = "./dist"
+
+# D1 database for the measurement events table (migrations/0001_shipsite_events.sql).
+# No D1 binding existed before this one. database_id is a placeholder because the
+# actual D1 database cannot be created from the repository: Shipsite creates the
+# real database (named singmatch-events) and replaces this id before the deploy.
+# The binding itself stays unchanged through the deploy.
+[[d1_databases]]
+binding = "singmatch-events"
+database_name = "singmatch-events"
+database_id = "00000000-0000-0000-0000-000000000000"
