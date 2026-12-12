@@ -2,6 +2,9 @@
 /**
  * Post-build guard: every built page exists and is indexable (no noindex), robots.txt
  * allows /, sitemap line is present, and closed-gate copy values are absent from the JS bundle.
+ * The owner's analytics tags (lib/site-config.json → analyticsTags) are allowed exactly one
+ * footprint per page: the CSP meta that allows their vendor hosts. Tracking/ads markers
+ * outside that meta, or a second clarity.ms reference, still fail the build.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,10 +44,17 @@ for (const p of pages) {
   if (/no ads|ad-free|ad free|広告なし|広告ゼロ|werbefrei|ohne werbung|keine werbung|sin anuncios|sin publicidad/i.test(html)) {
     fail(`banned 'no ads' wording ${p}`);
   }
-  if (/googletagmanager|google-analytics|gtag\(|adsbygoogle|plausible|umami/i.test(html)) {
+  // The owner's analytics tags (lib/site-config.json → analyticsTags) leave exactly one
+  // footprint per built page: the CSP meta allowing their vendor hosts (render.ts headTags on
+  // generated pages; the vite singmatch-analytics-html plugin on ja/voice-tuner). Strip that
+  // meta before the marker checks: tracking/ads markers anywhere else, or a second clarity.ms
+  // reference, still fail the build.
+  const cspMeta = html.match(/<meta\b[^>]*\bhttp-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0] ?? "";
+  const htmlWithoutCsp = cspMeta ? html.replace(cspMeta, "") : html;
+  if (/googletagmanager|google-analytics|gtag\(|adsbygoogle|plausible|umami/i.test(htmlWithoutCsp)) {
     fail(`tracking/ads marker found ${p}`);
   }
-  const clarityHits = html.match(/clarity\.ms/g) ?? [];
+  const clarityHits = htmlWithoutCsp.match(/clarity\.ms/g) ?? [];
   if (clarityHits.length !== 1) fail(`expected exactly one clarity.ms reference in ${p}, found ${clarityHits.length}`);
   const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
   if (!head.includes('t.src="https://www.clarity.ms/tag/"+i;')) fail(`official Clarity loader missing ${p}`);
@@ -196,5 +206,5 @@ for (const p of ["index.html", "ja/index.html", "de/index.html", "es/index.html"
 
 if (bad) process.exit(1);
 console.log(
-  `check-dist OK: ${pages.length} pages indexable (no noindex meta), robots Allow: / + Sitemap: https://singmatch.app/sitemap.xml, no X-Robots-Tag noindex, gated copy absent from bundle, sitemap.xml/llms.txt/og-image.png present, all img alt, og:site_name, v7 operator contact + de Cis names`,
+  `check-dist OK: ${pages.length} pages indexable (no noindex meta), robots Allow: / + Sitemap: https://singmatch.app/sitemap.xml, no X-Robots-Tag noindex, analytics only via the analytics CSP meta + one official Clarity snippet, gated copy absent from bundle, sitemap.xml/llms.txt/og-image.png present, all img alt, og:site_name, v7 operator contact + de Cis names`,
 );
