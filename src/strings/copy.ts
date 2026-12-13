@@ -50,3 +50,15 @@ export const GATED_KEYS: CopyKey[] = (Object.keys(GATES) as CopyKey[]).filter((k
  */
 /** footerPreview stays so locale key sets match. The public sentence is removed; the value is empty and not rendered. */
 export const INTENTIONALLY_UNUSED: CopyKey[] = ["footerPreview"];
+
+/**
+ * Home meta override (growth plan 2026-12-13, fb181e70): the en home page carries its own
+ * decided <title> and meta description instead of the i18n-copy JSON values. Only these two
+ * en values are replaced; every other locale and every other key stays verbatim from the JSON,
+ * so the i18n-copy source files remain the untouched read-only copies from 文胆.
+ */
+export const HOME_META_TITLE = "SingMatch — Sing in Tune: Pitch Matching Test Online";
+export const HOME_META_DESCRIPTION =
+  "Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests.";
+en["meta.title"] = HOME_META_TITLE;
+en["meta.description"] = HOME_META_DESCRIPTION;
