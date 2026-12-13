@@ -28,18 +28,17 @@
  *   when it is false.
  */
 // lib/site-config.json is the site's own settings file and stays the single source of
-// the ids. It sits at the repository root, outside the tsconfig "include" list (which
-// covers src/, tests/, scripts/*.ts, vite.config.ts and i18n-copy/*.json), so this
-// module imports it as Vite's raw text (?raw) instead of as a JSON module. The text
-// arrives as a plain string — typed by vite/client's "*?raw" declaration, and still an
-// ordinary binding even where that declaration is absent — so tsc --noEmit never
-// depends on how (or whether) TypeScript infers the JSON module itself: the build
-// failure reported on this import is gone for every TypeScript setup, not just for the
-// resolution case the earlier @ts-ignore + single-cast fix covered. The text is parsed
-// once below into the explicit SiteSettingsJson shape, so the runtime values stay
-// exactly the settings file's.
-// @ts-ignore -- JSON import outside the tsconfig include list; see the note above.
-import siteConfigRawText from "../../lib/site-config.json?raw";
+// the ids. It sits at the repository root, outside the tsconfig "include" list, but the
+// import still type-checks: an imported file joins the compilation regardless of
+// include, and tsconfig.json sets resolveJsonModule, so the JSON is typed straight from
+// its contents — the same plain-JSON import src/strings/copy.ts already uses for the
+// i18n copy. A plain .json import is also the one form that loads everywhere this
+// module is consumed: the browser bundle, vite-node page generation, vitest, and vite's
+// own config bundling (vite.config.ts pulls this module in through render.ts and
+// analyticsLoader.ts). That config bundler (rolldown in vite 8.3.8) has no handler for
+// Vite's ?raw suffix and failed the build on the earlier "../../lib/site-config.json?raw"
+// import, so that form is gone; every consumer below reads the same settings object.
+import siteConfigJson from "../../lib/site-config.json";
 
 /** Plausible script location and the site domain it measures (when the owner adds it). */
 export interface PlausibleTag {
@@ -72,30 +71,16 @@ export type MeasurementMode = "none" | "aggregate" | "session";
  */
 export const measurementMode: MeasurementMode = "aggregate";
 
-/** The one shape this module reads out of lib/site-config.json (see the import note). */
+/** The one shape this module reads out of lib/site-config.json. */
 type SiteSettingsJson = { analyticsTags?: AnalyticsTags };
 
 /**
- * Parse the settings file's text once. lib/site-config.json is committed and valid, so
- * this always yields its analyticsTags; a missing or malformed file degrades to empty
- * settings (measurement simply stays off) instead of breaking every page that imports
- * this module, and values that are not the expected shape are never trusted as-is.
+ * The settings file's parsed contents, annotated with the explicit shape: the file is
+ * committed and valid JSON, so this always yields its analyticsTags, and a settings
+ * file that no longer fits SiteSettingsJson fails the type check at build time instead
+ * of shipping silent surprises.
  */
-function readSiteSettings(): SiteSettingsJson {
-  const text = typeof siteConfigRawText === "string" ? siteConfigRawText : "";
-  if (!text) return {};
-  try {
-    const parsed: unknown = JSON.parse(text);
-    if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as SiteSettingsJson;
-    }
-  } catch {
-    // fall through to the empty settings below
-  }
-  return {};
-}
-
-const siteSettings = readSiteSettings();
+const siteSettings: SiteSettingsJson = siteConfigJson;
 
 /** The owner's analytics tags, read from the site's own settings (lib/site-config.json). */
 export const analyticsTags: AnalyticsTags = siteSettings.analyticsTags ?? {};
