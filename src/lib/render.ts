@@ -665,13 +665,23 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
   const copy = listeningCopy(page)!;
   const tool = page === "perfect-pitch" ? "notes" : "intervals";
   const other = page === "perfect-pitch" ? `<a href="/interval-ear-training/">Identify intervals by ear</a>` : `<a href="/perfect-pitch-test/">Name a note without a reference</a>`;
+  const faqBlockHtml = `<div class="faq">
+        ${copy.faq.map((item) => `<details><summary><h3 class="faq-q">${esc(item.q)}</h3></summary><p>${esc(item.a)}</p></details>`).join("\n        ")}
+      </div>`;
+  const inlineFaq = copy.sections.some((section) => section.faqBlock);
   const sections = copy.sections
     .map((section) => {
-      const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";
-      const paragraphs = section.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n      ");
-      return `<h2>${esc(section.h2)}</h2>\n      ${paragraphs}\n      ${steps}`;
+      const parts: string[] = [];
+      for (const p of section.paragraphs) parts.push(`<p>${esc(p)}</p>`);
+      if (section.steps) parts.push(`<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>`);
+      if (section.html) parts.push(...section.html);
+      if (section.faqBlock) parts.push(faqBlockHtml);
+      return `<h2>${esc(section.h2)}</h2>\n      ${parts.join("\n      ")}`;
     })
     .join("\n      ");
+  const trailingFaq = inlineFaq
+    ? ""
+    : `\n      <h2>${esc(page === "perfect-pitch" ? "Note-name questions" : "Interval questions")}</h2>\n      ${faqBlockHtml}`;
   return `<main>
     <section class="hero">
       <h1>${esc(copy.h1)}</h1>
@@ -682,11 +692,7 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
     </section>
     <article class="content">
       ${sections}
-      <p>Related: <a href="/">Practice singing a target note</a> · ${other}</p>
-      <h2>${esc(page === "perfect-pitch" ? "Note-name questions" : "Interval questions")}</h2>
-      <div class="faq">
-        ${copy.faq.map((item) => `<details><summary><h3 class="faq-q">${esc(item.q)}</h3></summary><p>${esc(item.a)}</p></details>`).join("\n        ")}
-      </div>
+      <p>Related: <a href="/">Practice singing a target note</a> · ${other}</p>${trailingFaq}
     </article>
   </main>`;
 }
