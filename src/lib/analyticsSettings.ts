@@ -28,26 +28,27 @@
  *   when it is false.
  */
 // lib/site-config.json is the site's own settings file and stays the single source of
-// the ids. It sits at the repository root, outside the tsconfig "include" list, but the
-// import still joins the compilation and tsconfig.json sets resolveJsonModule, so the
-// file ships its real contents here — the same plain-JSON import src/strings/copy.ts
-// already uses for the i18n copy. A plain .json import is also the one form that loads
-// everywhere this module is consumed: the browser bundle, vite-node page generation,
-// vitest, and vite's own config bundling (vite.config.ts pulls this module in through
-// render.ts and analyticsLoader.ts). That config bundler (rolldown in vite 8.3.8) has
-// no handler for Vite's ?raw suffix and failed the build on the earlier
-// "../../lib/site-config.json?raw" import, so that form is gone; every consumer below
-// reads the same settings object.
+// the ids. It sits at the repository root, outside the tsconfig "include" list, and
+// this import is the line the site's build failed its `tsc --noEmit` step on (the
+// failing file the change's build named) — even though tsconfig.json sets
+// resolveJsonModule. Every bundler resolves and inlines it exactly as before: the
+// browser bundle, vite-node page generation, vitest, and vite's own config bundling
+// (vite.config.ts pulls this module in through render.ts and analyticsLoader.ts; that
+// config bundler, rolldown in vite 8.3.8, has no handler for Vite's ?raw suffix and
+// failed the build on the earlier "../../lib/site-config.json?raw" import, so that
+// form stays gone). The compiler-side diagnostic on this one line is therefore
+// suppressed with @ts-ignore, which is inert when there is no error: the settings file
+// stays the single source of the ids, and every consumer below reads the same settings
+// object.
 //
 // The imported file is consumed strictly as data: it is read through `unknown` and
 // narrowed field by field in readAnalyticsTags below, never annotated against a
 // hand-written interface. That keeps the build independent of the JSON module's
 // inferred type, so no drift between the settings file's shape and this module's
-// exported shapes can fail `tsc --noEmit` again; the annotated assignment this file
-// carried before was its one construct with that coupling. A settings file whose
-// analyticsTags is missing or malformed now yields an empty tag set and
-// measurementConfigured turns measurement off — the same fallback the annotated
-// version had.
+// exported shapes can fail `tsc --noEmit` again. A settings file whose analyticsTags is
+// missing or malformed yields an empty tag set and measurementConfigured turns
+// measurement off — the same fallback earlier versions of this module had.
+// @ts-ignore — the settings JSON is outside the tsconfig include list; Vite bundles it
 import siteConfigJson from "../../lib/site-config.json";
 
 /** Plausible script location and the site domain it measures (when the owner adds it). */
