@@ -29,15 +29,25 @@
  */
 // lib/site-config.json is the site's own settings file and stays the single source of
 // the ids. It sits at the repository root, outside the tsconfig "include" list, but the
-// import still type-checks: an imported file joins the compilation regardless of
-// include, and tsconfig.json sets resolveJsonModule, so the JSON is typed straight from
-// its contents — the same plain-JSON import src/strings/copy.ts already uses for the
-// i18n copy. A plain .json import is also the one form that loads everywhere this
-// module is consumed: the browser bundle, vite-node page generation, vitest, and vite's
-// own config bundling (vite.config.ts pulls this module in through render.ts and
-// analyticsLoader.ts). That config bundler (rolldown in vite 8.3.8) has no handler for
-// Vite's ?raw suffix and failed the build on the earlier "../../lib/site-config.json?raw"
-// import, so that form is gone; every consumer below reads the same settings object.
+// import still joins the compilation and tsconfig.json sets resolveJsonModule, so the
+// file ships its real contents here — the same plain-JSON import src/strings/copy.ts
+// already uses for the i18n copy. A plain .json import is also the one form that loads
+// everywhere this module is consumed: the browser bundle, vite-node page generation,
+// vitest, and vite's own config bundling (vite.config.ts pulls this module in through
+// render.ts and analyticsLoader.ts). That config bundler (rolldown in vite 8.3.8) has
+// no handler for Vite's ?raw suffix and failed the build on the earlier
+// "../../lib/site-config.json?raw" import, so that form is gone; every consumer below
+// reads the same settings object.
+//
+// The imported file is consumed strictly as data: it is read through `unknown` and
+// narrowed field by field in readAnalyticsTags below, never annotated against a
+// hand-written interface. That keeps the build independent of the JSON module's
+// inferred type, so no drift between the settings file's shape and this module's
+// exported shapes can fail `tsc --noEmit` again; the annotated assignment this file
+// carried before was its one construct with that coupling. A settings file whose
+// analyticsTags is missing or malformed now yields an empty tag set and
+// measurementConfigured turns measurement off — the same fallback the annotated
+// version had.
 import siteConfigJson from "../../lib/site-config.json";
 
 /** Plausible script location and the site domain it measures (when the owner adds it). */
@@ -71,19 +81,41 @@ export type MeasurementMode = "none" | "aggregate" | "session";
  */
 export const measurementMode: MeasurementMode = "aggregate";
 
-/** The one shape this module reads out of lib/site-config.json. */
-type SiteSettingsJson = { analyticsTags?: AnalyticsTags };
+/** True only for plain JSON objects; arrays and null do not count as records here. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /**
- * The settings file's parsed contents, annotated with the explicit shape: the file is
- * committed and valid JSON, so this always yields its analyticsTags, and a settings
- * file that no longer fits SiteSettingsJson fails the type check at build time instead
- * of shipping silent surprises.
+ * analyticsTags read out of the settings value, field by field: a tag stays only when
+ * it is a string, and the Plausible entry only when both of its fields are strings. A
+ * missing or malformed analyticsTags yields an empty tag set, so measurement reports
+ * nothing (measurementConfigured below) instead of failing the build or the page.
  */
-const siteSettings: SiteSettingsJson = siteConfigJson;
+function readAnalyticsTags(settings: unknown): AnalyticsTags {
+  if (!isRecord(settings)) return {};
+  const raw = settings.analyticsTags;
+  if (!isRecord(raw)) return {};
+  const tags: {
+    ga4?: string;
+    clarity?: string;
+    cloudflare?: string;
+    gtm?: string;
+    plausible?: PlausibleTag;
+  } = {};
+  if (typeof raw.ga4 === "string") tags.ga4 = raw.ga4;
+  if (typeof raw.clarity === "string") tags.clarity = raw.clarity;
+  if (typeof raw.cloudflare === "string") tags.cloudflare = raw.cloudflare;
+  if (typeof raw.gtm === "string") tags.gtm = raw.gtm;
+  const plausible = raw.plausible;
+  if (isRecord(plausible) && typeof plausible.src === "string" && typeof plausible.domain === "string") {
+    tags.plausible = { src: plausible.src, domain: plausible.domain };
+  }
+  return tags;
+}
 
 /** The owner's analytics tags, read from the site's own settings (lib/site-config.json). */
-export const analyticsTags: AnalyticsTags = siteSettings.analyticsTags ?? {};
+export const analyticsTags: AnalyticsTags = readAnalyticsTags(siteConfigJson);
 
 /** The site config shape other modules read (analyticsTags is its only member). */
 export const siteConfig: SiteConfig = { analyticsTags };
@@ -94,7 +126,14 @@ export const siteConfig: SiteConfig = { analyticsTags };
  * loader starts nothing and track() reports nothing — measurement is a no-op.
  */
 export const measurementConfigured: boolean =
-  measurementMode !== "none" && Object.values(analyticsTags).some((tag) => Boolean(tag));
+  measurementMode !== "none" &&
+  Boolean(
+    analyticsTags.ga4 ||
+      analyticsTags.clarity ||
+      analyticsTags.cloudflare ||
+      analyticsTags.gtm ||
+      analyticsTags.plausible,
+  );
 
 /** Shape consumed by src/lib/track.ts: "<kind>:<id>" strings. */
 export interface AnalyticsSettings {
