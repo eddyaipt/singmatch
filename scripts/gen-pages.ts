@@ -71,6 +71,19 @@ function stitchHomeFinePitchLink(html: string): string {
   return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_FINE_PITCH_LINK}`) : html;
 }
 
+// Same idempotent stitch for the pitch shifter tool page: the home page tools
+// section must keep a link to /pitch-shifter/ anchored exactly "pitch shifter"
+// even if the renderer's tool list or the i18n copy changes underneath it. The
+// guard matches the exact list item rather than the href, because the header
+// menu and the footer already link /pitch-shifter/ elsewhere on the page.
+const HOME_PITCH_SHIFTER_LINK = `        <li><a href="/pitch-shifter/">pitch shifter</a></li>`;
+
+function stitchHomePitchShifterLink(html: string): string {
+  if (html.includes(HOME_PITCH_SHIFTER_LINK)) return html;
+  const lastToolItem = `        <li><a href="/interval-ear-training/">Identify intervals</a></li>`;
+  return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_PITCH_SHIFTER_LINK}`) : html;
+}
+
 function sitemapWithAuthoredPages(): string {
   const authored = AUTHORED_PAGES.map((p) => {
     const alts = (p.alts ?? [])
@@ -121,7 +134,9 @@ for (const p of PAGES) {
     const full = path.join(root, rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     const html =
-      rel === "index.html" ? stitchHomeFinePitchLink(stitchHomeHubLink(renderPage(l.code, p))) : renderPage(l.code, p);
+      rel === "index.html"
+        ? stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(renderPage(l.code, p))))
+        : renderPage(l.code, p);
     fs.writeFileSync(full, html);
   }
 }
