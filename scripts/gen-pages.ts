@@ -84,6 +84,32 @@ function stitchHomePitchShifterLink(html: string): string {
   return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_PITCH_SHIFTER_LINK}`) : html;
 }
 
+// Growth strategies 2026-12-14 (strat-2026-12-14-c4bcbe5c / strat-2026-12-14-54af5b0c):
+// the en home body must carry in-content links to /pitch-detector (anchor "pitch detector")
+// and /reverse-audio (anchor "reverse audio"); both words otherwise appear on the home page
+// only in the header menu and footer, which are navigation, not body copy. One appended
+// sentence in the existing howTo paragraph carries both anchors. Idempotent like the
+// stitches above; locale homes have no matching paragraph and stay untouched.
+const HOME_BODY_LINKS_SENTENCE =
+  ` You can also identify the pitch of an audio file with the <a href="/pitch-detector">pitch detector</a>, or play a sound backwards with <a href="/reverse-audio">reverse audio</a>.`;
+
+function stitchHomeBodyLinks(html: string): string {
+  if (html.includes(`<a href="/pitch-detector">pitch detector</a>`)) return html;
+  const paragraph = `<p>The voice tuner works right on this page, and no account is needed.</p>`;
+  if (!html.includes(paragraph)) return html;
+  return html.replace(paragraph, `<p>The voice tuner works right on this page, and no account is needed.${HOME_BODY_LINKS_SENTENCE}</p>`);
+}
+
+// strat-2026-12-14-54af5b0c: /pitch-detector/ mentions Reverse Audio once in body copy
+// ("What this page is not") without a link. Turn that mention into the required body link
+// anchored exactly "reverse audio". Idempotent; other pages have no matching list item.
+function stitchPitchDetectorReverseLink(html: string): string {
+  if (html.includes(`<a href="/reverse-audio">reverse audio</a>`)) return html;
+  const item = `<li>Play a sound backwards. That is Reverse Audio.</li>`;
+  if (!html.includes(item)) return html;
+  return html.replace(item, `<li>Play a sound backwards. That is <a href="/reverse-audio">reverse audio</a>.</li>`);
+}
+
 function sitemapWithAuthoredPages(): string {
   const authored = AUTHORED_PAGES.map((p) => {
     const alts = (p.alts ?? [])
@@ -133,10 +159,13 @@ for (const p of PAGES) {
     const rel = outputFile(l.code, p);
     const full = path.join(root, rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
+    const raw = renderPage(l.code, p);
     const html =
       rel === "index.html"
-        ? stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(renderPage(l.code, p))))
-        : renderPage(l.code, p);
+        ? stitchHomeBodyLinks(stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(raw))))
+        : rel === "pitch-detector/index.html"
+          ? stitchPitchDetectorReverseLink(raw)
+          : raw;
     fs.writeFileSync(full, html);
   }
 }
