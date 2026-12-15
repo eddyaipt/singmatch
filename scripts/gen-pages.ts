@@ -110,6 +110,16 @@ function stitchPitchDetectorReverseLink(html: string): string {
   return html.replace(item, `<li>Play a sound backwards. That is <a href="/reverse-audio">reverse audio</a>.</li>`);
 }
 
+// strat-2026-12-15-54af5b0c: /pitch-shifter/ mentions Reverse Audio once in body copy
+// ("What this page is not") without a link. Turn that mention into the required body link
+// anchored exactly "reverse audio". Idempotent; matches the static pitch-shifter/index.html change.
+function stitchPitchShifterReverseLink(html: string): string {
+  if (html.includes(`<a href="/reverse-audio">reverse audio</a>`)) return html;
+  const item = `<li>Play a sound backwards. That is Reverse Audio.</li>`;
+  if (!html.includes(item)) return html;
+  return html.replace(item, `<li>Play a sound backwards. That is <a href="/reverse-audio">reverse audio</a>.</li>`);
+}
+
 function sitemapWithAuthoredPages(): string {
   const authored = AUTHORED_PAGES.map((p) => {
     const alts = (p.alts ?? [])
@@ -165,7 +175,9 @@ for (const p of PAGES) {
         ? stitchHomeBodyLinks(stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(raw))))
         : rel === "pitch-detector/index.html"
           ? stitchPitchDetectorReverseLink(raw)
-          : raw;
+          : rel === "pitch-shifter/index.html"
+            ? stitchPitchShifterReverseLink(raw)
+            : raw;
     fs.writeFileSync(full, html);
   }
 }
