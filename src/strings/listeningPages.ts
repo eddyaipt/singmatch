@@ -44,6 +44,66 @@ export const NOTE_PAGE: ListeningPageCopy = {
       h2: "Looking for a sing-back test?",
       paragraphs: ["Naming a note and singing a target are different tasks. The voice tuner on the home page plays a target and listens with the microphone. This page never asks for the microphone."],
     },
+    {
+      h2: "What is absolute pitch: a one-sentence answer",
+      paragraphs: [
+        "Absolute pitch — perfect pitch — is naming or producing a note with no reference sound at all. A perfect pitch test online can only check the naming half: you hear a note and say which note it is.",
+      ],
+    },
+    {
+      h2: "How to test online: what this pitch test checks",
+      paragraphs: [
+        "This perfect pitch test plays twelve single synthesized notes and asks you to pick each name from twelve choices. The tool is the test on this page: your first choice on each question is the one that counts, and the answers stay hidden until you finish all twelve.",
+      ],
+    },
+    {
+      h2: "A verifiable example: name one note and see the score right away",
+      paragraphs: [
+        "No reference note is played first. The page sounds one note, you choose its name, and the review that appears as soon as you finish marks each first answer correct or not on the spot. If you hear a note and answer A with no hint, and that first answer shows as correct, that single naming — repeated across twelve questions and scored out of twelve — is the whole absolute pitch check.",
+      ],
+    },
+    {
+      h2: "What an inaccurate result means: relative pitch can still be trained",
+      paragraphs: [
+        "Naming single notes without a reference is rare, and a low score on a short absolute pitch session is not a verdict. Relative pitch — working a note out from context — is trainable, and a low score here says nothing about it.",
+      ],
+    },
+    {
+      h2: "Next step: connect interval ear training",
+      paragraphs: [
+        "After this pitch test, take the listening check on the interval ear training page. It scores the distance between two notes with feedback, which is the listening skill most musicians actually use day to day.",
+      ],
+    },
+    {
+      h2: "Direct answer: what makes an online test valid",
+      paragraphs: [
+        "A valid pitch test fixes the rules before you start: one synthesized note per question, twelve pitch classes, no reference note first, and scoring on the first choice only. That is exactly how this page runs.",
+      ],
+    },
+    {
+      h2: "Example: hearing 440 Hz, the answer is A",
+      paragraphs: [
+        "If the note played is 440 Hz, the correct choice is A — that is what A4 means in standard tuning. Nothing in the question hints at the name in advance, so choosing A as your first answer is the only thing the score counts.",
+      ],
+    },
+    {
+      h2: "How to read the result: twelve questions, first answers only",
+      paragraphs: [
+        "The score is correct first answers out of twelve, skipped questions included. Replays and later corrections do not change the count, so the number reflects your first listening pass, not a polished one.",
+      ],
+    },
+    {
+      h2: "Where a quick test stops: not a certificate",
+      paragraphs: [
+        "One short absolute pitch test is a snapshot, not a credential. It cannot tell whether you recalled a remembered note or worked the name out relatively, and it says nothing permanent about your ability.",
+      ],
+    },
+    {
+      h2: "Next step: sing one note in tune",
+      paragraphs: [
+        "Naming and singing are different skills. Follow this pitch test with the Match test on the home page: it plays a target note, listens to you sing it back once, and reports how many cents sharp or flat you were.",
+      ],
+    },
   ],
   faq: [
     {
