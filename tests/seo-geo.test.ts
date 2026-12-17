@@ -114,11 +114,42 @@ describe("social meta (AITDK Social Media Meta Tags Check)", () => {
 });
 
 describe("brand title suffix", () => {
-  it("every <title> ends with ' | SingMatch' exactly once", () => {
+  it("every <title> except the growth en home ends with ' | SingMatch' exactly once", () => {
     for (const { l, p, html } of all) {
       const title = html.match(/<title>([^<]*)<\/title>/)![1];
+      // strat-2026-12-13-fb181e70: the en home title is the decided growth string, without the suffix.
+      if (l === "en" && p === "home") {
+        expect(title).toBe("SingMatch — Sing in Tune: Pitch Matching Test Online");
+        continue;
+      }
       expect(title.endsWith(" | SingMatch"), `${l} ${p} ${title}`).toBe(true);
       expect(title.split("| SingMatch").length - 1).toBe(1);
+    }
+  });
+});
+
+describe("en home growth head (strat-2026-12-13-fb181e70)", () => {
+  const TITLE = "SingMatch — Sing in Tune: Pitch Matching Test Online";
+  const DESC =
+    "Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests.";
+  it("the en home copy carries exactly the growth title and description", () => {
+    expect(COPY.en["meta.title"]).toBe(TITLE);
+    expect(COPY.en["meta.description"]).toBe(DESC);
+  });
+  it("the built en home head renders the growth title and description verbatim; og/twitter reuse them", () => {
+    const h = home("en");
+    expect(h).toContain(`<title>${TITLE}</title>`);
+    expect(h).toContain(`<meta name="description" content="${DESC}" />`);
+    expect(meta(h, "og:title")).toEqual([TITLE]);
+    expect(meta(h, "twitter:title")).toEqual([TITLE]);
+    expect(meta(h, "og:description")).toEqual([DESC]);
+    expect(meta(h, "twitter:description")).toEqual([DESC]);
+  });
+  it("no other locale's home title or description took the growth strings", () => {
+    for (const l of ["ja", "de", "es"]) {
+      expect(COPY[l]["meta.title"], l).not.toBe(TITLE);
+      expect(COPY[l]["meta.title"], l).toMatch(/\| SingMatch$/);
+      expect(COPY[l]["meta.description"], l).not.toBe(DESC);
     }
   });
 });

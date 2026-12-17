@@ -10,6 +10,21 @@ import de from "../../i18n-copy/de.json";
 import es from "../../i18n-copy/es.json";
 import { SITE } from "../lib/config.ts";
 
+/**
+ * strat-2026-12-13-fb181e70: growth copy decided for the en home <head>. These two values
+ * override the copy-package baseline in place — on the same module object every importer
+ * of i18n-copy/en.json shares — until the next copy package ships them. Only the en home
+ * is affected: ja/de/es and every other key keep their approved values, and the JSON
+ * files in i18n-copy/ stay exactly as delivered.
+ */
+const GROWTH_EN_META_TITLE = "SingMatch — Sing in Tune: Pitch Matching Test Online";
+const GROWTH_EN_META_DESCRIPTION =
+  "Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests.";
+
+const enGrowth = en as unknown as Record<string, string>;
+enGrowth["meta.title"] = GROWTH_EN_META_TITLE;
+enGrowth["meta.description"] = GROWTH_EN_META_DESCRIPTION;
+
 export type CopyKey = keyof typeof en;
 export const COPY: Record<string, Record<CopyKey, string>> = { en, ja, de, es };
 export const COPY_KEYS = Object.keys(en) as CopyKey[];
