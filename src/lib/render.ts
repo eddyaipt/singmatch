@@ -8,7 +8,7 @@ import { CLARITY_PROJECT_ID, PRIVACY_LAST_UPDATED, SITE, TERMS_LAST_UPDATED } fr
 import { analyticsLoaderHtml } from "./analyticsLoader.ts";
 import { analyticsTags } from "./analyticsSettings.ts";
 import { absoluteUrl, alternates, canonical, getLocale, linkPath, localePath, pageLocales, shippedLocales, type PageId } from "./i18n.ts";
-import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy } from "../strings/listeningPages.ts";
+import { INTERVAL_PAGE, NOTE_PAGE, type ListeningPageCopy, type ListeningSection } from "../strings/listeningPages.ts";
 import { toolPage, type ToolPageCopy } from "../strings/toolPages.ts";
 import { fmt, getStrings, type StringKey, type Strings } from "../strings/index.ts";
 import { otherToolsMenuHtml } from "./tools/menu.ts";
@@ -661,17 +661,40 @@ export function legalUpdatedHtml(date: string): string {
   return `<p>Last updated: <time datetime="${date}">${esc(date)}</time>.</p>`;
 }
 
+/**
+ * Inline in-content links for listening-page paragraphs (strat-2026-12-13 growth round).
+ * Paragraph text is escaped first; {token} placeholders then expand to fixed same-site
+ * anchors, mirroring the {citeN} mechanism. Unknown tokens stay escaped literals.
+ */
+const LISTENING_LINKS: Record<"perfect-pitch" | "intervals", Record<string, string>> = {
+  "perfect-pitch": {
+    matchHome: `<a href="/">Match test on the voice tuner home page</a>`,
+    intervalTraining: `<a href="/interval-ear-training/">interval ear training page</a>`,
+    finePitchGuide: `<a href="/fine-pitch-test/">fine pitch test guide</a>`,
+  },
+  intervals: {},
+};
+
+function withListeningLinks(text: string, page: "perfect-pitch" | "intervals"): string {
+  const map = LISTENING_LINKS[page];
+  return esc(text).replace(/\{(\w+)\}/g, (m, key: string) => map[key] ?? esc(m));
+}
+
+function listeningSectionHtml(section: ListeningSection, page: "perfect-pitch" | "intervals"): string {
+  const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";
+  const paragraphs = section.paragraphs.map((p) => `<p>${withListeningLinks(p, page)}</p>`).join("\n      ");
+  return `<h2>${esc(section.h2)}</h2>\n      ${paragraphs}\n      ${steps}`;
+}
+
 function listeningMain(page: "perfect-pitch" | "intervals"): string {
   const copy = listeningCopy(page)!;
   const tool = page === "perfect-pitch" ? "notes" : "intervals";
-  const other = page === "perfect-pitch" ? `<a href="/interval-ear-training/">Identify intervals by ear</a>` : `<a href="/perfect-pitch-test/">Name a note without a reference</a>`;
-  const sections = copy.sections
-    .map((section) => {
-      const steps = section.steps ? `<ol class="steps">${section.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : "";
-      const paragraphs = section.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n      ");
-      return `<h2>${esc(section.h2)}</h2>\n      ${paragraphs}\n      ${steps}`;
-    })
-    .join("\n      ");
+  const other =
+    page === "perfect-pitch"
+      ? `<a href="/interval-ear-training/">Identify intervals by ear</a> · <a href="/fine-pitch-test/">Fine pitch test: see how sharp or flat you are</a>`
+      : `<a href="/perfect-pitch-test/">Name a note without a reference</a>`;
+  const sections = copy.sections.map((section) => listeningSectionHtml(section, page)).join("\n      ");
+  const afterFaq = (copy.afterFaq ?? []).map((section) => listeningSectionHtml(section, page)).join("\n      ");
   return `<main>
     <section class="hero">
       <h1>${esc(copy.h1)}</h1>
@@ -683,10 +706,11 @@ function listeningMain(page: "perfect-pitch" | "intervals"): string {
     <article class="content">
       ${sections}
       <p>Related: <a href="/">Practice singing a target note</a> · ${other}</p>
-      <h2>${esc(page === "perfect-pitch" ? "Note-name questions" : "Interval questions")}</h2>
+      <h2>${esc(copy.faqHeading ?? (page === "perfect-pitch" ? "Note-name questions" : "Interval questions"))}</h2>
       <div class="faq">
         ${copy.faq.map((item) => `<details><summary><h3 class="faq-q">${esc(item.q)}</h3></summary><p>${esc(item.a)}</p></details>`).join("\n        ")}
       </div>
+      ${afterFaq}
     </article>
   </main>`;
 }
