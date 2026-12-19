@@ -4,6 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io; frame-src https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io" />
     <title>Interval Ear Training: Hear the Distance Between Notes | SingMatch</title>
     <meta name="description" content="Listen to two synthesized notes and name the interval. Practice with feedback, or take a ten-question check that waits until the end to show answers." />
     <link rel="canonical" href="https://singmatch.app/interval-ear-training/" />
@@ -42,6 +43,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zkq2w4lj43");
     </script>
+    <script type="module" src="/src/lib/analyticsLoader.ts"></script>
   </head>
   <body data-page="intervals" data-locale="en">
   <header class="site-header">
@@ -50,8 +52,8 @@
     <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="SingMatch" />SingMatch</a>
     <div class="site-header-tools"><nav class="other-tools" data-other-tools aria-label="Other tools">
       <button type="button" class="other-tools-btn" data-other-tools-button aria-expanded="false" aria-controls="other-tools-list" aria-haspopup="true">Other tools</button>
-      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/" aria-current="page">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul>
-      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul></noscript>
+      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/" aria-current="page">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul>
+      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul></noscript>
     </nav><nav class="lang-switch" aria-label="Language"><details><summary><svg class="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>English</span></summary><ul><li><a href="/interval-ear-training/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li></ul></details></nav><nav class="site-nav"><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div>
     </div>
   </header>
@@ -74,9 +76,9 @@
       <p>Both notes use the same sine sound, the same length, and the same loudness. The starting note stays inside C4–B4, and the higher note stays at or below B5. None of that measures a musical ability, and this page does not promise that practice will raise a later score.</p>
       
       <h2>Try a different listening task</h2>
-      <p>Naming one note without a reference is a different task. The note-name check does that. The voice tuner is where you sing a target into the microphone. To check how closely you sing a single note against a target, the <a href="/fine-pitch-test/">fine pitch test</a> shows how many cents you are off.</p>
+      <p>Naming one note without a reference is a different task. The note-name check does that. The voice tuner is where you sing a target into the microphone.</p>
       
-      <p>Related: <a href="/">Practice singing a target note</a> · <a href="/perfect-pitch-test/">Name a note without a reference</a> · <a href="/fine-pitch-test/">Fine pitch test: how in tune are you?</a></p>
+      <p>Related: <a href="/">Practice singing a target note</a> · <a href="/perfect-pitch-test/">Name a note without a reference</a></p>
       <h2>Interval questions</h2>
       <div class="faq">
         <details><summary><h3 class="faq-q">Is this a perfect pitch test?</h3></summary><p>No. This task compares two notes. The perfect pitch test asks you to name one note without a reference.</p></details>
@@ -84,12 +86,13 @@
         <details><summary><h3 class="faq-q">Does a better score prove I improved?</h3></summary><p>No. A different set, a repeated question, or feedback during the round can change the result. One session does not show lasting improvement.</p></details>
         <details><summary><h3 class="faq-q">Do I need to sing or connect a microphone?</h3></summary><p>No. You listen to two synthesized notes and select a name. This page does not assess singing pitch.</p></details>
       </div>
+      
     </article>
   </main>
   <footer class="site-footer">
     <p class="footer-links"><span>SingMatch</span> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/licenses/">Third-party notices</a></p>
-    <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> · <a href="/fine-pitch-test/">Fine pitch test</a> <span class="legal-note">English only.</span></p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> · <a href="/vocal-range-test/">Vocal Range Test</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">Last updated <time datetime="2026-11-22">2026-11-22</time></p>
   </footer>
   </body>

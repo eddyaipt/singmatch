@@ -7,6 +7,7 @@ import { analyzePitch, type PitchAnalysis } from "../audio/analyzeFile.ts";
 import { decodePitchFile, type DecodedAudioBuffer } from "../audio/decodePitchFile.ts";
 import { formatCentsMeter, formatHz } from "../lib/notes.ts";
 import { loadSampleFile } from "../lib/pitch/sampleFile.ts";
+import { track } from "../lib/track.ts";
 
 function must<T extends HTMLElement>(root: ParentNode, selector: string): T {
   const node = root.querySelector<T>(selector);
@@ -149,6 +150,7 @@ export function mountPitchDetector(root: ParentNode): void {
     fileMeta.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
     clearBtn.disabled = false;
     status.textContent = "Decoding and analyzing…";
+    track("task_start", { tool: "pitch-detector" });
     try {
       const decoded = await decodePitchFile(file, async (bytes) => {
         const context = ctx();
@@ -166,10 +168,13 @@ export function mountPitchDetector(root: ParentNode): void {
         : `No window passed the clarity gate (${summary.totalWindows} windows). A chord or noise often fails this single-pitch reading. · ${decoded.origin}`;
       renderTable(analysis);
       status.textContent = summary.note ? "Analysis ready. This is an estimate from one pitch at a time." : "No stable monophonic pitch was found.";
+      if (summary.note) track("task_complete", { tool: "pitch-detector", valid_frames: summary.validFrames });
+      else track("task_error", { tool: "pitch-detector", reason: "no_stable_pitch" });
     } catch (err) {
       status.className = "rev-status is-error";
       status.textContent = err instanceof Error ? err.message : "The file could not be analyzed.";
       showEmpty(true);
+      track("task_error", { tool: "pitch-detector", reason: "decode_failed" });
     }
   });
 

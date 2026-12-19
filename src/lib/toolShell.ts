@@ -115,3 +115,32 @@ export function wordToolHtml(): string {
       </div>
     </div>`;
 }
+
+export function vocalRangeHtml(): string {
+  return `<div class="card rev-card pitch-card">
+      <p id="vr-status" class="rev-status" role="status" aria-live="polite">Press Start Vocal Range Test to find your lowest comfortable note first, then your highest.</p>
+      <p id="vr-error" class="rev-error" role="alert" hidden></p>
+      <div class="pitch-readout" id="vr-readout">
+        <div class="pitch-cell"><div class="k">Current note</div><div class="v" id="vr-current">—</div></div>
+        <div class="pitch-cell"><div class="k">Lowest note</div><div class="v" id="vr-low">—</div></div>
+        <div class="pitch-cell"><div class="k">Highest note</div><div class="v" id="vr-high">—</div></div>
+      </div>
+      <div class="actions">
+        ${btn("vr-start", "Start Vocal Range Test", false, " btn-primary")}
+        ${btn("vr-next", "Next: find highest note", true)}
+        ${btn("vr-finish", "Finish & see range", true)}
+        ${btn("vr-reset", "Reset", true)}
+      </div>
+      <div class="actions">
+        <span class="rev-note">Reference tones:</span>
+        <button type="button" class="btn" data-vr-tone="48">Play C3</button>
+        <button type="button" class="btn" data-vr-tone="60">Play C4</button>
+        <button type="button" class="btn" data-vr-tone="67">Play G4</button>
+      </div>
+      <div id="vr-result" class="done" hidden>
+        <p id="vr-span" class="feedback" data-kind="in-tune"></p>
+        <p id="vr-voice" class="rev-note"></p>
+      </div>
+      <p class="rev-note">Audio stays in your browser for live pitch detection; nothing is recorded or uploaded.</p>
+    </div>`;
+}

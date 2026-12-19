@@ -121,8 +121,8 @@ describe("hreflang / canonical", () => {
 
 describe("rendered pages", () => {
   const all = PAGES.flatMap((p) => pageLocales(p).map((l) => ({ l: l.code, p, html: renderPage(l.code, p) })));
-  it("15 pages, no robots noindex meta, correct <html lang>", () => {
-    expect(all.length).toBe(15);
+  it("16 pages, no robots noindex meta, correct <html lang>", () => {
+    expect(all.length).toBe(16);
     for (const { l, html } of all) {
       expect(html).not.toMatch(/<meta\b[^>]*\bname=["']robots["'][^>]*noindex/i);
       expect(html).not.toContain("noindex, nofollow");

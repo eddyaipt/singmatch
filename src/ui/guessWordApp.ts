@@ -8,6 +8,7 @@ import { UI } from "../lib/config.ts";
 import { reverseErrorText, type ReverseError } from "../lib/reverse/session.ts";
 import { STARTER_WORD_LIST } from "../data/starterWords.ts";
 import { initialWord, pickNextIndex, wordAt, wordControls, type WordSession } from "../lib/tools/words.ts";
+import { track } from "../lib/track.ts";
 import { drawWave } from "./wave.ts";
 
 function must<T extends HTMLElement>(root: ParentNode, selector: string): T {
@@ -107,6 +108,7 @@ export function mountGuessWord(root: HTMLElement): void {
   }
 
   function failMic(code: ReverseError): void {
+    track("task_error", { tool: "guess-word", reason: code });
     session = { ...session, phase: session.wordIndex != null ? (session.phase === "revealed" ? "revealed" : "mystery") : "idle", error: reverseErrorText(code) };
     paint();
   }
@@ -119,12 +121,14 @@ export function mountGuessWord(root: HTMLElement): void {
     mystery = mysteryClip(word);
     copy = null;
     session = { phase: "mystery", wordIndex: index, hasCopy: false, error: null };
+    track("task_start", { tool: "guess-word" });
     paint();
   });
   playBtn.addEventListener("click", () => void toggle("mystery", mystery));
   revealBtn.addEventListener("click", () => {
     if (session.wordIndex == null) return;
     session = { ...session, phase: "revealed", error: null };
+    track("task_complete", { tool: "guess-word", has_copy: session.hasCopy });
     paint();
   });
   playCopy.addEventListener("click", () => void toggle("copy", copy));

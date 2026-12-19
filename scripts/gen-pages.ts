@@ -84,6 +84,14 @@ function stitchHomePitchShifterLink(html: string): string {
   return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_PITCH_SHIFTER_LINK}`) : html;
 }
 
+const HOME_VOCAL_RANGE_LINK = `        <li><a href="/vocal-range-test/">Vocal range test</a></li>`;
+
+function stitchHomeVocalRangeLink(html: string): string {
+  if (html.includes(HOME_VOCAL_RANGE_LINK)) return html;
+  const lastToolItem = `        <li><a href="/interval-ear-training/">Identify intervals</a></li>`;
+  return html.includes(lastToolItem) ? html.replace(lastToolItem, `${lastToolItem}\n${HOME_VOCAL_RANGE_LINK}`) : html;
+}
+
 // Growth strategies 2026-12-14 (strat-2026-12-14-c4bcbe5c / strat-2026-12-14-54af5b0c):
 // the en home body must carry in-content links to /pitch-detector (anchor "pitch detector")
 // and /reverse-audio (anchor "reverse audio"); both words otherwise appear on the home page
@@ -144,6 +152,7 @@ const owned = new Set<string>([
   "reverse-challenges",
   "pitch-detector",
   "pitch-shifter",
+  "vocal-range-test",
   // Removed from this round. Kept here so a leftover folder is deleted and not regenerated.
   "guess-the-song",
   ...LOCALES.map((l) => l.code),
@@ -172,7 +181,7 @@ for (const p of PAGES) {
     const raw = renderPage(l.code, p);
     const html =
       rel === "index.html"
-        ? stitchHomeBodyLinks(stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(raw))))
+        ? stitchHomeBodyLinks(stitchHomeVocalRangeLink(stitchHomePitchShifterLink(stitchHomeFinePitchLink(stitchHomeHubLink(raw)))))
         : rel === "pitch-detector/index.html"
           ? stitchPitchDetectorReverseLink(raw)
           : rel === "pitch-shifter/index.html"

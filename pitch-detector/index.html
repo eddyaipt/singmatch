@@ -4,6 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io; frame-src https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io" />
     <title>Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch</title>
     <meta name="description" content="Identify a sound's pitch as a note name, frequency in Hertz, and cents. This SingMatch pitch detector is not the voice tuner or the pitch match test." />
     <link rel="canonical" href="https://singmatch.app/pitch-detector/" />
@@ -42,6 +43,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zkq2w4lj43");
     </script>
+    <script type="module" src="/src/lib/analyticsLoader.ts"></script>
   </head>
   <body data-page="pitch-detector" data-locale="en">
   <header class="site-header">
@@ -50,8 +52,8 @@
     <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="SingMatch" />SingMatch</a>
     <div class="site-header-tools"><nav class="other-tools" data-other-tools aria-label="Other tools">
       <button type="button" class="other-tools-btn" data-other-tools-button aria-expanded="false" aria-controls="other-tools-list" aria-haspopup="true">Other tools</button>
-      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/" aria-current="page">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul>
-      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul></noscript>
+      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/" aria-current="page">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul>
+      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul></noscript>
     </nav><nav class="lang-switch" aria-label="Language"><details><summary><svg class="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>English</span></summary><ul><li><a href="/pitch-detector/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li></ul></details></nav><nav class="site-nav"><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div>
     </div>
   </header>
@@ -99,7 +101,7 @@
     <article class="content">
       <h2>What this page is not</h2>
       <p>This page identifies a pitch from a file. It does not:</p>
-      <ol class="steps"><li>Run live singing practice with a reference keyboard, or score a listen-and-sing-back test. That is the voice tuner on the home page.</li><li>Ask you to name a note without a reference. That is the perfect pitch test.</li><li>Ask you to name the distance between two notes. That is interval ear training.</li><li>Raise or lower an existing audio file. That is the <a href="/pitch-shifter/">pitch shifter</a>.</li><li>Play a sound backwards. That is <a href="/reverse-audio">reverse audio</a>.</li><li>Grade your singing, label a talent, or offer a medical or therapeutic result.</li></ol>
+      <ol class="steps"><li>Run live singing practice with a reference keyboard, or score a listen-and-sing-back test. That is the voice tuner on the home page.</li><li>Ask you to name a note without a reference. That is the perfect pitch test.</li><li>Ask you to name the distance between two notes. That is interval ear training.</li><li>Raise or lower an existing audio file. That is the pitch shifter.</li><li>Play a sound backwards. That is <a href="/reverse-audio">reverse audio</a>.</li><li>Grade your singing, label a talent, or offer a medical or therapeutic result.</li></ol>
       <h2>How to identify a pitch</h2>
       <p>Choose a local audio file, or try the 1-second A4 sample, then read the result. This page does not use a microphone.</p>
       <ol class="steps"><li>Choose a local audio file, or try the 1-second A4 sample (440 Hz), then wait until a reading is ready.</li><li>Read the note name, the frequency in Hertz, and the cents offset.</li><li>If you only needed to know what the pitch is, you are done. To practice singing, use the home page.</li></ol>
@@ -109,7 +111,7 @@
       <p>This page reads 16-bit PCM WAV directly. Other audio types are decoded by the browser and may fail. This page does not accept files larger than 20 MB or clips longer than 90 seconds.</p>
       <p>How file audio is handled is described in the Privacy Policy and the Terms. This page does not add a privacy guarantee.</p>
       
-      <p>Related: <a href="/">Voice tuner</a> · <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> · <a href="/pitch-shifter/">Pitch shifter</a> · <a href="/reverse-audio/">Reverse Audio</a></p>
+      <p>Related: <a href="/">Voice tuner</a> · <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> · <a href="/vocal-range-test/">Vocal Range Test</a> · <a href="/pitch-shifter/">Pitch shifter</a> · <a href="/reverse-audio/">Reverse Audio</a></p>
       <h2>Frequently asked questions</h2>
       <div class="faq">
         <details><summary><h3 class="faq-q">What is a pitch detector?</h3></summary><p>A pitch detector identifies the pitch of a sound. The reading is a note name, a frequency in Hertz, and cents above or below the nearest note.</p></details>
@@ -125,7 +127,7 @@
   <footer class="site-footer">
     <p class="footer-links"><span>SingMatch</span> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/licenses/">Third-party notices</a></p>
     <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span></p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> · <a href="/vocal-range-test/">Vocal Range Test</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">Last updated <time datetime="2026-11-30">2026-11-30</time></p>
   </footer>
   </body>

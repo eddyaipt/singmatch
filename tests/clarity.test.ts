@@ -53,6 +53,7 @@ describe("Microsoft Clarity", () => {
       "reverse-audio/index.html",
       "reverse-challenges/index.html",
       "terms/index.html",
+      "vocal-range-test/index.html",
     ]);
     for (const page of PAGES) {
       for (const locale of pageLocales(page)) {

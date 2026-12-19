@@ -11,6 +11,7 @@ import { encodeWavPcm16, reverseClip, type PcmClip } from "../audio/wav.ts";
 import { UI } from "../lib/config.ts";
 import { readAudioFile, type DecodedBuffer } from "../lib/reverse/loadFile.ts";
 import { initialReverse, reduceReverse, reverseControls, reverseErrorText, reverseStatus, type ReverseSession } from "../lib/reverse/session.ts";
+import { track } from "../lib/track.ts";
 import { h } from "./dom.ts";
 import { drawReverseWave } from "./reverseWave.ts";
 
@@ -125,7 +126,10 @@ export function mountReverseAudio(root: HTMLElement): void {
       if (!share) {
         const button = h("button", { type: "button", class: "btn", id: "rev-share", text: "Share reversed WAV" });
         button.addEventListener("click", () => {
-          if (reversed) void shareOrDownload(reversed, "singmatch-reversed.wav");
+          if (reversed) {
+            track("export", { tool: "reverse-audio", format: "wav", direction: "reversed_share" });
+            void shareOrDownload(reversed, "singmatch-reversed.wav");
+          }
         });
         outputs.append(button);
       }
@@ -190,6 +194,7 @@ export function mountReverseAudio(root: HTMLElement): void {
     reversed = reverseClip(next);
     shown = null;
     session = reduceReverse(session, { type: "clip-ready" });
+    track("task_complete", { tool: "reverse-audio", origin: next.origin });
     paint();
   }
 
@@ -234,12 +239,14 @@ export function mountReverseAudio(root: HTMLElement): void {
       } catch {
         recorder = null;
         session = reduceReverse(session, { type: "clip-failed", error: "prepare" });
+        track("task_error", { tool: "reverse-audio", reason: "prepare" });
         paint();
       }
       return;
     }
     if (session.phase !== "idle" && session.phase !== "ready") return;
     stopPlayback();
+    track("task_start", { tool: "reverse-audio", origin: "recording" });
     session = reduceReverse(session, { type: "record" });
     waitingLong = false;
     hung = window.setTimeout(() => {
@@ -255,7 +262,9 @@ export function mountReverseAudio(root: HTMLElement): void {
       return;
     }
     if (!opened.ok) {
-      session = reduceReverse(session, { type: "mic-failed", error: micErrorCode(opened.error) });
+      const code = micErrorCode(opened.error);
+      session = reduceReverse(session, { type: "mic-failed", error: code });
+      track("task_error", { tool: "reverse-audio", reason: code });
       paint();
       return;
     }
@@ -263,6 +272,7 @@ export function mountReverseAudio(root: HTMLElement): void {
     if (!Ctor) {
       opened.stream.getTracks().forEach((track) => track.stop());
       session = reduceReverse(session, { type: "mic-failed", error: "mic-unsupported" });
+      track("task_error", { tool: "reverse-audio", reason: "mic-unsupported" });
       paint();
       return;
     }
@@ -277,6 +287,7 @@ export function mountReverseAudio(root: HTMLElement): void {
     } catch {
       opened.stream.getTracks().forEach((track) => track.stop());
       session = reduceReverse(session, { type: "mic-failed", error: "prepare" });
+      track("task_error", { tool: "reverse-audio", reason: "prepare" });
       paint();
     }
   });
@@ -292,12 +303,14 @@ export function mountReverseAudio(root: HTMLElement): void {
     }
     if (session.phase === "preparing" || session.phase === "recording") return;
     stopPlayback();
+    track("task_start", { tool: "reverse-audio", origin: "file" });
     session = reduceReverse(session, { type: "import-start" });
     paint();
     const loaded = await readAudioFile(file, browserDecode);
     fileInput.value = "";
     if (!loaded.ok) {
       session = reduceReverse(session, { type: "clip-failed", error: loaded.error });
+      track("task_error", { tool: "reverse-audio", reason: loaded.error });
       paint();
       return;
     }
@@ -308,10 +321,16 @@ export function mountReverseAudio(root: HTMLElement): void {
   playOriginal.addEventListener("click", () => void toggle("original"));
   playReversed.addEventListener("click", () => void toggle("reversed"));
   saveOriginal.addEventListener("click", () => {
-    if (clip && reverseControls(session).saveOriginal) downloadWav(clip, "singmatch-original.wav");
+    if (clip && reverseControls(session).saveOriginal) {
+      track("export", { tool: "reverse-audio", format: "wav", direction: "original" });
+      downloadWav(clip, "singmatch-original.wav");
+    }
   });
   saveReversed.addEventListener("click", () => {
-    if (reversed && reverseControls(session).saveReversed) downloadWav(reversed, "singmatch-reversed.wav");
+    if (reversed && reverseControls(session).saveReversed) {
+      track("export", { tool: "reverse-audio", format: "wav", direction: "reversed" });
+      downloadWav(reversed, "singmatch-reversed.wav");
+    }
   });
   clearBtn.addEventListener("click", () => {
     stopPlayback();

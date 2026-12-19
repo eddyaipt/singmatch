@@ -8,6 +8,7 @@ import { decodePitchFile, type DecodedAudioBuffer, type PitchAudio } from "../au
 import { shiftPitchKeepDuration, type ShiftResult } from "../audio/shiftPitch.ts";
 import { encodeWavPcm16, floatsToClip } from "../audio/wav.ts";
 import { loadSampleFile } from "../lib/pitch/sampleFile.ts";
+import { track } from "../lib/track.ts";
 
 function must<T extends HTMLElement>(root: ParentNode, selector: string): T {
   const node = root.querySelector<T>(selector);
@@ -151,6 +152,7 @@ export function mountPitchShifter(root: ParentNode): void {
     previewHint.textContent = previewHintIdle;
     status.textContent = "Shifting pitch. The length of the clip stays the same.";
     const semitones = readSemitones(semi);
+    track("task_start", { tool: "pitch-shifter", semitones });
     try {
       const started = performance.now();
       shifted = await shiftPitchKeepDuration(original.channels, original.sampleRate, semitones);
@@ -160,12 +162,14 @@ export function mountPitchShifter(root: ParentNode): void {
       previewHint.textContent = "Preview and Download WAV are ready.";
       const same = Math.abs(shifted.durationSec - original.durationSec) < 1 / original.sampleRate + 1e-9;
       status.textContent = `Shifted ${labelSemitones(semitones)} in ${ms} ms. Duration kept: ${shifted.durationSec.toFixed(3)}s (input ${original.durationSec.toFixed(3)}s)${same ? "" : " — length mismatch, unexpected"}.`;
+      track("task_complete", { tool: "pitch-shifter", semitones });
     } catch (err) {
       status.className = "rev-status is-error";
       status.textContent = err instanceof Error ? err.message : "The shift failed in this browser.";
       shifted = null;
       playShift.disabled = true;
       downloadBtn.disabled = true;
+      track("task_error", { tool: "pitch-shifter", reason: "shift_failed" });
     } finally {
       processBtn.disabled = !original;
     }
@@ -206,6 +210,7 @@ export function mountPitchShifter(root: ParentNode): void {
     a.href = URL.createObjectURL(blob);
     a.download = `pitch-shift-${tag}.wav`;
     a.click();
+    track("export", { tool: "pitch-shifter", format: "wav", semitones: n });
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 

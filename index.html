@@ -4,6 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io; frame-src https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io" />
     <title>SingMatch — Sing in Tune: Pitch Matching Test Online</title>
     <meta name="description" content="Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests." />
     <link rel="canonical" href="https://singmatch.app/" />
@@ -48,6 +49,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zkq2w4lj43");
     </script>
+    <script type="module" src="/src/lib/analyticsLoader.ts"></script>
   </head>
   <body data-page="home" data-locale="en">
   <header class="site-header">
@@ -56,8 +58,8 @@
     <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="SingMatch" />SingMatch</a>
     <div class="site-header-tools"><nav class="other-tools" data-other-tools aria-label="Other tools">
       <button type="button" class="other-tools-btn" data-other-tools-button aria-expanded="false" aria-controls="other-tools-list" aria-haspopup="true">Other tools</button>
-      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul>
-      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul></noscript>
+      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul>
+      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul></noscript>
     </nav><nav class="lang-switch" aria-label="Language"><details><summary><svg class="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>English</span></summary><ul><li><a href="/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li></ul></details></nav><nav class="site-nav"><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div>
     </div>
   </header>
@@ -74,9 +76,10 @@
       <ul>
         <li><a href="/perfect-pitch-test/">Name notes by ear</a></li>
         <li><a href="/interval-ear-training/">Identify intervals</a></li>
+        <li><a href="/vocal-range-test/">Vocal range test</a></li>
         <li><a href="/pitch-shifter/">pitch shifter</a></li>
         <li><a href="/fine-pitch-test/">Fine pitch test: how in tune are you?</a></li>
-        <li><a href="/ja/voice-tuner/" hreflang="ja" lang="ja">ボイスチューナー</a>とは？（日本語ガイド）</li>
+        <li><a href="/ja/voice-tuner/" hreflang="ja" lang="ja">ボイスチューナーとは？（日本語ガイド）</a></li>
       </ul>
     </nav>
     <div class="spec-strip">
@@ -87,14 +90,6 @@
     </section>
     </div>
     <article class="content">
-      <h2>What is SingMatch? A one-sentence answer</h2>
-      <p>SingMatch is a singing match tool: it listens to your voice in the browser, shows which note you are on and how far off you are, and lets you sing target notes back to train your ear. So if you have been asking what is SingMatch, or searching for a sing match online, the answer is this page — the tool itself runs right here, with nothing to install.</p>
-      <h2>An example you can verify on the spot: sing a steady A4 and read 440 Hz and cents</h2>
-      <p>That claim is checkable immediately with the <a href="#tool">in-browser real-time voice tuner</a> at the top of this page. Press Start listening, allow the microphone, and sing one steady A4: the reading should show the note name A4, about 440.0 Hz and a cents value near 0. Bend the note slightly and you will see the cents number move while the note name stays A4, which is exactly how the tuner measures how in tune you are.</p>
-      <h2>How this page differs from the answers it cites: free, no account, runs in your browser</h2>
-      <p>The sources cited on this page explain the theory of tuning and pitch notation, but they are articles to read. SingMatch is the working tool itself: it is free to use, needs no account, and runs entirely in your browser. You press one button, allow the microphone, and start seeing note names, Hz and cents at once — no download, no sign-up, and nothing leaves your device.</p>
-      <h2>Next step: check your sing-back with the Match test</h2>
-      <p>Once you can read your own note, use the <a href="#tool">Match test</a> tab in the same tool: it plays a target note, you sing it back once, and it tells you whether you were in tune or how many cents sharp or flat you landed. That turns the tuner reading into a repeatable ear check — try A4 again and aim for the same 440 Hz you saw before.</p>
       <h2>How to use the voice tuner in three steps</h2>
       <p>SingMatch is a voice tuner for singing that runs in your browser: you sing, and it shows which note you are on and how far off you are. Using it takes three steps:</p>
       <ol class="steps"><li>Press Start listening and allow microphone access.</li><li>Sing one steady note: you see its name, its frequency in Hz and how many cents you are above or below it, and the matching key glows.</li><li>Open the Match test tab to hear target notes and sing them back.</li></ol>
@@ -104,7 +99,7 @@
       <h2>How the pitch match test scores you</h2>
       <p>The match test is a listen-and-sing-back quiz that sits next to the voice tuner: each round plays a target note, you sing it back once, and SingMatch shows how close you landed. It has 3 rounds by default (you can change the number before you start), and the targets are the natural notes from C4 to B4. Each round goes like this:</p>
       <ol class="steps"><li>Listen to the target note.</li><li>Press Record and sing the same note.</li><li>Press Stop to see your result.</li></ol>
-      <p>The result is either In tune or how many cents sharp or flat you were. In tune means within 30 cents of the target, a threshold SingMatch chose for this test. A cent is one hundredth of an equal-tempered semitone (<a class="cite" href="https://www.britannica.com/art/equal-temperament" rel="noopener noreferrer" target="_blank">Encyclopaedia Britannica: Equal temperament</a>), so 30 cents is a little under a third of a semitone. If no steady note is picked up, the round says so. At the end you see how many rounds were in tune and a list of each target and your result. Naming a note without any reference is a different skill — the <a href="/perfect-pitch-test/">perfect pitch test</a> covers that side, while the <a href="/fine-pitch-test/">fine pitch test</a> page walks through what those cents numbers mean and how to correct a note that sits sharp or flat.</p>
+      <p>The result is either In tune or how many cents sharp or flat you were. In tune means within 30 cents of the target, a threshold SingMatch chose for this test. A cent is one hundredth of an equal-tempered semitone (<a class="cite" href="https://www.britannica.com/art/equal-temperament" rel="noopener noreferrer" target="_blank">Encyclopaedia Britannica: Equal temperament</a>), so 30 cents is a little under a third of a semitone. If no steady note is picked up, the round says so. At the end you see how many rounds were in tune and a list of each target and your result.</p>
       <h2>Note names in the voice tuner: fixed do or letters</h2>
       <p>The voice tuner can name notes in two ways; pick the one you read more easily:</p>
       <ol class="steps"><li>Letter + octave, with names such as A4 or C#4.</li><li>Fixed do: do, re, mi, fa, sol, la, ti, where do is always C.</li></ol>
@@ -131,8 +126,8 @@
   </main>
   <footer class="site-footer">
     <p class="footer-links"><span>SingMatch</span> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/licenses/">Third-party notices</a></p>
-    <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> · <a href="/fine-pitch-test/">Fine pitch test</a> <span class="legal-note">English only.</span></p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> · <a href="/vocal-range-test/">Vocal Range Test</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">Last updated <time datetime="2026-11-22">2026-11-22</time></p>
   </footer>
   </body>

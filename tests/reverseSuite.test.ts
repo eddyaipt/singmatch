@@ -157,6 +157,7 @@ describe("Other tools menu", () => {
       "Reverse Challenges",
       "Pitch Detector",
       "Pitch Shifter",
+      "Vocal Range Test",
     ]);
     expect(OTHER_TOOL_LINKS.map((item) => item.href)).toEqual([
       "/perfect-pitch-test/",
@@ -166,6 +167,7 @@ describe("Other tools menu", () => {
       "/reverse-challenges/",
       "/pitch-detector/",
       "/pitch-shifter/",
+      "/vocal-range-test/",
     ]);
     const home = menuItems(renderPage("en", "home"));
     expect(home).not.toContain('aria-current="page"');

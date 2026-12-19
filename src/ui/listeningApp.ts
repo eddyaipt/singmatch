@@ -16,6 +16,7 @@ import {
 } from "../lib/listening/questions.ts";
 import { initialQuiz, METHOD_VERSION, quizReducer, tally, targetOf, type IntervalMode, type QuizKind, type QuizState } from "../lib/listening/quiz.ts";
 import { NOTE_CHOICES } from "../strings/listeningPages.ts";
+import { track } from "../lib/track.ts";
 import { h, show } from "./dom.ts";
 
 type ReferenceReport = "unstated" | "outside" | "none" | "unsure";
@@ -113,7 +114,10 @@ export function mountListening(root: HTMLElement, kind: QuizKind): void {
     state = quizReducer(state, event);
     if (event.type === "INTERRUPT" || event.type === "RESET" || event.type === "END_PRACTICE") stopSound();
     render();
-    if (state.phase === "review" && before !== "review") review.focus();
+    if (state.phase === "review" && before !== "review") {
+      track("task_complete", { tool: kind, mode });
+      review.focus();
+    }
   }
 
   function questionsFor(seed: number): Question[] {
@@ -262,11 +266,13 @@ export function mountListening(root: HTMLElement, kind: QuizKind): void {
     const audio = await ensureCtx();
     if (!audio) {
       live.textContent = "Audio did not start. No question was scored.";
+      track("task_error", { tool: kind, reason: "audio_unavailable" });
       return;
     }
     state = { ...state, mode: kind === "notes" ? "check" : mode };
     const seed = (Math.floor(Math.random() * 0xffffffff) ^ Date.now()) >>> 0;
     const session = state.session;
+    track("task_start", { tool: kind, mode: state.mode });
     dispatch({ type: "START", session, seed, questions: questionsFor(seed) });
   });
   playBtn.addEventListener("click", async () => {

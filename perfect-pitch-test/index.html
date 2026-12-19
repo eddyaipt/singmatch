@@ -4,6 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io; frame-src https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io" />
     <title>Perfect Pitch Test: Listen and Name the Note | SingMatch</title>
     <meta name="description" content="Listen to single synthesized notes and choose their names. Review first-answer results, the test settings, and the limits of a short listening check." />
     <link rel="canonical" href="https://singmatch.app/perfect-pitch-test/" />
@@ -31,7 +32,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://singmatch.app/#organization","name":"SingMatch","url":"https://singmatch.app/","logo":"https://singmatch.app/favicon.svg"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://singmatch.app/#website","name":"SingMatch","url":"https://singmatch.app/","inLanguage":["en","ja","de","es"],"publisher":{"@id":"https://singmatch.app/#organization"},"author":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-22"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://singmatch.app/perfect-pitch-test/#app","name":"Can You Name a Note Without a Reference?","url":"https://singmatch.app/perfect-pitch-test/","description":"Listen to single synthesized notes and choose their names. Review first-answer results, the test settings, and the limits of a short listening check.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Needs a modern browser with JavaScript and audio playback. This page does not use a microphone.","inLanguage":"en","isPartOf":{"@id":"https://singmatch.app/#website"},"publisher":{"@id":"https://singmatch.app/#organization"},"dateModified":"2026-11-22"}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is perfect pitch the same as absolute pitch?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both names refer to identifying or producing a pitch without a reference note. This check only covers the naming part."}},{"@type":"Question","name":"Does a high score prove I have perfect pitch?","acceptedAnswer":{"@type":"Answer","text":"No. The result describes your first answers under this setup. It is not a certificate and it is not a medical finding."}},{"@type":"Question","name":"Do I need a microphone?","acceptedAnswer":{"@type":"Answer","text":"No. This page plays notes and asks you to choose their names. Singing back a target belongs on the voice tuner."}},{"@type":"Question","name":"Why does a skipped question lower the percent?","acceptedAnswer":{"@type":"Answer","text":"Skipped questions stay in the total. Eight correct answers, two wrong answers, and two skips are 8 out of 12, not 8 out of 10."},{"@type":"Question","name":"Am I tone deaf if I keep scoring badly?","acceptedAnswer":{"@type":"Answer","text":"Probably not. True amusia is rare. A low score on a short session can come from nerves, a noisy room, or a voice the detector could not read. Re-run the Match test on the home page on a different day before drawing any conclusion."}},{"@type":"Question","name":"Can perfect pitch training give me perfect pitch as an adult?","acceptedAnswer":{"@type":"Answer","text":"There is no reliable evidence that adults can acquire true perfect pitch through practice. What practice clearly builds is relative pitch and steadier singing, which the Match test and the interval ear training page both measure."}},{"@type":"Question","name":"Which tool should I start with?","acceptedAnswer":{"@type":"Answer","text":"If you want to know how in tune your singing is, start with the Match test on the home page. If you want to name notes by ear, stay on this page. If you want to practice hearing the distance between notes, use the fine pitch test guide and interval ear training."}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is perfect pitch the same as absolute pitch?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both names refer to identifying or producing a pitch without a reference note. This check only covers the naming part."}},{"@type":"Question","name":"Does a high score prove I have perfect pitch?","acceptedAnswer":{"@type":"Answer","text":"No. The result describes your first answers under this setup. It is not a certificate and it is not a medical finding."}},{"@type":"Question","name":"Do I need a microphone?","acceptedAnswer":{"@type":"Answer","text":"No. This page plays notes and asks you to choose their names. Singing back a target belongs on the voice tuner."}},{"@type":"Question","name":"Why does a skipped question lower the percent?","acceptedAnswer":{"@type":"Answer","text":"Skipped questions stay in the total. Eight correct answers, two wrong answers, and two skips are 8 out of 12, not 8 out of 10."}},{"@type":"Question","name":"Am I tone deaf if I keep scoring badly?","acceptedAnswer":{"@type":"Answer","text":"Probably not. True amusia is rare. A low score on a short session can come from nerves, a noisy room, or a voice the detector could not read. Re-run the Match test on the home page on a different day before drawing any conclusion."}},{"@type":"Question","name":"Can perfect pitch training give me perfect pitch as an adult?","acceptedAnswer":{"@type":"Answer","text":"There is no reliable evidence that adults can acquire true perfect pitch through practice. What practice clearly builds is relative pitch and steadier singing, which the Match test and the interval ear training page both measure."}},{"@type":"Question","name":"Which tool should I start with?","acceptedAnswer":{"@type":"Answer","text":"If you want to know how in tune your singing is, start with the Match test on the home page. If you want to name notes by ear, stay on this page. If you want to practice hearing the distance between notes, use the fine pitch test guide and interval ear training."}}]}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="module" src="/src/menuMain.ts"></script>
     <script type="module" src="/src/listeningMain.ts"></script>
@@ -42,6 +43,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zkq2w4lj43");
     </script>
+    <script type="module" src="/src/lib/analyticsLoader.ts"></script>
   </head>
   <body data-page="perfect-pitch" data-locale="en">
   <header class="site-header">
@@ -50,8 +52,8 @@
     <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="SingMatch" />SingMatch</a>
     <div class="site-header-tools"><nav class="other-tools" data-other-tools aria-label="Other tools">
       <button type="button" class="other-tools-btn" data-other-tools-button aria-expanded="false" aria-controls="other-tools-list" aria-haspopup="true">Other tools</button>
-      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/" aria-current="page">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul>
-      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li></ul></noscript>
+      <ul id="other-tools-list" class="other-tools-menu" data-other-tools-list hidden><li><a href="/perfect-pitch-test/" aria-current="page">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul>
+      <noscript><ul class="other-tools-fallback"><li><a href="/perfect-pitch-test/">Perfect Pitch Test</a></li><li><a href="/interval-ear-training/">Interval Ear Training</a></li><li><a href="/reverse-audio/">Reverse Audio</a></li><li><a href="/guess-the-word/">Guess the Word</a></li><li><a href="/reverse-challenges/">Reverse Challenges</a></li><li><a href="/pitch-detector/">Pitch Detector</a></li><li><a href="/pitch-shifter/">Pitch Shifter</a></li><li><a href="/vocal-range-test/">Vocal Range Test</a></li></ul></noscript>
     </nav><nav class="lang-switch" aria-label="Language"><details><summary><svg class="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>English</span></summary><ul><li><a href="/perfect-pitch-test/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li></ul></details></nav><nav class="site-nav"><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div>
     </div>
   </header>
@@ -64,71 +66,81 @@
       <noscript><p class="banner">This page needs JavaScript to play sounds.</p></noscript>
     </section>
     <article class="content">
-      <h2>Listen first, then choose a note name</h2>
+      <h2>What is absolute pitch</h2>
+      <p>Absolute pitch — perfect pitch — is naming or producing a note with no reference sound at all. A perfect pitch test online can only check the naming half: you hear a note and say which note it is.</p>
+      
+      <h2>The difference between absolute pitch and relative pitch</h2>
+      <p>Perfect pitch, also called absolute pitch, is naming or producing a note with no reference at all. Relative pitch is working a note out from something you can hear: a remembered key, another instrument, or the distance between two notes. Most trained musicians rely on relative pitch, and it can be practiced directly — the <a href="/interval-ear-training/">interval ear training page</a> drills exactly that skill with feedback. A low score here does not mean you lack relative pitch; it only says you could not name twelve notes without a reference in one short session.</p>
+      <p>Naming single notes without a reference is rare, and a low score on a short absolute pitch session is not a verdict. Relative pitch — working a note out from context — is trainable, and a low score here says nothing about it.</p>
+      
+      <h2>Signs you might have absolute pitch</h2>
+      <p>People with absolute pitch often name a note the moment they hear it, notice when a familiar recording plays slightly sharp or flat, remember songs in their original key, or sing a requested note without hearing one first. These signs are everyday impressions, not proof, and a short online check cannot confirm them. What this page measures is narrower: whether you can name twelve single notes correctly on the first try — the embedded test below plays the notes, takes your answers, and scores them on the spot.</p>
+      
+      <h2>How to use this test: listen and name the note</h2>
       <p>Each question plays one synthesized note. The note is one of the twelve pitch classes, placed in C4–B5. The octave is not part of the score. Answers stay hidden until you finish all twelve questions, and only your first choice counts.</p>
+      <p>This perfect pitch test plays twelve single synthesized notes and asks you to pick each name from twelve choices. The tool is the test on this page: your first choice on each question is the one that counts, and the answers stay hidden until you finish all twelve.</p>
       <ol class="steps"><li>Check the volume with a noise burst, not a musical note.</li><li>Play the note and choose its name.</li><li>Review the answers and the setup when you finish.</li></ol>
-      <h2>What this result includes</h2>
+      <h2>A verifiable example: name one note and see the score right away</h2>
+      <p>No reference note is played first. The page sounds one note, you choose its name, and the review that appears as soon as you finish marks each first answer correct or not on the spot. If you hear a note and answer A with no hint, and that first answer shows as correct, that single naming — repeated across twelve questions and scored out of twelve — is the whole absolute pitch check.</p>
+      
+      <h2>Example: hearing 440 Hz, the answer is A</h2>
+      <p>If the note played is 440 Hz, the correct choice is A — that is what A4 means in standard tuning. Nothing in the question hints at the name in advance, so choosing A as your first answer is the only thing the score counts.</p>
+      
+      <h2>Direct answer: what makes an online test valid</h2>
+      <p>A valid pitch test fixes the rules before you start: one synthesized note per question, twelve pitch classes, no reference note first, and scoring on the first choice only. That is exactly how this page runs.</p>
+      
+      <h2>What this test actually measures</h2>
+      <p>This perfect pitch test measures one thing: whether you can name a single synthesized note without hearing a reference first. Twelve questions, one note each, first answer only. It does not listen to your voice, and it does not measure how in tune your singing is. Measuring singing accuracy is the job of the <a href="/">Match test on the voice tuner home page</a>, which plays a random target note, records you singing it back once, and reports the result. Naming and singing are different skills, so a score on one page says nothing about the other.</p>
+      
+      <h2>How to read the result: how many correct answers count</h2>
       <p>The result is correct first answers out of all twelve questions, including skipped questions. A replay is limited to one per question. There is no timer. Stopping, hiding the page, or losing the audio session ends the round without a score.</p>
+      <p>The score is correct first answers out of twelve, skipped questions included. Replays and later corrections do not change the count, so the number reflects your first listening pass, not a polished one.</p>
       
       <h2>Why a short score is not a certificate</h2>
       <p>Twelve questions are one short session, not a talent label or a medical finding. This page does not play a reference note first. It also cannot tell whether you used a note you remember, another instrument, or a relative-pitch calculation. The names are in the page script, so inspecting the page can reveal them.</p>
       
-      <h2>Looking for a sing-back test?</h2>
-      <p>Naming a note and singing a target are different tasks. The voice tuner on the home page plays a target and listens with the microphone. This page never asks for the microphone.</p>
-      <h2>What is absolute pitch: a one-sentence answer</h2>
-      <p>Absolute pitch — perfect pitch — is naming or producing a note with no reference sound at all. A perfect pitch test online can only check the naming half: you hear a note and say which note it is.</p>
-      <h2>How to test online: what this pitch test checks</h2>
-      <p>This perfect pitch test plays twelve single synthesized notes and asks you to pick each name from twelve choices. The tool is the test on this page: your first choice on each question is the one that counts, and the answers stay hidden until you finish all twelve.</p>
-      <h2>A verifiable example: name one note and see the score right away</h2>
-      <p>No reference note is played first. The page sounds one note, you choose its name, and the review that appears as soon as you finish marks each first answer correct or not on the spot. If you hear a note and answer A with no hint, and that first answer shows as correct, that single naming — repeated across twelve questions and scored out of twelve — is the whole absolute pitch check.</p>
-      <h2>What an inaccurate result means: relative pitch can still be trained</h2>
-      <p>Naming single notes without a reference is rare, and a low score on a short absolute pitch session is not a verdict. Relative pitch — working a note out from context — is trainable, and a low score here says nothing about it.</p>
-      <h2>Next step: connect interval ear training</h2>
-      <p>After this pitch test, take the listening check on the interval ear training page. It scores the distance between two notes with feedback, which is the listening skill most musicians actually use day to day.</p>
-      <h2>Direct answer: what makes an online test valid</h2>
-      <p>A valid pitch test fixes the rules before you start: one synthesized note per question, twelve pitch classes, no reference note first, and scoring on the first choice only. That is exactly how this page runs.</p>
-      <h2>Example: hearing 440 Hz, the answer is A</h2>
-      <p>If the note played is 440 Hz, the correct choice is A — that is what A4 means in standard tuning. Nothing in the question hints at the name in advance, so choosing A as your first answer is the only thing the score counts.</p>
-      <h2>How to read the result: twelve questions, first answers only</h2>
-      <p>The score is correct first answers out of twelve, skipped questions included. Replays and later corrections do not change the count, so the number reflects your first listening pass, not a polished one.</p>
       <h2>Where a quick test stops: not a certificate</h2>
       <p>One short absolute pitch test is a snapshot, not a credential. It cannot tell whether you recalled a remembered note or worked the name out relatively, and it says nothing permanent about your ability.</p>
-      <h2>Next step: sing one note in tune</h2>
-      <p>Naming and singing are different skills. Follow this pitch test with the Match test on the home page: it plays a target note, listens to you sing it back once, and reports how many cents sharp or flat you were.</p>
       
-      <h2>What this test actually measures</h2>
-      <p>This perfect pitch test measures one thing: whether you can name a single synthesized note without hearing a reference first. Twelve questions, one note each, first answer only. It does not listen to your voice, and it does not measure how in tune your singing is. Measuring singing accuracy is the job of the <a href="/">Match test on the voice tuner home page</a>, which plays a random target note, records you singing it back once, and reports the result. Naming and singing are different skills, so a score on one page says nothing about the other.</p>
-      <h2>Perfect pitch vs relative pitch, in plain words</h2>
-      <p>Perfect pitch, also called absolute pitch, is naming or producing a note with no reference at all. Relative pitch is working a note out from something you can hear: a remembered key, another instrument, or the distance between two notes. Most trained musicians rely on relative pitch, and it can be practiced directly — the <a href="/interval-ear-training/">interval ear training page</a> drills exactly that skill with feedback. A low score here does not mean you lack relative pitch; it only says you could not name twelve notes without a reference in one short session.</p>
+      <h2>Can adults still train it</h2>
+      <p>There is no reliable evidence that adults can acquire true absolute pitch through practice, and a low score on one short session says nothing about your potential. What practice clearly builds is relative pitch and steadier singing, which the <a href="/interval-ear-training/">interval ear training page</a> and the Match test on the home page both measure. Judge progress over weeks of short sessions, not over a single twelve-question round.</p>
+      
+      <h2>Looking for a sing-back test?</h2>
+      <p>Naming a note and singing a target are different tasks. The voice tuner on the home page plays a target and listens with the microphone. This page never asks for the microphone.</p>
+      
       <h2>How the match test scores you: 30 cents</h2>
-      <p>The Match test is the sing-back half of this site. Each round plays a random target note, you press Record and sing it once, and the take is judged against a fixed threshold: in tune means within 30 cents of the target, otherwise the result shows how many cents sharp or flat you were. The reading uses the median of the detected pitch, aligned across octaves, so singing an octave away is not counted as a miss. The <a href="/fine-pitch-test/">fine pitch test</a> walks through what those cents numbers mean and how to correct a note that sits sharp or flat.</p>
+      <p>The Match test is the sing-back half of this site. Each round plays a random target note, you press Record and sing it once, and the take is judged against a fixed threshold: in tune means within 30 cents of the target, otherwise the result shows how many cents sharp or flat you were. The reading uses the median of the detected pitch, aligned across octaves, so singing an octave away is not counted as a miss. The <a href="/fine-pitch-test/">fine pitch test guide</a> walks through what those cents numbers mean and how to correct a note that sits sharp or flat.</p>
+      
       <h2>A four-week routine with the tool</h2>
       <p>One session is a snapshot, not training. If you want to work on pitch over a month, a simple routine using the site's own tools:</p>
-      <ol class="steps"><li>Week 1: run a 3-round Match test each day and note which targets came back sharp or flat.</li><li>Week 2: add ten interval questions a day on the interval ear training page to build relative pitch.</li><li>Week 3: sing sustained vowels into the voice tuner on the home page and watch the cents readout drift.</li><li>Week 4: combine all three, then repeat the Match test with the same settings to compare.</li></ol>
       <p>Treat this as measurement practice, not proven perfect pitch training: a month of use does not create perfect pitch, and a later score can move up or down.</p>
+      <ol class="steps"><li>Week 1: run a 3-round Match test each day and note which targets came back sharp or flat.</li><li>Week 2: add ten interval questions a day on the interval ear training page to build relative pitch.</li><li>Week 3: sing sustained vowels into the voice tuner on the home page and watch the cents readout drift.</li><li>Week 4: combine all three, then repeat the Match test with the same settings to compare.</li></ol>
       <h2>Why a note name can light up while you sing</h2>
       <p>On the home page the keyboard key for the note you are singing glows but stays silent — the glow shows what the microphone heard, and the piano never covers your voice. Next to it you see the note name, the frequency in Hz, and how many cents you are above or below it. That readout works like a note recognition test for your own voice in real time: it tells you where the sound landed, not whether you have perfect pitch, and it is the fastest way to see a sharp or flat drift while you correct it.</p>
       
+      <h2>Next step: sing one note in tune</h2>
+      <p>Naming and singing are different skills. Follow this pitch test with the Match test on the home page: it plays a target note, listens to you sing it back once, and reports how many cents sharp or flat you were.</p>
+      
       <p>Related: <a href="/">Practice singing a target note</a> · <a href="/interval-ear-training/">Identify intervals by ear</a> · <a href="/fine-pitch-test/">Fine pitch test: see how sharp or flat you are</a></p>
-      <h2>Note-name questions</h2>
+      <h2>Frequently asked questions</h2>
       <div class="faq">
         <details><summary><h3 class="faq-q">Is perfect pitch the same as absolute pitch?</h3></summary><p>Yes. Both names refer to identifying or producing a pitch without a reference note. This check only covers the naming part.</p></details>
         <details><summary><h3 class="faq-q">Does a high score prove I have perfect pitch?</h3></summary><p>No. The result describes your first answers under this setup. It is not a certificate and it is not a medical finding.</p></details>
         <details><summary><h3 class="faq-q">Do I need a microphone?</h3></summary><p>No. This page plays notes and asks you to choose their names. Singing back a target belongs on the voice tuner.</p></details>
         <details><summary><h3 class="faq-q">Why does a skipped question lower the percent?</h3></summary><p>Skipped questions stay in the total. Eight correct answers, two wrong answers, and two skips are 8 out of 12, not 8 out of 10.</p></details>
-      </div>
-      <h2>FAQ</h2>
-      <div class="faq">
         <details><summary><h3 class="faq-q">Am I tone deaf if I keep scoring badly?</h3></summary><p>Probably not. True amusia is rare. A low score on a short session can come from nerves, a noisy room, or a voice the detector could not read. Re-run the Match test on the home page on a different day before drawing any conclusion.</p></details>
         <details><summary><h3 class="faq-q">Can perfect pitch training give me perfect pitch as an adult?</h3></summary><p>There is no reliable evidence that adults can acquire true perfect pitch through practice. What practice clearly builds is relative pitch and steadier singing, which the Match test and the interval ear training page both measure.</p></details>
         <details><summary><h3 class="faq-q">Which tool should I start with?</h3></summary><p>If you want to know how in tune your singing is, start with the Match test on the home page. If you want to name notes by ear, stay on this page. If you want to practice hearing the distance between notes, use the fine pitch test guide and interval ear training.</p></details>
       </div>
+      <h2>After the test: interval ear training</h2>
+      <p>After this pitch test, take the listening check on the interval ear training page. It scores the distance between two notes with feedback, which is the listening skill most musicians actually use day to day.</p>
+      
     </article>
   </main>
   <footer class="site-footer">
     <p class="footer-links"><span>SingMatch</span> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/licenses/">Third-party notices</a></p>
     <p class="footer-tools">Listening tools: <a href="/perfect-pitch-test/">Name notes by ear</a> · <a href="/interval-ear-training/">Identify intervals</a> <span class="legal-note">English only.</span></p>
-    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> <span class="legal-note">English only.</span></p>
+    <p class="footer-tools">Other tools: <a href="/reverse-audio/">Reverse Audio</a> · <a href="/guess-the-word/">Guess the Word</a> · <a href="/reverse-challenges/">Reverse Challenges</a> · <a href="/pitch-detector/">Pitch Detector</a> · <a href="/pitch-shifter/">Pitch Shifter</a> · <a href="/vocal-range-test/">Vocal Range Test</a> <span class="legal-note">English only.</span></p>
     <p class="footer-updated">Last updated <time datetime="2026-11-22">2026-11-22</time></p>
   </footer>
   </body>

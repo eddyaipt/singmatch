@@ -49,7 +49,8 @@ export type PageId =
   | "guess-word"
   | "reverse-challenges"
   | "pitch-detector"
-  | "pitch-shifter";
+  | "pitch-shifter"
+  | "vocal-range";
 
 /** Locale-independent page slugs (trailing slash style). */
 export const PAGE_SLUGS: Record<PageId, string> = {
@@ -65,6 +66,7 @@ export const PAGE_SLUGS: Record<PageId, string> = {
   "reverse-challenges": "reverse-challenges/",
   "pitch-detector": "pitch-detector/",
   "pitch-shifter": "pitch-shifter/",
+  "vocal-range": "vocal-range-test/",
 };
 
 export const PAGES: PageId[] = [
@@ -80,6 +82,7 @@ export const PAGES: PageId[] = [
   "reverse-challenges",
   "pitch-detector",
   "pitch-shifter",
+  "vocal-range",
 ];
 
 export function shippedLocales(): LocaleDef[] {
@@ -102,6 +105,7 @@ export const ENGLISH_ONLY_PAGES: PageId[] = [
   "reverse-challenges",
   "pitch-detector",
   "pitch-shifter",
+  "vocal-range",
 ];
 
 /** Locales that actually have a given page. */

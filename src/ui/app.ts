@@ -275,6 +275,7 @@ export function mountApp(root: HTMLElement, locale: string): void {
       dispatchP({ type: "REQUEST" });
       dispatchP({ type: "FAILED", error: pre });
       track("mic_result", { result: mapResult(pre) });
+      track("task_error", { tool: "voice-tuner", reason: mapResult(pre) });
       return;
     }
     const c = await ensureCtx();
@@ -288,15 +289,18 @@ export function mountApp(root: HTMLElement, locale: string): void {
     if (!res.ok) {
       dispatchP({ type: "FAILED", error: res.error });
       track("mic_result", { result: mapResult(res.error) });
+      track("task_error", { tool: "voice-tuner", reason: mapResult(res.error) });
       return;
     }
     if (!c) {
       stopStream(res.stream);
       dispatchP({ type: "FAILED", error: "no-audiocontext" });
+      track("task_error", { tool: "voice-tuner", reason: "no_audiocontext" });
       return;
     }
     track("mic_result", { result: "granted" });
     track("mic_constraints", { processing_off: res.processingOff });
+    track("task_start", { tool: "voice-tuner", mode: "practice" });
     stream = res.stream;
     stream.getAudioTracks()[0]?.addEventListener("ended", () => {
       if (isListeningPhase(ps.phase)) {
@@ -333,6 +337,7 @@ export function mountApp(root: HTMLElement, locale: string): void {
         firstPitchLogged = true;
         const ms_ = now - grantedAt;
         track("first_pitch", { ms_since_grant: ms_ < 1000 ? "<1s" : ms_ < 3000 ? "1-3s" : ms_ < 10000 ? "3-10s" : ">10s" });
+        track("task_complete", { tool: "voice-tuner", mode: "practice" });
       }
     }
     const shown = valid ? median(recent) : 0;
@@ -571,6 +576,7 @@ export function mountApp(root: HTMLElement, locale: string): void {
         dispatchM({ type: "MIC_UNAVAILABLE" }); // T5: stay on this round
         track("test_mic_required");
         track("mic_result", { result: mapResult(err) });
+        track("task_error", { tool: "match-test", reason: mapResult(err) });
         return;
       }
       track("mic_request", { source: "test" });
@@ -645,6 +651,7 @@ export function mountApp(root: HTMLElement, locale: string): void {
       releaseTestMic();
       const sm = summary(s);
       track("test_complete", { rounds: s.total, in_tune_count: sm.inTune, ended_early: s.endedEarly });
+      track("task_complete", { tool: "match-test", rounds: s.total, in_tune_count: sm.inTune, ended_early: s.endedEarly });
     }
   }
 
@@ -741,6 +748,7 @@ export function mountApp(root: HTMLElement, locale: string): void {
     await ensureCtx(); // unlock audio inside the gesture
     session++;
     track("test_start", { rounds: ms.roundsSetting });
+    track("task_start", { tool: "match-test", rounds: ms.roundsSetting });
     dispatchM({ type: "START" });
   });
   startOverBtn.addEventListener("click", () => {

@@ -1,13 +1,13 @@
 # SingMatch
 
-> See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser.
+> Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests.
 
 What note am I singing? A live voice tuner with a pitch match test
 
 ## Pages
 
-- [What Note Am I Singing? Voice Tuner for Singing | SingMatch](https://singmatch.app/): See which note you're singing, how many cents off you are, and where it lands on a C2–C7 keyboard. Then try a 3-round pitch match test. Free, in your browser.
-- [音程チェッカー｜ボイスチューナーで歌声をチェック | SingMatch](https://singmatch.app/ja/): マイクに向かって歌うと、音名・周波数・セント単位のズレを5オクターブの鍵盤や音程ラインでリアルタイム表示。お手本を聴いて歌い返す3問のテストつき。ブラウザで無料。
+- [SingMatch — Sing in Tune: Pitch Matching Test Online](https://singmatch.app/): Sing any note and see how close you land. A free online pitch matching test with instant feedback, plus ear training and pitch tests.
+- [ボイスチューナー｜歌うだけで音名とズレがわかる音程チェッカー | SingMatch](https://singmatch.app/ja/): 歌うだけで音名・周波数・セントのズレをリアルタイム表示。お手本を聴いて歌い返すテストつき。登録不要、ブラウザで無料。
 - [Welchen Ton singe ich? Stimmgerät für Gesang | SingMatch](https://singmatch.app/de/): Sing ins Mikrofon und sieh live Ton, Frequenz und Cent-Abweichung auf einer Klaviatur oder als Tonhöhenlinie. Mit kurzem Nachsing-Test. Kostenlos im Browser.
 - [¿Qué nota estoy cantando? Afinador de voz online | SingMatch](https://singmatch.app/es/): Canta al micrófono y ve en vivo la nota, la frecuencia y los cents de desvío en un teclado o una línea de tono. Con un test de 3 rondas. Gratis.
 - [About SingMatch | SingMatch](https://singmatch.app/about/)
@@ -21,6 +21,7 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/)
 - [Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch](https://singmatch.app/pitch-detector/)
 - [Pitch Shifter: Raise or Lower Audio by Semitones | SingMatch](https://singmatch.app/pitch-shifter/)
+- [Vocal Range Test: Find Your Lowest & Highest Note Online | SingMatch](https://singmatch.app/vocal-range-test/)
 
 ## On the home page
 
@@ -46,3 +47,4 @@ What note am I singing? A live voice tuner with a pitch match test
 - [Reverse Challenges: Browse Word Prompts on This Device | SingMatch](https://singmatch.app/reverse-challenges/): Reverse challenges on this SingMatch page are word prompts you can browse by category and difficulty on this device. The cards are for reading. This page does not score an answer.
 - [Pitch Detector: Identify the Note, Frequency, and Cents | SingMatch](https://singmatch.app/pitch-detector/): Identify a sound's pitch as a note name, frequency in Hertz, and cents. This SingMatch pitch detector is not the voice tuner or the pitch match test.
 - [Pitch Shifter: Raise or Lower Audio by Semitones | SingMatch](https://singmatch.app/pitch-shifter/): Raise or lower the pitch of an existing audio file by semitones. This SingMatch pitch shifter is not reverse audio, and it does not score your singing.
+- [Vocal Range Test: Find Your Lowest & Highest Note Online | SingMatch](https://singmatch.app/vocal-range-test/): Measure your lowest and highest singing notes live in the browser. See your octave span and compare it with Bass, Baritone, Tenor, Alto, Mezzo-Soprano, and Soprano reference ranges.

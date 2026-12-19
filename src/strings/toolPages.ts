@@ -17,7 +17,7 @@ export interface ToolSection {
 }
 
 export interface ToolPageCopy {
-  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges" | "pitch-detector" | "pitch-shifter">;
+  id: Extract<PageId, "reverse-audio" | "guess-word" | "reverse-challenges" | "pitch-detector" | "pitch-shifter" | "vocal-range">;
   title: string;
   h1: string;
   description: string;
@@ -425,6 +425,7 @@ export const PITCH_DETECTOR_PAGE: ToolPageCopy = {
   ],
   related: [
     ...RELATED_BASE,
+    { href: "/vocal-range-test/", label: "Vocal Range Test" },
     { href: "/pitch-shifter/", label: "Pitch shifter" },
     { href: "/reverse-audio/", label: "Reverse Audio" },
   ],
@@ -513,12 +514,95 @@ export const PITCH_SHIFTER_PAGE: ToolPageCopy = {
   tool: "pitch-shifter",
 };
 
+export const VOCAL_RANGE_PAGE: ToolPageCopy = {
+  id: "vocal-range",
+  title: "Vocal Range Test: Find Your Lowest & Highest Note Online | SingMatch",
+  h1: "What is your vocal range?",
+  description:
+    "Measure your lowest and highest singing notes live in the browser. See your octave span and compare it with Bass, Baritone, Tenor, Alto, Mezzo-Soprano, and Soprano reference ranges.",
+  lead: "Sing your lowest comfortable note, then your highest comfortable note, right in your browser. This Vocal Range Test detects your steady pitch in real time, computes your octave and semitone span, and compares it with standard voice-type reference ranges.",
+  sections: [
+    {
+      h2: "How to measure your vocal range",
+      paragraphs: [
+        "A reliable vocal range measurement checks notes you can hold steadily without straining. Warm up briefly, sit in a quiet room, and sing an open 'ah' or 'oo' vowel so the detector locks cleanly onto your fundamental pitch.",
+      ],
+      steps: [
+        "Press Start Vocal Range Test and allow microphone access when your browser asks.",
+        "Step 1 (Lowest note): Sing down a comfortable scale on 'ah' until the Lowest note readout stops dropping.",
+        "Press Next: find highest note, then sing or glide upward comfortably until your Highest note is captured.",
+        "Press Finish & see range to view your note span in octaves and semitones plus the closest choral reference ranges.",
+      ],
+    },
+    {
+      h2: "Standard voice type reference ranges",
+      paragraphs: [
+        "Choral and classical voice types describe typical comfortable singing ranges (tessitura) rather than hard biological limits. Many singers span across two adjacent categories depending on vocal weight, resonance, and register transitions.",
+      ],
+      steps: [
+        "Bass: roughly E2 to E4 (about 2 octaves, lowest common male choral range).",
+        "Baritone: roughly A2 to A4 (sits between Bass and Tenor, very common male speaking-to-singing range).",
+        "Tenor: roughly C3 to C5 (higher male choral range).",
+        "Alto / Contralto: roughly F3 to F5 (lower female choral range).",
+        "Mezzo-Soprano: roughly A3 to A5 (middle female choral range between Alto and Soprano).",
+        "Soprano: roughly C4 to C6 (highest standard female choral range).",
+      ],
+    },
+    {
+      h2: "How stability filtering prevents false readings",
+      paragraphs: [
+        "Single-frame pitch detectors can occasionally jump an octave on breath noise or room clicks. To keep your range accurate, this tool requires four consecutive high-clarity frames within one semitone before updating your lowest or highest note.",
+        "Microphone audio is analyzed locally inside your browser tab using Web Audio and is never uploaded or stored.",
+      ],
+    },
+    {
+      h2: "What to practice next",
+      paragraphs: [
+        "Once you know your lowest and highest comfortable notes, use the SingMatch voice tuner and pitch match test on the home page to check how many cents sharp or flat you land on target notes inside your range. You can also inspect recorded takes in the Pitch Detector or practice interval recognition by ear.",
+      ],
+    },
+  ],
+  faqTitle: "Vocal range test questions",
+  faq: [
+    {
+      q: "How does the online vocal range test work?",
+      a: "It listens to your microphone inside the browser, tracks your steady vocal frequency in real time, records your lowest and highest stable notes across two steps, and converts the span into octaves and semitones.",
+    },
+    {
+      q: "Is my voice recorded or uploaded?",
+      a: "No. Pitch detection runs locally in your browser memory via Web Audio. Nothing is uploaded or saved.",
+    },
+    {
+      q: "How many octaves is an average vocal range?",
+      a: "Most untrained adult singers have a comfortable singing range of about 1.5 to 2 octaves, while trained singers often control 2.5 to 3+ octaves.",
+    },
+    {
+      q: "Does vocal range alone decide my voice type?",
+      a: "No. Choir and classical voice types depend on where your voice feels most comfortable and resonant (tessitura) as well as timbre, not just your extreme top and bottom notes.",
+    },
+    {
+      q: "Should I include falsetto or vocal fry?",
+      a: "For a consistent musical range check, start with notes you can sustain cleanly on a clear vowel without forcing throat tension. You can run a separate pass if you want to measure extended head voice or falsetto.",
+    },
+  ],
+  related: [
+    ...RELATED_BASE,
+    { href: "/fine-pitch-test/", label: "Fine Pitch Test" },
+    { href: "/pitch-detector/", label: "Pitch Detector" },
+    { href: "/pitch-shifter/", label: "Pitch Shifter" },
+  ],
+  jsonLd: "app",
+  browserRequirements: "Needs a modern browser with JavaScript and a microphone. Audio stays in this browser.",
+  tool: "vocal-range",
+};
+
 const TOOL_PAGES: Record<ToolPageCopy["id"], ToolPageCopy> = {
   "reverse-audio": REVERSE_PAGE,
   "guess-word": WORD_PAGE,
   "reverse-challenges": CHALLENGE_PAGE,
   "pitch-detector": PITCH_DETECTOR_PAGE,
   "pitch-shifter": PITCH_SHIFTER_PAGE,
+  "vocal-range": VOCAL_RANGE_PAGE,
 };
 
 export function toolPage(page: PageId): ToolPageCopy | null {
@@ -527,7 +611,8 @@ export function toolPage(page: PageId): ToolPageCopy | null {
     page === "guess-word" ||
     page === "reverse-challenges" ||
     page === "pitch-detector" ||
-    page === "pitch-shifter"
+    page === "pitch-shifter" ||
+    page === "vocal-range"
   ) {
     return TOOL_PAGES[page];
   }
